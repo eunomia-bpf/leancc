@@ -18,7 +18,6 @@ import Solver.Certificate.LinkedStack
 import Solver.Certificate.Precedence
 import Solver.Certificate.Slot
 import Solver.Certificate.Reclamation
-import Solver.EndToEnd.Quiescence
 import Solver.Certificate.Footprint
 import Solver.Certificate.Publication
 import Solver.Machine.Interrupt
@@ -30,13 +29,11 @@ import Solver.Machine.Interrupt.PortTrace
 import Solver.Machine.Memory.Lock
 import Solver.Lifecycle.Machine
 import Solver.EndToEnd
-import Solver.EndToEnd.Refinement
+import Solver.Certificate.Path
 import Solver.Flow.CallFrame
 import Solver.Core.Simulation
-import Solver.EndToEnd.RelyGuarantee
+import Solver.Core.Order
 import Solver.EndToEnd.Boot
-import Solver.EndToEnd.CallResource
-import Solver.EndToEnd.Deadlock
 import Solver.Binary.LinkedTable
 import Solver.Certificate.LinkedPointer
 import Solver.EndToEnd.LinkedRange
@@ -49,9 +46,8 @@ import Solver.Certificate.LockCmpxchg
 import Solver.Isa.LockedAtomic
 import Solver.Flow.ReadOnly
 import Solver.EndToEnd.AsmReadOnly
-import Solver.EndToEnd.StepBound
+import Solver.Flow.StepBound
 import Solver.Flow.DefinedStores
-import Solver.EndToEnd.LoadFrame
 import Solver.Flow.AccessOrder
 import Solver.EndToEnd.PrivateSlot
 import Solver.Flow.Balance
@@ -127,7 +123,6 @@ import Solver.EndToEnd.PolledRoundtrip
 import Solver.EndToEnd.LinkedWrite
 import Solver.EndToEnd.WritePath
 import Solver.EndToEnd.LinkedInterleave
-import Solver.EndToEnd.PreemptionClosure
 import Solver.EndToEnd.LinkedCounter
 import Solver.Tactics.BitArith
 import EnvSpec.Hardware

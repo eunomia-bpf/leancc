@@ -1,4 +1,4 @@
-import Solver.EndToEnd.CallResource
+import Solver.Flow.CallFrame
 
 /-! Acceptance and rejection of call-graph resource certificates. -/
 open Klean.Flow Solver.EndToEnd.CallResource

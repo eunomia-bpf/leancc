@@ -63,7 +63,7 @@ def replay(elf, ir, pack, resource, ledger, work):
     proof = work / "CounterReplay.lean"
     receipts = []
     with proof.open("w") as out:
-        print("import ElfData\nimport Solver.EndToEnd.PreemptionClosure\nimport Solver.AxiomGate",
+        print("import ElfData\nimport Solver.EndToEnd.LinkedInterleave\nimport Solver.AxiomGate",
               file=out)
         print("open Solver.EndToEnd Solver.EndToEnd.PreemptionClosure", file=out)
         for (pc, n), row, chunks in candidates(rows, ranges, ledger):
