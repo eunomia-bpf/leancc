@@ -905,7 +905,10 @@ def reads (a : _root_.X86.Cpu) (ins : _root_.X86.Instr) : Option (List Val) :=
   | .mov z _ r | .cmov _ z _ r | .movx _ _ z _ r | .push z r
   | .bitcnt _ z _ r | .imulr z _ r _ => some (src z r)
   | .bin _ z d r | .xchg z d r => some (src z d ++ src z r)
-  | .un _ z d | .shift _ z d _ | .cmpxchg z d _ => some (src z d)
+  | .un _ z d | .shift _ z d _ | .cmpxchg z d _ | .xadd z d _ => some (src z d)
+  -- One ISA step per iteration, then a zero-count step with no access.
+  | .repstrop .rep .movs z =>
+    some (if a.regs.get .rcx == 0 then [] else X86.Mem.span z (a.regs.get .rsi))
   | .jmp (.indirect r) | .call (.indirect r) => some (src .q r)
   | .ret => some (X86.Mem.span .q (a.regs.get .rsp))
   | .pop z (.reg ..) => some (X86.Mem.span z (a.regs.get .rsp))
@@ -961,6 +964,9 @@ def next (m : Map) (i : CpuId) (s : State p) (n : Nat) : Option (Label × State 
     guard (a.mode == .kernel)
     let b := if bytes == [0xfa] then Arch.X86.cli a else Arch.X86.sti a
     return done { b with isa := b.isa.advance 1 } .tau
+  | [0x9c] =>
+    -- PUSHFQ uses the architectural flags and the same translated stack as PUSH.
+    return (.tau, ← scalar m s i ⟨.push .q (.imm (Arch.X86.savedFlags a)), 1⟩)
   | [0x9b] =>
     guard (!m.fpPending && !((a.cr .cr0)[1] && (a.cr .cr0)[3]))
     return done (Arch.X86.retire a (a.isa.advance 1)) .tau

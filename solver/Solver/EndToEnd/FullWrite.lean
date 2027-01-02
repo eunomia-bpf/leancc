@@ -2768,4 +2768,48 @@ theorem ServicePath.sound {q : ServicePath} {m : Map} {i : CpuId} {number count 
     ht.1, ht.2, fun r => ?_⟩
   exact of_decide_eq_true (List.all_eq_true.mp hr r (Handler.mem_registers r))
 
+/-- Each cut observes the successor of the preceding leg. Neither addresses
+nor register and memory observations are installed into the execution. -/
+structure Checkpoint (p : Platform) where
+  widths : List Nat
+  trace : Trace
+  holds : State p → Prop
+  dec : DecidablePred holds
+
+namespace Checkpoint
+
+def observe (ns : List Nat) (ls : Trace) (post : State p → Prop)
+    [d : DecidablePred post] : Checkpoint p := ⟨ns, ls, post, d⟩
+
+def quiet (ns : List Nat) (post : State p → Prop) [DecidablePred post] : Checkpoint p :=
+  observe ns (silent ns) post
+
+def check (m : Map) (i : CpuId) : List (Checkpoint p) → State p → Option (State p)
+  | [], s => some s
+  | c :: cs, s => do
+    let u ← leg m i c.widths c.trace s
+    if @decide (c.holds u) (c.dec u) then check m i cs u else none
+
+/-- Every intermediate observation holds on the very same chain of steps. -/
+def Chain (m : Map) (i : CpuId) : List (Checkpoint p) → State p → State p → Prop
+  | [], s, t => s = t
+  | c :: cs, s, t => ∃ u, Steps (Physical.machine p m i) s c.trace u ∧
+      c.holds u ∧ Chain m i cs u t
+
+theorem sound {m : Map} {i : CpuId} {cs : List (Checkpoint p)} {s t : State p}
+    (ok : check m i cs s = some t) :
+    Chain m i cs s t ∧ Steps (Physical.machine p m i) s (cs.flatMap trace) t := by
+  induction cs generalizing s with
+  | nil => cases ok; exact ⟨rfl, .refl _⟩
+  | cons c cs ih =>
+    simp only [check, Option.bind_eq_bind, Option.bind_eq_some_iff] at ok
+    obtain ⟨u, ran, tail⟩ := ok
+    split at tail <;> try contradiction
+    rename_i hit
+    obtain ⟨chain, steps⟩ := ih tail
+    have first := leg_sound ran
+    exact ⟨⟨u, first, @of_decide_eq_true _ (c.dec u) hit, chain⟩, first.trans steps⟩
+
+end Checkpoint
+
 end Solver.EndToEnd.FullWrite

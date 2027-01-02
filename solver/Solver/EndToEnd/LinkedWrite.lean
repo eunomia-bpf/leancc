@@ -809,4 +809,151 @@ theorem closed {b : Boot} {q : Route} (valid : b.valid) (ok : (q.check b).isSome
     ServicePath.sound h₃, leg_sound h₄, status.1, status.2, leg_sound h₅, request.1, request.2,
     leg_sound h₆, exit⟩
 
+/-! ### A one-byte write to a task name followed by group exit
+
+Sites and data addresses are observations in a particular linked layout.
+The only visibility claim is about the 16-byte backing field in supervisor
+RAM. No subsequent read, scheduling or completion of teardown is assumed. -/
+
+structure OutputRoute where
+  payload : List UInt8
+  source : Nat
+  scratch : Nat
+  currentSlot : Nat
+  task : Nat
+  signal : Nat
+  file : Nat
+  operations : Nat
+  app : Nat
+  writePC : Nat
+  service : Nat
+  copyPC : Nat
+  setName : Nat
+  caller : Nat
+  statusPC : Nat
+  groupPC : Nat
+  zapPC : Nat
+  exitPC : Nat
+  dispatch : List Nat
+  prepare : List Nat
+  request : List Nat
+  select : List Nat
+  copy : List Nat
+  resolve : List Nat
+  deliver : List Nat
+  result : List Nat
+  restore : List Nat
+  observeCount : List Nat
+  compare : List Nat
+  finish : List Nat
+  terminate : List Nat
+  recordGroup : List Nat
+  enterExit : List Nat
+  exiting : List Nat
+
+namespace OutputRoute
+open Checkpoint (quiet observe)
+
+def field (b : Boot) (s : Snapshot) (va n : Nat) :=
+  Image.fetch s.memory (b.layout.phys va) n
+
+def pointer (v : Nat) : List UInt8 :=
+  (List.range 8).map fun i => UInt8.ofNat (v >>> (8 * i))
+
+abbrev named (q : OutputRoute) (b : Boot) (s : Snapshot) : Prop :=
+  field b s q.currentSlot 8 = pointer q.task ∧
+  field b s (q.task + 0x5a8) 16 = q.payload ++ List.replicate 15 0
+
+abbrev groupRecorded (q : OutputRoute) (b : Boot) (s : Snapshot) : Prop :=
+  field b s (q.task + 0x5e0) 8 = pointer q.signal ∧
+  field b s (q.signal + 0x60) 4 = [0, 0, 0, 0] ∧
+  field b s (q.signal + 0x74) 4 = [4, 0, 0, 0]
+
+/-- Stop immediately after the exit-code store. The flags word includes
+PF_EXITING (bit 2), and SIGNAL_GROUP_EXIT is still set. -/
+abbrev terminal (q : OutputRoute) (b : Boot) (s : Snapshot) : Prop :=
+  (s.cpus 0).arch.mode = .kernel ∧ (cpu s 0).rip.toNat = q.exitPC + 0x148 ∧
+  q.payload = [10] ∧ q.named b s ∧ q.groupRecorded b s ∧
+  field b s (q.task + 0x2c) 4 = [12, 0, 0, 0] ∧
+  field b s (q.task + 0x3f4) 4 = [0, 0, 0, 0]
+
+/-- Singleton legs bracket the application store, REP MOVSB iteration,
+backing-field store and final task exit-code store. All three crossings
+have explicit labels, including the return to user mode. -/
+def path (q : OutputRoute) (b : Boot) : List (Checkpoint closedPlatform) :=
+  [quiet q.dispatch fun s =>
+    (cpu s 0).rip.toNat = q.app,
+   quiet q.prepare fun s =>
+    (cpu s 0).rip.toNat = q.app + 0x64 ∧ (cpu s 0).regs.r15.toNat = q.source ∧
+    Image.fetch s.memory q.source 1 = [0],
+   quiet [4] fun s => Image.fetch s.memory q.source 1 = q.payload,
+   quiet q.request fun s =>
+    (cpu s 0).rip.toNat = q.writePC ∧ (cpu s 0).regs.rax = 1 ∧
+    (cpu s 0).regs.rdi = 1 ∧ (cpu s 0).regs.rsi.toNat = q.source ∧
+    (cpu s 0).regs.rdx = 1 ∧
+    WritePath.buffer b.layout.space (tlb s 0) s.memory (s.cpus 0).arch = some q.payload,
+   observe q.select (.vis (.syscallEnter 0 1) :: List.replicate (q.select.length - 1) .tau) fun s =>
+    (cpu s 0).rip.toNat = q.service ∧ (cpu s 0).regs.rdi.toNat = q.file ∧
+    field b s (q.file + 8) 8 = pointer q.operations ∧
+    field b s (q.operations + 32) 8 = pointer q.service ∧
+    (cpu s 0).regs.rsi.toNat = q.source ∧ (cpu s 0).regs.rdx = 1,
+   quiet q.copy fun s =>
+    (cpu s 0).rip.toNat = q.copyPC ∧ UserSegment.Physical.fetch b.map s 0 2 = some [0xf3, 0xa4] ∧
+    (cpu s 0).regs.rsi.toNat = q.source ∧ (cpu s 0).regs.rdi.toNat = q.scratch ∧
+    (cpu s 0).regs.rcx = 1 ∧ Image.fetch s.memory q.source 1 = q.payload ∧
+    field b s q.scratch 1 = [0],
+   quiet [2] fun s => field b s q.scratch 1 = q.payload ∧ (cpu s 0).regs.rcx = 0,
+   quiet q.resolve fun s =>
+    (cpu s 0).rip.toNat = q.setName ∧ (cpu s 0).regs.rdi.toNat = q.task ∧
+    (cpu s 0).regs.rsi.toNat = q.scratch ∧ field b s q.scratch 1 = q.payload,
+   quiet q.deliver fun s =>
+    (cpu s 0).regs.rdi.toNat = q.task + 0x5a8 ∧ (cpu s 0).regs.rsi.toNat = q.scratch ∧
+    [(cpu s 0).regs.rcx.toNat.toUInt8] = q.payload ∧
+    field b s (q.task + 0x5a8) 4 = [101, 99, 104, 111],
+   quiet [2] fun s => field b s (q.task + 0x5a8) 1 = q.payload,
+   quiet q.result fun s =>
+    (cpu s 0).rip.toNat = q.service + 0x53 ∧ (cpu s 0).regs.rax = 1 ∧ q.named b s,
+   observe q.restore (List.replicate (q.restore.length - 1) .tau ++ [.vis (.syscallReturn 0)])
+    fun s => (s.cpus 0).arch.mode = .user ∧ (cpu s 0).rip.toNat = q.writePC + 2 ∧
+      (cpu s 0).regs.rax = 1 ∧ q.named b s,
+   quiet q.observeCount fun s =>
+    (cpu s 0).rip.toNat = q.caller ∧ (cpu s 0).regs.rax = 1 ∧ (cpu s 0).regs.r15 = 1,
+   quiet q.compare fun s => (cpu s 0).rip.toNat = q.statusPC ∧ (cpu s 0).regs.rbp = 0,
+   quiet q.finish fun s => (cpu s 0).regs.rax = 231 ∧ (cpu s 0).regs.rdi = 0,
+   observe q.terminate (.vis (.syscallEnter 0 231) ::
+      List.replicate (q.terminate.length - 1) .tau) fun s =>
+    (cpu s 0).rip.toNat = q.groupPC ∧ (cpu s 0).regs.rdi = 0 ∧
+    field b s (q.signal + 0x60) 4 = [255, 0, 0, 0] ∧
+    field b s (q.signal + 0x74) 4 = [0, 0, 0, 0],
+   quiet q.recordGroup fun s =>
+    (cpu s 0).rip.toNat = q.zapPC ∧ (cpu s 0).regs.rdi.toNat = q.task ∧ q.groupRecorded b s,
+   quiet q.enterExit fun s =>
+    (cpu s 0).rip.toNat = q.exitPC ∧ (cpu s 0).regs.rdi = 0 ∧ q.groupRecorded b s ∧
+    field b s (q.task + 0x2c) 4 = [0, 0, 0, 0],
+   quiet q.exiting fun s =>
+    (cpu s 0).rip.toNat = q.exitPC + 0x141 ∧ field b s (q.task + 0x3f4) 4 = [255, 0, 0, 0],
+   quiet [7] fun s => q.terminal b s]
+
+def check (q : OutputRoute) (b : Boot) :=
+  Checkpoint.check b.map 0 (q.path b) b.initial
+
+end OutputRoute
+
+def ClosedOutput (b : Boot) (q : OutputRoute) : Prop :=
+  ∃ s₀ z : Snapshot, InitialEnv b s₀ ∧
+    Checkpoint.Chain b.map 0 (q.path b) s₀ z ∧
+    Steps (UserSegment.Physical.machine closedPlatform b.map 0) s₀
+      ((q.path b).flatMap Checkpoint.trace) z ∧ q.terminal b z
+
+theorem closedOutput {b : Boot} {q : OutputRoute} (valid : b.valid)
+    (ok : (q.check b).isSome = true) : ClosedOutput b q := by
+  obtain ⟨z, done⟩ := Option.isSome_iff_exists.mp ok
+  obtain ⟨chain, steps⟩ := Checkpoint.sound done
+  refine ⟨b.initial, z, ⟨valid, rfl, rfl, b.layout.separate⟩, chain, steps, ?_⟩
+  unfold OutputRoute.path at chain
+  iterate 19 obtain ⟨_, _, _, chain⟩ := chain
+  obtain ⟨u, _, terminal, last⟩ := chain
+  change u = z at last
+  exact last ▸ terminal
+
 end Solver.EndToEnd.LinkedWrite
