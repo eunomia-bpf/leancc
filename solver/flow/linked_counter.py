@@ -94,6 +94,9 @@ def branch_arms(defs, cond, jump):
     if not cmp or cmp["op"] != "icmp" or not (cc := CONDITIONS.get(cmp["pred"])):
         # Assembly flag outputs need not materialize as TEST.
         return ("t", "f")
+    if isinstance(cmp["result"], tuple):
+        # The synthetic nonzero test of an i1 branch has exactly one arm per jump.
+        return {"jne": ("t",), "je": ("f",)}.get(jump, ())
     if cmp["ty"] == "i1" and defs.get(cmp["lhs"], {}).get("op") in (
             "and", "or", "select", "trunc", "xor"):
         # A computed Boolean can be compared to one or to zero. Prefer
@@ -117,6 +120,25 @@ def branch_arms(defs, cond, jump):
     return ()
 
 
+def bind_condition(defs, assigns, cond, arm):
+    """Bind an original SSA condition to the arm it takes, or reject a clash.
+
+    A synthetic nonzero test stands for the i1 condition it was made from.
+    """
+    test = defs.get(cond)
+    if (isinstance(cond, tuple) and test and test["op"] == "icmp"
+            and test["pred"] in ("eq", "ne") and test["rhs"] == "0"
+            and isinstance(test["lhs"], str) and test["lhs"].startswith("%")):
+        name, value = test["lhs"], (arm == "t") == (test["pred"] == "ne")
+    elif isinstance(cond, str) and cond.startswith("%"):
+        name, value = cond, arm == "t"
+    else:
+        return assigns
+    if assigns.get(name, value) != value:
+        return None
+    return {**assigns, name: value}
+
+
 def route(fn, row, obj, key, events, stores, spills=0):
     """Match a lowered switch or flag-producing operation on the original CFG.
 
@@ -129,11 +151,11 @@ def route(fn, row, obj, key, events, stores, spills=0):
     blocks = fn["blocks"]
     labels = {"%" + label: i for i, (label, _) in enumerate(blocks)}
     defs = {i["result"]: i for _, body in blocks for i in body if i.get("result")}
-    queue = deque([(row["proof"][0]["entry"], 0, [], None, 0, 0)])
+    queue = deque([(row["proof"][0]["entry"], 0, [], None, 0, 0, {})])
     seen = set()
     while queue:
-        b, pos, path, split, writes, copies = queue.popleft()
-        state = b, pos, writes, copies, split is not None
+        b, pos, path, split, writes, copies, assigns = queue.popleft()
+        state = b, pos, writes, copies, split is not None, tuple(sorted(assigns.items()))
         if state in seen or b in path:
             continue
         seen.add(state)
@@ -182,8 +204,8 @@ def route(fn, row, obj, key, events, stores, spills=0):
                 continue
             term = body[-1]
 
-            def push(label, end):
-                queue.append((labels[label], end, path, split, writes, copies))
+            def push(label, end, seen_assigns=assigns):
+                queue.append((labels[label], end, path, split, writes, copies, seen_assigns))
 
             if term["op"] == "ret":
                 if split and pos == len(events) and writes <= stores <= writes + copies + spills:
@@ -191,7 +213,8 @@ def route(fn, row, obj, key, events, stores, spills=0):
             elif term["op"] == "br":
                 push(term["target"], pos)
             elif split == len(path):
-                push(term["f"], pos)
+                if bound := bind_condition(defs, assigns, term.get("cond"), "f"):
+                    push(term["f"], pos, bound)
             elif term["op"] == "switch":
                 # A switch can lower to a sequence of conditional jumps.
                 for end in range(pos, min(len(events), pos + len(term["cases"]) + 1)):
@@ -201,7 +224,8 @@ def route(fn, row, obj, key, events, stores, spills=0):
                         push(label, end + 1)
             elif term["op"] == "cbr" and pos < len(events) and events[pos] in INVERSE:
                 for arm in branch_arms(defs, term["cond"], events[pos]):
-                    push(term[arm], pos + 1)
+                    if bound := bind_condition(defs, assigns, term["cond"], arm):
+                        push(term[arm], pos + 1, bound)
 
 
 def pair(fn, row, rules):

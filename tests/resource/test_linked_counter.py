@@ -134,6 +134,64 @@ class CounterTest(unittest.TestCase):
             for events in (["je", "inc", "dec"], ["jne", "inc"], ["jne", "dec", "inc"]):
                 self.assertIsNone(linked_counter.route(view, row, obj, key, events, 0))
 
+    def test_reused_condition_binds_arms(self):
+        prefix = ("target triple = \"x86_64-pc-linux-gnu\"\n@depth = dso_local global i64 0\n"
+                  "declare void @llvm.assume(i1)\n"
+                  "define void @invoke_pair(i1 %p) {\n")
+        body = (
+            "  call void asm \"incq %gs:$0\", \"=*m,*m,~{dirflag},~{fpsr},~{flags}\""
+            "(ptr nonnull elementtype(i64) @depth, ptr nonnull elementtype(i64) @depth)\n"
+            "  %z = call i8 asm sideeffect \"decq %gs:$0\", "
+            "\"=*m,={@cce},*m,~{memory},~{dirflag},~{fpsr},~{flags}\""
+            "(ptr nonnull elementtype(i64) @depth, ptr nonnull elementtype(i64) @depth)\n"
+            "  %valid = icmp ult i8 %z, 2\n"
+            "  call void @llvm.assume(i1 %valid)\n"
+            "  %flag = trunc i8 %z to i1\n"
+            "  br i1 %flag, label %cold, label %done, !prof !0\n"
+            "cold:\n  call void asm sideeffect \"nop\", \"~{memory}\"()\n  br label %done\ndone:\n")
+        tail = "}\n!0 = !{!\"branch_weights\", i32 1, i32 2000}\n"
+        pack_text = (ROOT / "tests/extractor/preempt.toml").read_text().replace(
+            "__preempt_count", "depth")
+
+        def route_events(entry, rest, events):
+            text = prefix + entry + body + rest + tail
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / "pair.ll").write_text(text)
+                pack = root / "pair.toml"
+                pack.write_text(pack_text)
+                found = linked_counter.candidates(root, linked_counter.summary.load_pack(pack))
+                if not found[1]:
+                    return None
+                _, [(row, (obj, key, fn))] = found
+                view = boolean_branches(fn)
+                return linked_counter.route(view, row, obj, key, events, 0)
+
+        pair = ("  br i1 %p, label %take, label %done\ntake:\n")
+        # Opposite arms of %p never reach the pair; the same arm does.
+        opposite = ("  br i1 %p, label %second, label %done\nsecond:\n"
+                    "  br i1 %p, label %done, label %take\ntake:\n")
+        self.assertIsNone(route_events(opposite, "  ret void\n", ["jne", "je", "inc", "dec"]))
+        same = ("  br i1 %p, label %second, label %done\nsecond:\n"
+                "  br i1 %p, label %take, label %done\ntake:\n")
+        self.assertEqual(route_events(same, "  ret void\n", ["jne", "jne", "inc", "dec"]),
+                         ([0, 1, 2], [4]))
+        self.assertIsNone(route_events(same, "  ret void\n", ["jne", "je", "inc", "dec"]))
+        # Reconverging paths: the feasible arm assignment survives the clash.
+        merge = ("  br i1 %p, label %A, label %B\nA:\n  br label %J\nB:\n  br label %J\n"
+                 "J:\n  br i1 %p, label %take, label %done\ntake:\n")
+        self.assertEqual(route_events(merge, "  ret void\n", ["jne", "jne", "inc", "dec"]),
+                         ([0, 1, 3, 4], [6]))
+        self.assertIsNone(route_events(merge, "  ret void\n", ["je", "jne", "inc", "dec"]))
+        # The release forces %flag false: a true retest is unreachable, the
+        # false retest remains eligible.
+        done_false = ("  br i1 %flag, label %good, label %done\ngood:\n  ret void\n")
+        self.assertIsNone(route_events(pair, done_false, ["jne", "inc", "dec", "jne"]))
+        done_true = ("  br i1 %flag, label %done, label %good\ngood:\n  ret void\n")
+        self.assertIsNone(route_events(pair, done_true, ["jne", "inc", "dec", "jne"]))
+        self.assertEqual(route_events(pair, done_true, ["jne", "inc", "dec", "je"]),
+                         ([0, 1], [3, 4]))
+
     def test_switch_and_unknown_effects(self):
         text = IR.replace("invoke_pair()", "invoke_pair(i32 %n)").replace(
             "entry:", "entry:\n  switch i32 %n, label %take [ i32 3, label %done\n"
