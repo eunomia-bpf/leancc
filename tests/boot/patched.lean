@@ -1,4 +1,4 @@
-import Solver.EndToEnd.BootPatch
+import Solver.EndToEnd.Boot
 
 /-! A conditional branch which is toggled to a no-op while the entry loop runs.
 The machine may rewrite the site between any two instructions; all composition

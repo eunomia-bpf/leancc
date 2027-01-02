@@ -272,7 +272,7 @@ def replay_allocated(elf, work, ranges, insns, raw):
                 f"{pointers.body(row)}, {str(row['landing']).lower()}, [{regs}], "
                 f"{row['reserved']}, {row['widths'][-1]}⟩")
 
-    lines = ["import Solver.EndToEnd.LinkedAllocation", "import Solver.AxiomGate",
+    lines = ["import Solver.EndToEnd.LinkedWrites", "import Solver.AxiomGate",
              "open Solver.Machine.Image Solver.Binary.Artifact Solver.EndToEnd.LinkedAllocation",
              "noncomputable section", "set_option maxHeartbeats 0", "set_option maxRecDepth 8192",
              *header]
@@ -510,7 +510,7 @@ def replay_exits(elf, work, ranges, edges, sources, landings, exclusions):
     proof = work / "ConditionalTargets.lean"
     rows, graphs = [], []
     with proof.open("w") as out:
-        print("import Solver.EndToEnd.LinkedExit", "import Solver.AxiomGate",
+        print("import Solver.Certificate.LinkedPointer", "import Solver.AxiomGate",
               "open Solver.Machine.Image Solver.Binary.Artifact Solver.EndToEnd.LinkedExit",
               "noncomputable section", "set_option maxHeartbeats 0",
               "set_option maxRecDepth 32768", *header, sep="\n", file=out)
@@ -568,10 +568,10 @@ def replay_exits(elf, work, ranges, edges, sources, landings, exclusions):
 def replay_symbols(elf, work, ranges, candidates, *, bounds):
     """Bind symbol claims to their executable mapping and symbol-table entry."""
     if bounds:
-        module, stem, label = "LinkedRange", "RangeBounds", "rangeBound"
+        module, imp, stem, label = "LinkedRange", "Certificate.LinkedPointer", "RangeBounds", "rangeBound"
         prop = "Sequential step bound through internal direct jumps to RET or external JMP"
     else:
-        module, stem, label = "LinkedWrites", "Writes", "writes"
+        module, imp, stem, label = "LinkedWrites", "EndToEnd.LinkedWrites", "Writes", "writes"
         prop = "Sequential data write footprints through return or direct jump"
     raw = elf.read_bytes()
     loads, header = pointers.load_map(raw, elf)
@@ -580,7 +580,7 @@ def replay_symbols(elf, work, ranges, candidates, *, bounds):
     rows = []
     with proof.open("w") as out:
         namespace = module.removesuffix("Bound")
-        print(f"import Solver.EndToEnd.{module}\nimport Solver.AxiomGate",
+        print(f"import Solver.{imp}\nimport Solver.AxiomGate",
               f"open Solver.Machine.Image Solver.Binary.Artifact Solver.EndToEnd.{namespace}",
               "noncomputable section", "set_option maxHeartbeats 0",
               "set_option maxRecDepth 8192", *header, sep="\n", file=out)

@@ -80,7 +80,7 @@ def main():
         assert proof.count(anchor) == 1, anchor
         shortened_row = f"{prefix}, [2, 1, 1], 2"
         control = work / "Prefix.lean"
-        control.write_text(f"""import Solver.EndToEnd.LinkedRange
+        control.write_text(f"""import Solver.Certificate.LinkedPointer
 open Solver.EndToEnd.LinkedRange
 def row : Row := ⟨{chain['table']}, {chain['symbol']}, {int(chain['pc'], 16)}, {shortened_row}⟩
 example : Solver.EndToEnd.LinkedGraph.accept row.pc row.body = true ∧

@@ -1,5 +1,5 @@
 import Solver.EndToEnd.LinkedWrites
-import Solver.EndToEnd.LinkedRange
+import Solver.Certificate.LinkedPointer
 import Lean
 
 /-! Search over proposed instruction boundaries in fixed-address executables.

@@ -50,7 +50,7 @@ inline assembly inventories.
 | [Selected CPU step bound under interference](#selected-cpu-write-exclusion-under-interference), linked x86-64 straight-line ranges | 16,435 | 2,356 | 2,356 | 2,356 |
 | [Write exclusion through external conditional transfers](#write-exclusion-through-external-conditional-transfers), linked x86-64 source ranges | 249 | 107 | 107 | 107 |
 | [Taken conditional RIP and first destination instruction](#external-conditional-destinations), linked x86-64 edges | 544 | 461 | 461 | 461 |
-| [Range-exit bound through internal direct jumps](../solver/Solver/EndToEnd/LinkedRange.lean), linked x86-64 ranges | 16,435 | 80 | 80 | 80 |
+| [Range-exit bound through internal direct jumps](../solver/Solver/Certificate/LinkedPointer.lean), linked x86-64 ranges | 16,435 | 80 | 80 | 80 |
 
 - **Extracted** counts the complete input inventory for each property.
 - **LocallyCertified** requires successful reflective replay and axiom audit.
@@ -289,7 +289,7 @@ Their 884 instructions include 16 short and 113 near external branches.
 The ranges in `conditional-write-exclusion.jsonl` share no entry addresses
 with the 3,053 first-transfer receipts above.
 
-[`LinkedExit.exclusion`](../solver/Solver/EndToEnd/LinkedExit.lean) checks
+[`LinkedExit.exclusion`](../solver/Solver/Certificate/LinkedPointer.lean) checks
 the full function extent and bytes against an executable ELF mapping.
 The [graph](../solver/Solver/Certificate/LinkedGraph.lean) requires a decoded
 boundary for fall-through and every in-range target. It checks that the
@@ -313,7 +313,7 @@ ledger `conditional-targets.jsonl` records the source and target names,
 instruction bytes, displacement, theorem and index within its batch.
 Different extents proposed for the same destination remain open.
 
-[`LinkedExit`](../solver/Solver/EndToEnd/LinkedExit.lean) checks both
+[`LinkedExit`](../solver/Solver/Certificate/LinkedPointer.lean) checks both
 function symbols and the complete source partition against one ELF64 file.
 Each proposed Jcc must occur at a decoded boundary. For a live CPU at that
 boundary with the condition true, the byte machine and lifted graph take
@@ -367,7 +367,7 @@ The other **1,853** entries cover **9,323** saved words. They include
 1,623 short and 230 long immediate encodings. These entries overlap other
 properties and do not increase the counts through a transfer.
 
-[LinkedAllocation.batch](../solver/Solver/EndToEnd/LinkedAllocation.lean)
+[LinkedAllocation.batch](../solver/Solver/EndToEnd/LinkedWrites.lean)
 checks the exact ELF64 function extent, loaded prefix bytes and decoded
 instructions. From a live entry CPU, the sequential machine executes the
 prefix to a live endpoint. With `n` pushes and reservation `a`, RSP falls
@@ -431,7 +431,7 @@ requirement, peak and net change. Aliases count once. These results use a
 different property and unit from the source Flow row.
 
 Lean checks the complete function symbol and executable load window again.
-The [binding proof](../solver/Solver/EndToEnd/PreemptionClosure.lean)
+The [binding proof](../solver/Solver/EndToEnd/LinkedInterleave.lean)
 projects each selected instruction onto the checked resource stack.
 Intermediate steps leave it unchanged and RET pops it. Every 32-bit word
 in the entry store is covered, including a counter at any fixed per-CPU
@@ -937,7 +937,7 @@ access a port or hold more than one instruction remain rejected.
 
 ### Step bounds across straight-line inline assembly
 
-[StepBound.verifiedTemplates](../solver/Solver/EndToEnd/StepBound.lean)
+[StepBound.verifiedTemplates](../solver/Solver/Flow/StepBound.lean)
 bounds the own steps of a function on the returning-call machine, counting
 each assembly statement once, when every template passes
 [StraightTemplate.straight](../solver/Solver/Isa/StraightTemplate.lean).
@@ -1109,7 +1109,7 @@ not prove the branch selector itself defined. The separate returning-call
 row allows arbitrary return values and memory changes and excludes callee
 writes. Its coverage may overlap the reduced product below.
 
-[LoadFrame](../solver/Solver/EndToEnd/LoadFrame.lean) connects both load
+[LoadFrame](../solver/Solver/EndToEnd/PrivateSlot.lean) connects both load
 contracts to private and translated RAM bytes at the read. A defined
 store covers a private subrange. A non-escaping slot supports exact
 forwarding on the private-slot machine. On the ordinary hardware machine,

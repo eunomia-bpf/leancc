@@ -1,4 +1,4 @@
-import Solver.EndToEnd.Quiescence
+import Solver.Certificate.Reclamation
 
 open Solver.Core Solver.Machine Solver.EndToEnd.Quiescence
 

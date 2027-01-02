@@ -684,7 +684,7 @@ def check(batch, guard=None):
     if templates:
         code.insert(len(code) - 1, "import Solver.EndToEnd.AsmReadOnly\n")
     if any(STEP_TEMPLATES in proposed for _, _, proposed in batch):
-        code.insert(len(code) - 1, "import Solver.EndToEnd.StepBound\n")
+        code.insert(len(code) - 1, "import Solver.Flow.StepBound\n")
     if any({LOOPS, RETURNING_LOOPS} & proposed.keys() for _, _, proposed in batch):
         code.insert(len(code) - 1, "import Solver.Certificate.InductiveBound\n")
     if any(PRIVATE.keys() & proposed.keys() for _, _, proposed in batch):

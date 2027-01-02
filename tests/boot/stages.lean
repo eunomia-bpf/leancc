@@ -1,4 +1,4 @@
-import Solver.EndToEnd.Stages
+import Solver.EndToEnd.Boot
 
 /-! One ELF64 file whose load and link addresses differ. The first stage runs at
 load addresses and jumps to link addresses; the second runs through a

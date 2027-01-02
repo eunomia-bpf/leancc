@@ -1,4 +1,4 @@
-import Solver.EndToEnd.LoadFrame
+import Solver.EndToEnd.PrivateSlot
 
 open Klean.Llvm Klean.Llvm.Effect Solver.EndToEnd Solver.Machine
 
