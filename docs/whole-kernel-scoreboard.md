@@ -2,12 +2,24 @@
 
 ## Property-relative coverage
 
-This scoreboard is consolidated at `ee226d6e` (PR #1775, the current
-`origin/main` HEAD), superseding the `a74402b6` (PR #1747)
+This scoreboard is consolidated at `de38df78` (PR #1759, the current
+`origin/main` HEAD), superseding the `ee226d6e` (PR #1775)
 consolidation below. No headline count in this refresh was
 re-measured: every updated row reconciles against the exact merged
 commit cited in its section, and the remaining rows retain their
 earlier property-specific measurements. The commits after
+`ee226d6e` are a scoreboard provenance refresh (`08e64b3b`,
+PR #1799), HTML comments ignored when scanning scoreboard
+provenance (`9649679e`, PR #1795), surplus operands rejected in
+freeze, casts and aggregate indices (`1d62b356`, PR #1785),
+`llvm-as` probed for `-opaque-pointers` before fixture validation
+(`f335ea9e`, PR #1793), cyclic SSA budgets, sentinel completion
+and executed call bounds proved (`66962af2`, PR #1762) and
+overlapping inline memcpy rejected with memory-intrinsic length
+masked to overload width (`de38df78`, PR #1759). Of these only
+`66962af2` changes a count cited here: the inductive loop-bound
+inventory it replays (1,408 / 5,011 comparable, 2,347 expanded)
+is the row refreshed below. The commits after
 `d970dd5b` are a scoreboard provenance refresh (`bb92a3cc`,
 PR #1701), fence character and length tracking in the scoreboard
 prose scanner (`a47ecc13`, PR #1682), negative soundness pins for
@@ -56,7 +68,7 @@ PR #1747), a scoreboard provenance refresh (`f0d9b891`,
 PR #1786), all negative soundness tests wired into CI
 (`03e26b12`, PR #1565) and constant global addresses read
 as `ptrtoint` operands (`ee226d6e`, PR #1775). Of these
-only `aee449b2` changes a count cited here: the inline-assembly
+only `aee449b2` changed a count cited here: the inline-assembly
 inventory it moves (21,820 / 17,086 / 14,278, 249 remaining) is
 the row refreshed below. The header revision cited before the
 earlier refresh, bc8d092b, does not resolve in this repository's
@@ -140,9 +152,9 @@ below, which record the producing replays.
 
 ### Provenance refresh
 
-This refresh consolidates `origin/main` at revision `ee226d6e`
-(PR #1775) as the provenance index, superseding the `a74402b6`
-(PR #1747) index it replaces. Every updated row cites the exact
+This refresh consolidates `origin/main` at revision `de38df78`
+(PR #1759) as the provenance index, superseding the `ee226d6e`
+(PR #1775) index it replaces. Every updated row cites the exact
 merged commit that produced it; the remaining rows retain their
 earlier property-specific measurements and are not re-measured here.
 Every abbreviated commit id cited in this file resolves in git history.
@@ -161,10 +173,10 @@ python3 scripts/check_scoreboard.py --check-git --require-git-ok
 | SSA preemption balance | `babcadca` (PR #1436) | 271 / 645 guarded returns (42.02%) |
 | Whole-function mutable-memory certificates | `66f74569` (PR #1237) | 127 unmodified functions |
 | Recursive SCC termination and Linux indirect calls | `021525bd` (PR #1409) | 12 recursive SCC proofs; 114 / 2,835 indirect calls |
-| Inductive SSA loop bounds | `65fcca87` (PR #1489) | 871 / 5,011 combined comparable; 1,219 expanded |
+| Inductive SSA loop bounds | `66962af2` (PR #1762) | 1,408 / 5,011 combined comparable; 2,347 expanded |
 | Universal SSA-to-binary translation validation | `d116b91b` (PR #1499) | 1,263 strict / 1,351 body universal proofs |
 | 4-layer closed null-write and exit-group handoff | `5602f72f` (PR #1554) | 1 / 1 / 1 / 1 over 1,052 linked ELF instructions |
-| Current `origin/main` HEAD (inline assembly updated at `aee449b2`; no other count changed since `5602f72f`) | `ee226d6e` (PR #1775) | Constant global addresses read as `ptrtoint` operands; no scoreboard count re-measured since `aee449b2` (PR #1705) |
+| Current `origin/main` HEAD (loop bounds updated at `66962af2`; no other count changed since `aee449b2`) | `de38df78` (PR #1759) | Overlapping inline memcpy rejected; no scoreboard count re-measured since `66962af2` (PR #1762) |
 | Architecture consolidation | `3ffd0eb8` (PR #1466) | `EndToEnd/*.lean` 26, `Linked*.lean` 22 |
 | Console replay: syscall register restore | `6bbaa611` (PR #1213) | `entry_SYSCALL_64` save/restore bound to loaded `vmlinux` bytes |
 | Console replay: RAM-coherent user stores | `3949025c` (PR #1340) | Linux 7.4 `do_syscall_64` fast-path replay |
@@ -173,25 +185,34 @@ python3 scripts/check_scoreboard.py --check-git --require-git-ok
 
 #### Inductive SSA loop bounds (`--loop-visits 0`)
 
-`65fcca87` (PR #1489), building on `a7fc2dfc` (PR #1422), proves
+`66962af2` (PR #1762), superseding `65fcca87` (PR #1489), proves
 inductive step bounds over **5,011** cyclic functions (musl 362,
-BusyBox 224 and Linux 4,425) at `--loop-visits 0`: **262** strict
-whole-function internal-body proofs (39 musl, 29 BusyBox, 194 Linux),
-**532** kernel-proven call-free cycles, **871 (17.38%)** comparable
-combined and **1,219 (24.33%)** expanded combined, **115** nested
-lexicographic proofs, **2** BusyBox byte-range pointer walks
-(`crc32_block_endian0` and `crc32_block_endian1`), **2** Linux
-`strlen` memory-/heap-dependent traversals and **3** transitive cyclic
-caller + executed callee bounds. The classifications overlap and do
-not sum to the combined counts. `dispatch.py`, `ssa.py` and
-`sweep.py` share the `ReducedProduct` unification. The earlier
-`27bcebe9` (PR #1370) count of 914 / 5,011 (18.24%) is superseded by
-the comparable 871 / 5,011 above; the 96-function ranked-loop replay
-in its section remains a pre-nested internal count.
+BusyBox 224 and Linux 4,425) at `--loop-visits 0`, over 19,498
+extracted functions in 2,238 files: **359** whole-function
+internal-body proofs (39 musl, 30 BusyBox, 290 Linux), **1,049**
+direct-caller proofs (87 musl, 54 BusyBox, 908 Linux),
+**1,408 (28.10%)** comparable combined and **2,347 (46.84%)**
+expanded combined, **939** returning proofs, **851** call-free
+cycles (74 musl, 45 BusyBox, 732 Linux) and **153** nested
+lexicographic proofs (13 musl, 5 BusyBox, 135 Linux). Comparable
+is internal-body plus direct-caller; expanded adds the returning
+proofs. All **262** internal bodies from `65fcca87` replay at
+their original SSA identities, 261 with identical receipts; the
+32-bit `arch/x86/boot/string.c` `strncmp` is retained in
+`retained.json` and excluded from the current totals. The
+`65fcca87` counts of 262 internal-body, 532 call-free cycles,
+871 (17.38%) comparable and 1,219 (24.33%) expanded, and the
+earlier `27bcebe9` (PR #1370) count of 914 / 5,011 (18.24%), are
+superseded by the counts above; the 96-function ranked-loop
+replay in its section remains a pre-nested internal count.
+The production replay also records 21 universal executed-call
+bounds and 12 completion certificates, none added to the
+comparable or expanded totals. `dispatch.py`, `ssa.py` and
+`sweep.py` share the `ReducedProduct` unification.
 
 The 126 / 316 split is the earlier, disjoint baseline in
 `tests/summary/README.md` (the `#1016` replay at `b8658368`, PR
-#1136), not the consolidated 871 / 1,219 above, and the two must
+#1136), not the consolidated 1,408 / 2,347 above, and the two must
 not be added or compared as if they were the same population: the
 126 are internal-body proofs for the whole function, while the 316
 are caller-only proofs for functions that make direct calls, whose
@@ -216,7 +237,7 @@ Linux row above, and remain separate from the 201 historical
 direct-call step-bound functions, which count whole direct-call
 trees on the callee-executing call-stack machine
 ([step bounds through direct callees](#step-bounds-through-direct-callees))
-rather than caller-only loop bounds. The consolidated `65fcca87` counts above supersede this
+rather than caller-only loop bounds. The consolidated `66962af2` counts above supersede this
 baseline; the baseline is kept only to record the internal-body
 vs caller-only distinction.
 
@@ -1073,8 +1094,8 @@ range and says nothing about successful return. Loops in functions that
 make calls are excluded. The replay did not repeat the inventory identity
 check of the full sweep, so the table above keeps its earlier measurement.
 This 96 is superseded as a headline by the consolidated inductive
-loop-bound counts at `65fcca87` (PR #1489): 871 / 5,011 comparable
-combined and 1,219 expanded; see the Inductive SSA loop bounds
+loop-bound counts at `66962af2` (PR #1762): 1,408 / 5,011
+comparable combined and 2,347 expanded; see the Inductive SSA loop bounds
 section above.
 A later nested-loop replay in
 [`tests/summary/README.md`](../tests/summary/README.md) raises the
