@@ -77,20 +77,26 @@ def result(name, value):
             f"#guard {run}.bind Scalar.concrete == some ({value})\n")
 
 
-# The atomic store is not replayed, so its function has no result.
+# Ordered (atomic/volatile) accesses are not replayed: they degrade to
+# `extram`, so neither the atomic-store function nor the ordered-load
+# function has a result.
 EXPECT = (result("roundtrip", 5) + result("volatile_constant", None)
-          + result("ordered_load", 5) + result("global_value", None)
+          + result("ordered_load", None) + result("global_value", None)
           + result("expression_address", None) + result("expression_value", None)
           + result("float_value", None))
 
 
 class GlobalAccessTest(unittest.TestCase):
     def test_operands(self):
-        self.assertEqual(K.memory_operands("store volatile i64 %x, ptr @g, align 8"),
-                         ("i64", "%x", "@g"))
-        self.assertEqual(K.memory_operands("load atomic i64, ptr @g acquire, align 8"),
-                         ("i64", None, "@g"))
+        # Ordered accesses are unread: no plain operands, so the emitter
+        # degrades them to `extram` instead of a load or store.
+        self.assertIsNone(K.memory_operands("store volatile i64 %x, ptr @g, align 8"))
+        self.assertIsNone(K.memory_operands("load atomic i64, ptr @g acquire, align 8"))
         self.assertIsNone(K.memory_operands("store atomic i64 %x, ptr @g release, align 8"))
+        self.assertEqual(K.memory_operands("store i64 %x, ptr @g, align 8"),
+                         ("i64", "%x", "@g"))
+        self.assertEqual(K.memory_operands("load i64, ptr @g, align 8"),
+                         ("i64", None, "@g"))
         address = K.memory_operands("load i64, ptr addrspace(256) @g, align 8")[2]
         self.assertEqual(K.lean_val(address), K.UNSUPPORTED)
 

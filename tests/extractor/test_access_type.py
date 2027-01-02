@@ -31,7 +31,9 @@ class AccessTypeTest(unittest.TestCase):
     def test_sized_accesses_are_unchanged(self):
         for line, body in (
                 ("%r = load i32, ptr %p, align 4", "Instr.load (Ty.i 32)"),
-                ("%r = load volatile i8, ptr %p, align 1", "Instr.load (Ty.i 8)"),
+                # A volatile access has no ordering in the scalar model:
+                # it degrades to `extram`, never to a plain load.
+                ("%r = load volatile i8, ptr %p, align 1", 'Instr.extram "ordered memory access"'),
                 ("%r = load ptr, ptr %p, align 8", "Instr.load Ty.ptr"),
                 ("store i16 %v, ptr %p, align 2", "Instr.store (Ty.i 16)"),
                 ("store ptr %v, ptr %p, align 8", "Instr.store Ty.ptr"),

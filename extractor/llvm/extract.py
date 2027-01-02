@@ -2398,8 +2398,25 @@ def lean_call(ins):
 STORED = rf"%{SYMBOL}|-?[0-9]+|null|zeroinitializer|undef|poison|true|false"
 
 
+def ordered_access(raw):
+    """True when a load/store carries an ordering or volatility claim.
+
+    The scalar replay models no ordering or coherence, so an `atomic` or
+    `volatile` access (or any ordering suffix / `syncscope`) must not be
+    read as a plain access. Such accesses degrade to `Instr.extram`.
+    """
+    kind, _, body = raw.partition(" ")
+    if kind not in ("load", "store"):
+        return False
+    return (re.match(r"(?:atomic|volatile)\b", body) is not None
+        or re.search(r"\b(?:unordered|monotonic|acquire|release|seq_cst)\b", raw) is not None
+        or "syncscope" in raw)
+
+
 def memory_operands(raw):
     """Return the type, stored value and address of a load or store, if read."""
+    if ordered_access(raw):
+        return None
     kind, _, body = raw.partition(" ")
     body = re.sub(r"^(?:\s*(?:atomic|volatile)\b)*\s*", "", body)
     parts = [part.strip() for part in split_top(body)]
@@ -2539,16 +2556,25 @@ def emit_insn(ins, entry_slot=None):
         body = (f"Instr.gep {lean_ty(ins.get('elem'))} {lean_val(ins.get('base'))} "
                 f"[{', '.join(steps)}]")
     elif op == "load":
-        ty, _, ptr = memory_operands(ins.get("raw", "")) or ("i64", None, "undef")
-        body = f"Instr.load {lean_ty(ty)} {lean_val(ptr)} 0"
+        operands = memory_operands(ins.get("raw", ""))
+        if operands is None:
+            body = 'Instr.extram "ordered memory access" 0 Val.undef Val.undef'
+        else:
+            ty, _, ptr = operands
+            body = f"Instr.load {lean_ty(ty)} {lean_val(ptr)} 0"
     elif op == "store":
         operands = memory_operands(ins.get("raw", ""))
-        # Address and value `undef` give an unread store no result.
-        if (operands is None or not re.fullmatch(STORED, operands[1])
-                or lean_val(operands[2]) == UNSUPPORTED):
-            operands = "i64", "undef", "undef"
-        ty, value, ptr = operands
-        body = f"Instr.store {lean_ty(ty)} {lean_val(ptr)} {lean_val(value)} 0"
+        if operands is None:
+            # An ordered (atomic/volatile) store, or one whose operands
+            # cannot be read: no plain store, so no checker can accept it.
+            body = 'Instr.extram "ordered memory access" 0 Val.undef Val.undef'
+        else:
+            # Address and value `undef` give an unread store no result.
+            if (not re.fullmatch(STORED, operands[1])
+                    or lean_val(operands[2]) == UNSUPPORTED):
+                operands = "i64", "undef", "undef"
+            ty, value, ptr = operands
+            body = f"Instr.store {lean_ty(ty)} {lean_val(ptr)} {lean_val(value)} 0"
     elif op == "alloca":
         elem = lean_alloca_ty(ins.get("ty"))
         if elem is None or ins.get("unsupported_alloca_layout"):
