@@ -214,6 +214,50 @@ done:
         # Finite nesting alone cannot discharge a looping continuation.
         self.assertFalse(rows["spin"]["ranked"]["order"])
 
+    def test_symbol_reset_needs_a_binding(self):
+        sys.path.insert(0, str(ROOT / "solver/Solver/CallGraph"))
+        import replay
+
+        ir = """@weak_obj = extern_weak global i8
+@other = global i8 0
+define void @walk(ptr %p) {
+entry:
+  %none = icmp eq ptr %p, null
+  br i1 %none, label %body, label %done
+body:
+  call void @walk(ptr @weak_obj)
+  br label %done
+done:
+  ret void
+}
+"""
+        rows, _, bodies, ranked = replay.propose({"input.ll": ir}, None)
+        (i, plan), = ranked.items()
+        self.assertEqual(plan["nonnull_globals"], ["weak_obj"])
+        proof = replay.scc.render_ranked(rows, ranked)
+        name = f'Input{i}.fn_walk'
+        spec = f"⟨{plan['arg']}, .isNull⟩"
+        bound = f"Solver.CallGraph.Ranked.Bound (fun n => if n = {{}} then 4096 else 0) {name} {spec}"
+        head = "import Solver.CallGraph.SccSummary\nimport Solver.AxiomGate\nopen Klean.Llvm\n"
+        code = (head + f"namespace Input{i}\n{bodies[i][0]}\nend Input{i}\n" + proof
+                # The projected depth stays; only an execution reading needs the symbol.
+                + f'\nexample : {bound.format(json.dumps("weak_obj"))} := by decide +kernel'
+                + f'\nexample : ¬ {bound.format(json.dumps("other"))} := by decide +kernel'
+                + f'\nexample : ¬ Solver.CallGraph.Ranked.Bound (fun _ => 0) {name} {spec} := by decide +kernel\n')
+
+        def check(source):
+            return subprocess.run(["lake", "env", "lean", "-j1", "-M6144", "-DwarningAsError=true", "--stdin"],
+                                  cwd=ROOT, input=source, text=True, capture_output=True)
+
+        accepted = check(code)
+        self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)
+        # Evidence for a different symbol does not discharge the premise.
+        substituted = check(code + f'example : {bound.format(json.dumps("other"))} := by decide +kernel\n')
+        self.assertNotEqual(substituted.returncode, 0)
+        # Neither does a receipt that drops the required name.
+        dropped = check(code.replace('= ["weak_obj"] :=', '= [] :='))
+        self.assertNotEqual(dropped.returncode, 0)
+
     def test_saved_continuations(self):
         with tempfile.TemporaryDirectory() as tmp:
             report = Path(tmp) / "report.json"

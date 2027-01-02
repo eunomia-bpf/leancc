@@ -1319,6 +1319,8 @@ run_meta do
     ``Solver.CallGraph.Ranked.wellFounded,
     ``Solver.CallGraph.Ranked.bound,
     ``Solver.CallGraph.Ranked.verified,
+    ``Solver.CallGraph.Ranked.symbolic_bound,
+    ``Solver.CallGraph.Ranked.reset_ne_null,
     ``Solver.CallGraph.Structural.wellFounded,
     ``Solver.CallGraph.Structural.decrease,
     ``Solver.CallGraph.Structural.bound,

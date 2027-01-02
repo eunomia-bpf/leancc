@@ -837,8 +837,12 @@ def recursion_plan(fn, cfg):
             labels, loop = order(), None
             if not labels:
                 labels, loop = counted()
-            return dict(arg=arg, measure=measure + (" " + k if measure == "distance" else ""),
+            plan = dict(arg=arg, measure=measure + (" " + k if measure == "distance" else ""),
                         positive=sorted(blocks.keys() - seen), order=labels, loop=loop)
+            if measure == "isNull":
+                # Premise of any execution-level reading; Lean re-derives the list.
+                plan["nonnull_globals"] = [v[1:] for v in values]
+            return plan
 
 
 def render_ranked(rows, ranked):
@@ -868,6 +872,12 @@ def render_ranked(rows, ranked):
                       "  Solver.CallGraph.Ranked.verified (by decide +kernel)",
                       f"run_cmd unless Klean.constantOk (← Lean.getEnv) ``ranked{i} do",
                       '  throwError "recursive proof failed"'])
+        if "nonnull_globals" in plan:
+            names = ", ".join(map(json.dumps, plan["nonnull_globals"]))
+            lines.extend([f"theorem resets{i} : Solver.CallGraph.Ranked.resetNames {name} {spec} = [{names}] :=",
+                          "  by decide +kernel",
+                          f"run_cmd unless Klean.constantOk (← Lean.getEnv) ``resets{i} do",
+                          '  throwError "binding premise replay failed"'])
     return "\n".join([*lines, "end Recursion"])
 
 
