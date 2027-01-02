@@ -189,6 +189,7 @@ jobs:
           python3 tests/extractor/test_loop_step_sweep.py
           python3 tests/extractor/test_step_admission.py
           python3 tests/extractor/test_private_slot_sweep.py
+          python3 tests/extractor/test_explicit_address_sweep.py
           python3 tests/extractor/test_operand_bundles.py
           python3 tests/extractor/test_vector_ops.py
           python3 tests/extractor/test_icmp_samesign.py

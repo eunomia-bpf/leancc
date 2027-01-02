@@ -160,7 +160,9 @@ def projections(work, build, lock, contracts, properties):
                     receipt = receipts.pop((unit, name), None)
                     residual = receipt["residual"] if receipt else None
                     if residual == []:
-                        local[key][unit, name] = receipt["definition_sha256"]
+                        # An explicit-address body differs from the SCC's by design.
+                        local[key][unit, name] = (None if receipt.get("explicit_addresses")
+                                                  else receipt["definition_sha256"])
                         continue
                     reason = ("residual " + ", ".join(residual) if residual
                               else blocker(fn, key, plans))
@@ -212,7 +214,7 @@ def summarize_scc(graph, inventory, local, keys):
         for i in checked:
             row = bodies[i]
             if (row[field]["residual"] != [] or not row.get("definition_sha256")
-                    or (sources[i] in local[key] and local[key][sources[i]] != row["definition_sha256"])
+                    or local[key].get(sources[i]) not in (None, row["definition_sha256"])
                     or any(not s["targets"] or s["needs_ownership"] or not checked.issuperset(s["targets"])
                            for s in row["sites"])):
                 raise ValueError(f"incomplete SCC {key} certificate")
