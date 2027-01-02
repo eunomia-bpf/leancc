@@ -1,6 +1,7 @@
 """Regression cases for sparse joins, cutpoint ranking and ABI lowering."""
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -153,6 +154,41 @@ entry:
         self.assertIsNone(propose(source.replace("entry:\n  ret void", "entry:\n  br label %entry")))
         self.assertIsNone(propose(source.replace("entry:\n  ret void",
                                                  "entry:\n  call void @other()\n  ret void")))
+
+    def test_returned_value_transport(self):
+        source = """define void @caller(i8 %n) {
+entry:
+  br label %loop
+loop:
+  %i = phi i8 [ %n, %entry ], [ %next, %loop ]
+  %r = call i64 @leaf()
+  %next = add i8 %i, -1
+  %more = icmp ne i8 %next, 0
+  br i1 %more, label %loop, label %done
+done:
+  ret void
+}
+define i64 @leaf() {
+entry:
+  ret i64 3
+}
+"""
+        def receipt(text):
+            with tempfile.TemporaryDirectory() as directory:
+                work = Path(directory)
+                (work / "unit.ll").write_text(text)
+                result = forward.replay(work, None, work / "bounds.json", step_only=True)["Loops"]
+                return result["Responding"], result["Transitive"]
+
+        wide = source.replace("call i64", "call i128").replace("define i64", "define i128")
+        wide = wide.replace("ret i64 3", "%wide = shl i128 1, 64\n  ret i128 %wide")
+        # The caller's own bound survives when the transitive one is withheld.
+        self.assertEqual(receipt(source), (1, 1))
+        self.assertEqual(receipt(wide), (1, 0))
+        self.assertEqual(receipt(source.replace("define i64", "define i32")
+                                 .replace("ret i64", "ret i32")), (1, 0))
+        # A discarded result has no value to transport.
+        self.assertEqual(receipt(wide.replace("%r = call", "call")), (1, 1))
 
     def test_inductive_bound(self):
         text = """define i8 @digits(i64 %input) {
@@ -513,6 +549,43 @@ exit:
                     body.replace("icmp eq", "icmp ult"),
                     body.replace("%next, %body", "%cur, %body")):
             self.assertIsNone(plan(bad))
+
+    def test_narrow_index_width_earns_no_receipt(self):
+        # A 32-bit index drops the high half of 2**32: the end equals the start.
+        source = """target datalayout = "{}"
+define void @run(ptr %p) {{
+entry:
+  %end = getelementptr i8, ptr %p, i64 4294967296
+  br label %head
+head:
+  %cur = phi ptr [ %p, %entry ], [ %next, %body ]
+  %done = icmp eq ptr %cur, %end
+  br i1 %done, label %exit, label %body
+body:
+  %next = getelementptr i8, ptr %cur, i64 1
+  br label %head
+exit:
+  ret void
+}}
+"""
+        wide, narrow = "e-p:64:64:64:64", "e-p:64:64:64:32"
+
+        def receipts(layout):
+            with tempfile.TemporaryDirectory(dir=ROOT / ".lake") as temp:
+                work = Path(temp)
+                (work / "ir").mkdir()
+                (work / "ir/input.ll").write_text(source.format(layout))
+                return [row["plans"] for _, row in forward.candidates(
+                    work, None, {"total": 0, "cyclic": 0}, step_only=True)]
+
+        # Both orders: one module's layout must not reach the next.
+        for layouts in ((wide, narrow, wide), (narrow, wide, narrow)):
+            for layout in layouts:
+                plans = receipts(layout)
+                if layout == narrow:
+                    self.assertEqual(plans, [])
+                else:
+                    self.assertEqual(plans[0]["StepBound"]["ranking"], "pointer-distance")
 
     def test_diamond_and_preupdate_guard(self):
         body = DIAMOND

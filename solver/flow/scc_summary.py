@@ -95,7 +95,7 @@ def ssa_body(fn, layout, edges):
     out = StringIO()
     extract.emit_lean_fn(out, fn)
     definition, marker, _ = out.getvalue().partition("\ndef asmSites_")
-    if not marker or "Instr.extram " in definition or extract.UNSUPPORTED in definition:
+    if not marker or extract.has_extram(definition) or extract.UNSUPPORTED in definition:
         return None
     # The emitter narrows a register immediately before a narrow switch.
     cfg = []

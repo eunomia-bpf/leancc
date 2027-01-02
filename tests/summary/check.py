@@ -34,6 +34,62 @@ import unsigned_saturation
 import signed_saturation
 import scaling
 import overflow_pair
+import ashr_negative_i16
+import bswap_divisor_i16
+import bswap_word
+import exact_zero_i16
+import freeze_count
+import leading_shift_i32
+import logical_count
+import negative_max
+import population_divisor
+import population_high_byte
+import quotient
+import remainder_boundary
+import remainder_identity_i16
+import saturation_ceiling
+import select_poison
+import sign_crossing
+import sign_extension
+import signed_division
+import trailing_zero_poison
+import truncation_i16
+import unsigned_residue
+import usub_zero
+import zero_extension
+
+# Every standalone regression driver in this directory, by module name.
+# `check.py` itself and `compare.py` (a non-regression report utility with
+# no main() suite) are the only files excluded; an unregistered driver or a
+# registered one dropped from __main__ fails the inventory check below.
+DRIVERS = (
+    "ashr", "exact_shifts", "addition", "bitwise", "extrema",
+    "equality_guard", "exact_division", "funnel", "funnel_multiple",
+    "variable_funnel", "leading_zeros", "modular_product", "guard_bounds",
+    "switch_bounds", "signed_guard", "population", "signed_remainder",
+    "constant_quotient", "signed_product", "signed_shift", "reversal",
+    "subtraction", "truncation", "trailing_zeros", "unsigned_saturation",
+    "signed_saturation", "scaling", "overflow_pair", "ashr_negative_i16",
+    "bswap_divisor_i16", "bswap_word", "exact_zero_i16", "freeze_count",
+    "leading_shift_i32", "logical_count", "negative_max",
+    "population_divisor", "population_high_byte", "quotient",
+    "remainder_boundary", "remainder_identity_i16", "saturation_ceiling",
+    "select_poison", "sign_crossing", "sign_extension", "signed_division",
+    "trailing_zero_poison", "truncation_i16", "unsigned_residue",
+    "usub_zero", "zero_extension",
+)
+
+
+def _check_inventory():
+    found = {
+        path.stem
+        for path in HERE.glob("*.py")
+        if path.stem not in ("check", "compare")
+        and "def main(" in path.read_text()
+    }
+    assert found == set(DRIVERS), (
+        f"summary driver inventory mismatch: unregistered={sorted(found - set(DRIVERS))} "
+        f"dropped={sorted(set(DRIVERS) - found)}")
 
 
 def loop_bounds():
@@ -518,6 +574,7 @@ def calls():
 
 
 if __name__ == "__main__":
+    _check_inventory()
     ashr.main()
     exact_shifts.main()
     addition.main()
@@ -550,3 +607,26 @@ if __name__ == "__main__":
     choices()
     calls()
     overflow_pair.main()
+    ashr_negative_i16.main()
+    bswap_divisor_i16.main()
+    bswap_word.main()
+    exact_zero_i16.main()
+    freeze_count.main()
+    leading_shift_i32.main()
+    logical_count.main()
+    negative_max.main()
+    population_divisor.main()
+    population_high_byte.main()
+    quotient.main()
+    remainder_boundary.main()
+    remainder_identity_i16.main()
+    saturation_ceiling.main()
+    select_poison.main()
+    sign_crossing.main()
+    sign_extension.main()
+    signed_division.main()
+    trailing_zero_poison.main()
+    truncation_i16.main()
+    unsigned_residue.main()
+    usub_zero.main()
+    zero_extension.main()

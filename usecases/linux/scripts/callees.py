@@ -122,7 +122,7 @@ def collect(work, build, pack, inventory, names=direct_calls):
                 out = StringIO()
                 extract.emit_lean_fn(out, fn)
                 definition, marker, _ = out.getvalue().partition("\ndef asmSites_")
-                if marker and "Instr.extram " not in definition:
+                if marker and not extract.has_extram(definition):
                     row["definition"] = definition
                     row["symbol"] = extract.lean_symbol(fn["name"])
                 else:

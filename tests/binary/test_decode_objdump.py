@@ -210,8 +210,30 @@ def expected(op, length):
         return kind, [operand(args[0][1], "q")]
     if kind == "jcc":
         return "j" + tail(args[0]), [relative(args[1])]
+    if kind == "loop":
+        # objdump spells loopz as loope and loopnz as loopne. The third
+        # element is the `67` address-size selection (ECX vs RCX counter).
+        return {"loop": "loop", "loope": "loope", "loopne": "loopne"}[tail(args[0])], [relative(args[2])], args[1] == "true"
+    if kind == "jcxz":
+        # The mnemonic itself carries the `67` selection; objdump prints
+        # no `addr32` prefix for JCXZ.
+        return "jecxz" if args[0] == "true" else "jrcxz", [relative(args[1])]
+    if kind == "cmpxchg":
+        # Destination (r/m) first, source register second; `lock` is a
+        # prefix, not an operand.
+        z = size(args[0])
+        return "cmpxchg", [operand(args[1], z), reg(args[2], z)]
     if kind == "nop":
-        return ("nop", "xchg"), None
+        if args[0] == "none":
+            # `90` prints as `nop` and `66 90` as `xchg ax,ax`; the
+            # expected pair records the byte length so only that alias
+            # may use the exchange spelling.
+            return ("nop", "xchg"), ("nop_alias", length)
+        return "nop", None
+    if kind == "xchg":
+        return "xchg", [operand(args[1], size(args[0])), operand(args[2], size(args[0]))]
+    if kind == "xadd":
+        return "xadd", [operand(args[1], size(args[0])), reg(args[2], size(args[0]))]
     if kind in ("strop", "repstrop"):
         name, z = tail(args[-2]), size(args[-1])
         return name, [("string", PTR[z], kind == "repstrop")]
@@ -286,7 +308,7 @@ def expected(op, length):
 
 # ---- objdump ----------------------------------------------------------------
 
-IGNORED_PREFIX = re.compile(r"(?:rex(?:\.[WRXB]+)?|data16|addr32|cs|ds|es|ss|fs|gs|rep|repz)$")
+IGNORED_PREFIX = re.compile(r"(?:rex(?:\.[WRXB]+)?|data16|addr32|cs|ds|es|ss|fs|gs|rep|repz|lock)$")
 
 
 def objdump_operand(text, end):
@@ -340,7 +362,9 @@ def disassemble(codes):
 
 def mismatch(code, length, op, slot, shown):
     """Describe how a decoding differs from objdump's line at `slot`, or None."""
-    names, wanted = expected(op, length)
+    result = expected(op, length)
+    names, wanted = result[0], result[1]
+    addr32 = result[2] if len(result) > 2 else None
     names = (names,) if isinstance(names, str) else names
     shown_length, text = shown
     if length != len(code) or shown_length != length:
@@ -351,8 +375,21 @@ def mismatch(code, length, op, slot, shown):
         prefixes.append(words.pop(0))
     if not words or words[0] not in names:
         return f"mnemonic {names}: {text}"
+    if wanted and wanted[0] == "nop_alias":
+        # `90` prints as `nop`; only the two-byte `66 90` alias is
+        # printed as an exchange, and only the identity `xchg ax,ax`.
+        ok = (length == 1 and words == ["nop"]) or (length == 2 and words == ["xchg", "ax,ax"])
+        return None if ok else f"nop alias {wanted}: {text}"
     if wanted is None:
         return None
+    if addr32 is not None and ("addr32" in prefixes) != addr32:
+        return f"addr32 prefix {addr32}, objdump prefixes {prefixes}: {text}"
+    # A memory destination decoded with `lock := true` must be shown with
+    # the lock prefix, and a lock-free form must not be.
+    locked = any(isinstance(a, list) and tail(a[0]) == "mem" and a[1].get("lock") == "true"
+                 for a in op[1:] if isinstance(a, list))
+    if locked != ("lock" in prefixes):
+        return f"lock prefix {locked}, objdump prefixes {prefixes}: {text}"
     operands = " ".join(words[1:])
     if wanted and wanted[0][0] == "string":
         _, width, repeated = wanted[0]
@@ -360,7 +397,7 @@ def mismatch(code, length, op, slot, shown):
         return None if ok else f"string operation {wanted}: {text}"
     got = [objdump_operand(part, slot) for part in operands.split(",")] if operands else []
     # Branch targets are absolute addresses in the scanned image.
-    if names[0] == "call" or names[0].startswith("j"):
+    if names[0] == "call" or names[0].startswith("j") or names[0] in ("loop", "loope", "loopne"):
         got = [("imm", (v[1] - slot) & MASK) if v[0] == "imm" else v for v in got]
     if len(got) != len(wanted):
         return f"operands {wanted}: {text}"
@@ -384,7 +421,12 @@ def decode(strings):
 def main():
     # One fixed form per operation class that random bytes rarely reach.
     fixed = ["0f05", "f30f1efa", "98", "4898", "99", "4899", "f4", "c3", "fc", "fd",
-             "d1e0", "48d3e8", "c1f805", "48c1c007", "f348a5", "aa"]
+             "d1e0", "48d3e8", "c1f805", "48c1c007", "f348a5", "aa",
+             "e0fe", "e1fe", "e2fe", "67e3fe", "e3fe",
+             "0fb1c3", "480fb1c3", "0fb10b", "0fb103",
+             "87c3", "0fc103",
+             "f00103", "f00fb103", "f0ff8303000000", "ff8303000000",
+             "67e0fe", "67e1fe", "6690"]
     rows = decode(fixed + samples())
     missing = set(fixed) - {code.hex() for code, _, _ in rows}
     if missing:
@@ -408,6 +450,43 @@ def main():
                         (length, "nop")):
             if mismatch(code, length, op, slot, altered) is None:
                 sys.exit(f"probe {code.hex()} accepted {altered}")
+
+    # Prefix bits the decoder retains must show up in objdump's line too:
+    # `lock` on a memory destination and the `67` address-size selection
+    # for LOOP/JCXZ. Genuine lines match; flipping only the flag fails.
+    prefix_probes = decode(["f00103", "0103", "f00fb103", "0fb103",
+                            "67e2fe", "e2fe", "67e3fe", "e3fe"])
+    prefix_lines = disassemble([code for code, _, _ in prefix_probes])
+    for (code, length, op), slot, line in zip(
+            prefix_probes, (i * SLOT for i in range(len(prefix_probes))), prefix_lines):
+        if mismatch(code, length, op, slot, line) is not None:
+            sys.exit(f"prefix probe {code.hex()} does not match: {line}")
+        text = line[1]
+        kind = tail(op if isinstance(op, str) else op[0])
+        if kind == "loop":
+            altered = text.removeprefix("addr32 ") if text.startswith("addr32 ") else "addr32 " + text
+        elif kind == "jcxz":
+            altered = text.replace("jecxz", "jrcxz", 1) if text.startswith("jecxz") else text.replace("jrcxz", "jecxz", 1)
+        else:
+            altered = text.removeprefix("lock ") if text.startswith("lock ") else "lock " + text
+        if mismatch(code, length, op, slot, (length, altered)) is None:
+            sys.exit(f"prefix probe {code.hex()} accepted {altered}")
+
+    # `nop none` is spelled by objdump as `xchg ax,ax` only for the `66 90`
+    # alias; other exchanges decode as `xchg` and must not pass as `nop`.
+    nop_probes = decode(["90", "6690"])
+    nop_lines = disassemble([code for code, _, _ in nop_probes])
+    for (code, length, op), slot, line in zip(nop_probes, (0, SLOT), nop_lines):
+        if mismatch(code, length, op, slot, line) is not None:
+            sys.exit(f"nop probe {code.hex()} does not match: {line}")
+    for code, length, op, slot, wrong in (
+            (nop_probes[0][0], nop_probes[0][1], nop_probes[0][2], 0, "xchg ebx,eax"),
+            (nop_probes[1][0], nop_probes[1][1], nop_probes[1][2], SLOT, "nop")):
+        if mismatch(code, length, op, slot, (length, wrong)) is None:
+            sys.exit(f"nop probe {code.hex()} accepted {wrong}")
+    for code, length, op in decode(["87c3", "8703"]):
+        if mismatch(code, length, op, 0, (length, "nop")) is None:
+            sys.exit(f"xchg {code.hex()} accepted as nop")
 
     for line in failures[:40]:
         print(line)

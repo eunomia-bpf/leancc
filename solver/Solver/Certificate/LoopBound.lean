@@ -772,12 +772,43 @@ inductive Prefix (leaf : Fn) : Control → Nat → Prop where
         | .poison => .poison) →
       Prefix leaf (k res) n → Prefix leaf (.running f) (m+2+n)
 
+/-- A used result needs one integer type at the call and the callee, no wider
+than an effect reply's word. Pointer and aggregate returns share a default call
+type here, so they are rejected. A discarded result has no value to transport. -/
+def returns (leaf : Fn) (result : Option String) (c : Call) : Bool :=
+  result.isNone || match leaf.ret, c.ret with
+    | .i b, some (.i b') => b == b' && decide (b ≤ 64)
+    | _, _ => false
+
 def boundTo (fn leaf : Fn) : Bool :=
   fn.blocks.all fun b => b.body.all fun st => match st.body with
     | .call a => localCall a || match a.callee with
-      | .fn name => name == leaf.name
+      | .fn name => name == leaf.name && returns leaf st.result a
       | _ => false
     | _ => true
+
+
+/-- An admitted reply resumes the caller with the callee's word unchanged. -/
+theorem resume_word {leaf : Fn} {f : Frame} (resolve) {name n c rest w b}
+    (body : f.block.body = ⟨some name, .call c⟩ :: rest) (callee : c.callee = .fn n)
+    (external : localCall c = false) (ok : returns leaf (some name) c = true)
+    (ty : leaf.ret = .i b) (fits : w < 2 ^ b) :
+    ∃ k, next resolve f = .vis (.call n) k ∧
+      k (.word w.toUInt64) = resume f rest (f.rt.bindResult (some name) (.word w)) := by
+  obtain ⟨ret, wide⟩ : c.ret = some (.i b) ∧ b ≤ 64 := by
+    simp only [returns, Option.isNone_some, Bool.false_or, ty] at ok
+    cases h : c.ret with
+    | none => simp [h] at ok
+    | some t =>
+      cases t <;> simp [h] at ok
+      obtain ⟨rfl, wide⟩ := ok
+      exact ⟨rfl, wide⟩
+  have word : w < UInt64.size :=
+    Nat.lt_of_lt_of_le fits (Nat.pow_le_pow_right (by decide) wide)
+  have exactWord : w.toUInt64.toNat = w := UInt64.toNat_ofNat_of_lt' word
+  have same : maskU b w = w := Nat.mod_eq_of_lt fits
+  simp only [next, body, internal, external, callee, ret, Bool.false_eq_true, ↓reduceIte]
+  exact ⟨_, rfl, by simp only [Ty.bits, exactWord, same]⟩
 
 def Entry (leaf : Fn) (limit : Nat) :=
   ∀ args rt, ∃ x, enter leaf args rt = some x ∧ Within limit x

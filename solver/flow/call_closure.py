@@ -86,6 +86,14 @@ def supported(ins):
     return False
 
 
+def return_shape(fn):
+    """True when each `ret` terminator agrees with the declared return type:
+    a void function returns no operand, and a non-void function returns one."""
+    void = fn.get("ret") == "void"
+    return all((ins.get("v") is None) == void
+               for _, body in fn["blocks"] for ins in body if ins["op"] == "ret")
+
+
 def paths(fn):
     """Count paths from the entry, or None for cycles and unsupported exits."""
     edges = {}
@@ -148,6 +156,20 @@ def screen(row, resolve):
     if abi is None or not all(word(t) or (i == 0 and t == "void")
                               for i, (t, _) in enumerate(abi[1:])):
         return "unsupported-signature", None
+    # A `ret` operand type is part of the definition, not the emitted word:
+    # `ret i8 1` under an `i32` declaration must not offer the same body as
+    # `ret i32 1`. The declared result type comes from the header only.
+    declared = abi[1][0]
+    for _, body in fn["blocks"]:
+        for ins in body:
+            if ins.get("op") != "ret":
+                continue
+            if (ins.get("v") is None and declared != "void") or \
+                    (ins.get("v") is not None and ins.get("ty") != declared):
+                return "return-type", None
+    if not return_shape(fn):
+        return "return-shape", None
+
     count = paths(fn)
     if count is None:
         return "control-flow", None

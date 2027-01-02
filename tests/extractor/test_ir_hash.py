@@ -133,6 +133,52 @@ define ptr @lookup(ptr %p) {
         self.assertNotEqual(fingerprint(ir + "%t2000 = type { i8 }\n"),
                             fingerprint(ir + "%t2000 = type { i32 }\n"))
 
+    def test_deep_type_graph_with_layout(self):
+        # A readable layout asks for strides through every named record before
+        # emission; the chain must compute without recursing and keep the
+        # containing function and its fingerprint.
+        sys.path.insert(0, str(ROOT / "extractor" / "llvm"))
+        import extract as K
+        depth = 2000
+        types = "".join(f"%t{i} = type {{ i8, %t{i+1} }}\n" for i in range(depth))
+        types += f"%t{depth} = type {{ i64 }}\n"
+        wide = ('target datalayout = "e-p:64:64-i64:64"\n' + types +
+                "define ptr @f() {\n  %p = alloca %t0\n  ret ptr %p\n}\n")
+        narrow = wide.replace("i64:64", "i64:32")
+        for text, ok in ((wide, True), (narrow, False)):
+            fn, = list(K.iter_functions(text))
+            ins = fn["blocks"][0][1][0]
+            emitted = K.emit_insn(ins)
+            self.assertEqual("Instr.alloca" in emitted, ok)
+            self.assertEqual("Instr.extram" in emitted, not ok)
+            self.assertIn("= alloca", K.canon_insn(ins))
+            self.assertIn("ir_hash", next(summary.summarize(text)))
+        self.assertNotEqual(fingerprint(wide), fingerprint(narrow))
+        # A deep array chain computes the same way.
+        arrays = ("target datalayout = \"e-p:64:64-i64:64\"\n" +
+                  "".join(f"%a{i} = type [2 x %a{i+1}]\n" for i in range(depth)) +
+                  f"%a{depth} = type {{ i8 }}\n" +
+                  "define ptr @f() {\n  %p = alloca %a0\n  ret ptr %p\n}\n")
+        fn, = list(K.iter_functions(arrays))
+        self.assertIn("Instr.alloca", K.emit_insn(fn["blocks"][0][1][0]))
+        # Shallow controls keep matching strides accepted and mismatched
+        # strides declined, including a cycle embedded by value.
+        shallow = ('target datalayout = "e-p:64:64-i64:ALIGN"\n'
+                   "%inner = type { i64 }\n%outer = type { i8, %inner }\n"
+                   "define ptr @g() {\n  %p = alloca %outer\n  ret ptr %p\n}\n")
+        for al, ok in ((64, True), (32, False)):
+            fn, = list(K.iter_functions(shallow.replace("ALIGN", str(al))))
+            emitted = K.emit_insn(fn["blocks"][0][1][0])
+            self.assertEqual("Instr.alloca" in emitted, ok)
+            self.assertEqual("Instr.extram" in emitted, not ok)
+        cycle = ('target datalayout = "e-p:64:64-i64:64"\n'
+                 "%a = type { %b }\n%b = type { %a }\n"
+                 "define ptr @h() {\n  %p = alloca %a\n  ret ptr %p\n}\n")
+        fn, = list(K.iter_functions(cycle))
+        emitted = K.emit_insn(fn["blocks"][0][1][0])
+        self.assertIn("Instr.extram", emitted)
+        self.assertNotIn("Instr.alloca", emitted)
+
     @unittest.skipUnless(shutil.which("clang"), "requires clang")
     def test_clang_nested_layout_reuse(self):
         source = """

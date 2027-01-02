@@ -25,47 +25,58 @@ def static_slots(units, ambiguous):
     selected address and preservation across every step, including interference.
     """
     definitions, types = {}, defaultdict(dict)
+
+    def identity(symbol):
+        return extract.global_name(symbol[1:])
+
+    ambiguous = {identity(name) for name in ambiguous}
     for unit, text in units.items():
         for m, tokens in indirect._globals(text):
             name, _, kind, item = m.groups()
-            if kind != "global" or name in ambiguous or tokens & (
+            key = identity(name)
+            if kind != "global" or key in ambiguous or tokens & (
                     indirect.LOCAL_LINKAGES | {"thread_local", "externally_initialized", "addrspace"}):
                 continue
             if "external" in tokens:
-                types[name][unit] = extract.read_ty(item, 0)[0]
+                types[key][unit] = extract.read_ty(item, 0)[0]
             elif "ptr @" in item and "dso_local" in tokens and not tokens & indirect.INTERPOSABLE_LINKAGES:
-                definitions[name] = (unit, m[0])
-                types[name][unit] = extract.read_ty(item, 0)[0]
+                definitions[key] = (unit, name, m[0])
+                types[key][unit] = extract.read_ty(item, 0)[0]
 
     # Only exact, constant byte addresses are accepted. A reference in
     # another initializer, a call argument or a computed address escapes.
     writes = defaultdict(list)
-    address = r"(?:getelementptr(?: inbounds)? \(i8, ptr (@[\w.$]+), i64 (\d+)\)|(@[\w.$]+))"
-    load = re.compile(r"  %[\w.$]+ = load [^,]+, ptr " + address + r"(?:,|$)")
+    symbol = "@" + extract.SYMBOL
+    value = "%" + extract.SYMBOL
+    address = rf"(?:getelementptr(?: inbounds)? \(i8, ptr ({symbol}), i64 (\d+)\)|({symbol}))"
+    load = re.compile(rf"  {value} = load [^,]+, ptr " + address + r"(?:,|$)")
     store = re.compile(r"  store (ptr|i8|i16|i32|i64) [^,]+, ptr " + address + r"(?:,|$)")
-    reference = re.compile(r"@[\w.$]+")
+    definition = re.compile(rf"({symbol}) = ")
+    anchor = re.compile(rf"^({symbol}) = (?:internal|private) global ptr ({symbol}),", re.M)
     for unit, text in units.items():
         # A private address anchor referenced only by llvm.compiler.used
         # cannot be read by any instruction in the module.
-        anchors = set()
-        for match in re.finditer(r"^(@[\w.$]+) = (?:internal|private) global ptr (@[\w.$]+),", text, re.M):
-            if match[2] in definitions:
-                anchors.add(match[1])
-        if anchors:
-            for line in text.splitlines():
-                if "@" in line and not line.startswith(("@llvm.compiler.used = ", "!")):
-                    anchors.difference_update(reference.findall(line.partition(" = ")[2] if line.startswith("@") else line))
+        anchors = {identity(match[1]) for match in anchor.finditer(text)
+                   if identity(match[2]) in definitions}
+        # (defined name or None, the rest of the line after it)
+        lines = []
         for line in text.splitlines():
             if "@" not in line or line.startswith("!"):
                 continue
-            if anchors and line.startswith("@") and line.partition(" = ")[0] in anchors:
+            head = definition.match(line)
+            lines.append((identity(head[1]) if head else None, head.end() if head else 0, line))
+        for head, body, line in lines:
+            if anchors and not line.startswith("@llvm.compiler.used = "):
+                anchors.difference_update(identity(hit[1]) for hit in extract.global_references(line[body:]))
+        for head, body, line in lines:
+            if head in anchors:
                 continue
-            for hit in reference.finditer(line):
-                name = hit[0]
+            for hit in extract.global_references(line):
+                name = identity(hit[1])
                 if name not in definitions:
                     continue
                 if unit in types[name]:
-                    if hit.start() == 0 and line.startswith(name + " = "):
+                    if hit.start() == 0 and head == name:
                         continue
                     read = load.match(line)
                     if read and hit.start() in (read.start(1), read.start(3)):
@@ -87,7 +98,7 @@ def static_slots(units, ambiguous):
             schemas[unit] = indirect.target_layout(text), schema, layout
         return schemas[unit]
 
-    for name, (source, line) in definitions.items():
+    for key_name, (source, name, line) in definitions.items():
         roots, slots, _ = indirect.initializers(line, {name[1:]})
         if not slots:
             continue
@@ -98,12 +109,12 @@ def static_slots(units, ambiguous):
         module = scc.digest(units[source])
         for key, slot in slots.items():
             off = indirect.slot_offset(layout, roots, key)
-            if off is None or any(pos < off + 8 and off < pos + size for pos, size in writes[name]):
+            if off is None or any(pos < off + 8 and off < pos + size for pos, size in writes[key_name]):
                 continue
             target, = slot.initial
             ref = indirect.ImportedTarget(source, name, module, target)
             entries[key] = indirect.Targets.single(ref, key)
-        for unit, ty in types[name].items():
+        for unit, ty in types[key_name].items():
             other, dst, _ = schema(unit)
             if entries and abi == other and indirect._same_types(roots[name], ty, src, dst):
                 imports[unit].append((name, ty, entries))

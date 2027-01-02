@@ -45,16 +45,17 @@ def inventory(raw, entries):
     return slots, symbols
 
 
-def load_map(raw, elf):
+def load_map(raw, elf, *, physical=False):
     entry, off = struct.unpack_from("<QQ", raw, 24)
     stride, count = struct.unpack_from("<HH", raw, 54)
     loads = {}
     lines = [f"def binary : File := load_map% {json.dumps(str(elf), ensure_ascii=False)}"]
     for i in range(count):
-        kind, flags, start, va, _, size, mem = struct.unpack_from("<II5Q", raw, off + i*stride)
+        kind, flags, start, va, pa, size, mem = struct.unpack_from("<II5Q", raw, off + i*stride)
+        base = pa if physical else va
         if kind == 1:
-            loads[i] = (va, start, size, flags)
-            fields = f"{start}, {size}, {va}, {mem}, {str(bool(flags & 2)).lower()}"
+            loads[i] = (base, start, size, flags)
+            fields = f"{start}, {size}, {base}, {mem}, {str(bool(flags & 2)).lower()}"
             lines.append(f"def seg{i} : Mapping := ⟨{fields}⟩")
     if not loads:
         raise ValueError("missing load segments")
@@ -65,7 +66,7 @@ def load_map(raw, elf):
     defs = ", ".join(f"seg{i}" for i in loads)
     lines.extend([f"def segments : List Segment := [{segments}]",
                   f"def image : Image := ⟨{entry}, segments⟩",
-                  "theorem parsed : parse binary.bytes false = some image := by",
+                  f"theorem parsed : parse binary.bytes {str(physical).lower()} = some image := by",
                   f"  apply File.parsed (off := {off}) (stride := {stride}) (count := {count})",
                   "  · decide +kernel",
                   "  · simp only [headers, header, File.le_eq, File.length] <;> rfl",

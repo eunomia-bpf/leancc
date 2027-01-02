@@ -186,6 +186,85 @@ class CheckGit(unittest.TestCase):
         self.assertEqual(cs.check_git(self.root / "docs.md", []), ("ok", []))
 
 
+class FindEdges(unittest.TestCase):
+    def test_only_arrow_notation_creates_edges(self):
+        text = ("`c6ff1a34` → `d116b91b` and `aaaa111` -> `bbbb222`;\n"
+                "building on `c6ff1a34`, superseding `bbbb222`, later fix "
+                "`aaaa111`.\n"
+                "`aaaa111` → `bbbb222` again.\n")
+        self.assertEqual(cs.find_edges(text),
+                         [("c6ff1a34", "d116b91b"), ("aaaa111", "bbbb222")])
+
+    def test_edges_inside_fences_ignored(self):
+        self.assertEqual(
+            cs.find_edges("```\n`aaaa111` → `bbbb222`\n```\n"), [])
+
+
+class ProvenanceEdges(CheckGit):
+    """Explicit `prereq` → `producer` edges must be strict ancestry."""
+
+    def make_two_commits(self):
+        repo, first = self.make_repo()
+        (repo / "f.txt").write_text("v2\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+        subprocess.run(["git", "-C", str(repo), "-c", "user.name=t",
+                        "-c", "user.email=t@example.invalid",
+                        "commit", "-qm", "second"], check=True)
+        second = subprocess.run(
+            ["git", "-C", str(repo), "rev-parse", "HEAD"], check=True,
+            capture_output=True, text=True).stdout.strip()
+        return repo, first, second
+
+    def check(self, repo, first, second, edge):
+        path = repo / "scoreboard.md"
+        path.write_text("# T\n\n" + edge + "\n", encoding="utf-8")
+        return cs.check_scoreboard(
+            path, check_git_flag=True, require_git_ok=True)
+
+    def test_prerequisite_ancestor_passes(self):
+        repo, first, second = self.make_two_commits()
+        report = self.check(repo, first, second,
+                            f"`{first[:8]}` → `{second[:8]}`")
+        self.assertTrue(report["ok"], report["errors"])
+        self.assertEqual(report["git"]["status"], "ok")
+
+    def test_later_fix_as_prerequisite_fails_naming_both(self):
+        repo, first, second = self.make_two_commits()
+        report = self.check(repo, first, second,
+                            f"`{second[:8]}` → `{first[:8]}`")
+        self.assertFalse(report["ok"])
+        self.assertEqual(report["git"]["status"], "failed")
+        self.assertTrue(
+            any(f"`{second[:8]}`" in e and f"`{first[:8]}`" in e
+                and "strict ancestor" in e for e in report["errors"]),
+            report["errors"])
+
+    def test_self_edge_fails(self):
+        repo, first, _ = self.make_two_commits()
+        report = self.check(repo, first, first,
+                            f"`{first[:8]}` → `{first[:8]}`")
+        self.assertFalse(report["ok"])
+        self.assertTrue(any("strict ancestor" in e for e in report["errors"]),
+                        report["errors"])
+
+    def test_prose_building_on_creates_no_edge(self):
+        repo, first, second = self.make_two_commits()
+        report = self.check(repo, first, second,
+                            f"`{second[:8]}` (later fix) building on "
+                            f"`{first[:8]}`.")
+        self.assertTrue(report["ok"], report["errors"])
+
+    def test_edge_to_missing_commit_fails_on_existence_only(self):
+        repo, first, _ = self.make_two_commits()
+        report = self.check(repo, first, first,
+                            f"`0000000` → `{first[:8]}`")
+        self.assertFalse(report["ok"])
+        self.assertTrue(any("commit not in git history: 0000000" in e
+                            for e in report["errors"]), report["errors"])
+        self.assertFalse(any("strict ancestor" in e
+                             for e in report["errors"]), report["errors"])
+
+
 class RequireGitOk(CheckGit):
     """--require-git-ok: a skipped or failed git check must not pass."""
 

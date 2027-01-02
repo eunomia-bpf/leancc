@@ -1,8 +1,6 @@
 """Replay branch and switch selector definedness over a complete build."""
 from collections import Counter
-import fcntl
 from hashlib import sha256
-from io import StringIO
 import json
 from pathlib import Path
 import re
@@ -11,8 +9,8 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "solver/flow"))
 import cache as flow_cache
 import forward
-from reduced_product import ReducedProduct
-from reduced_product import TOTAL_INTRINSIC
+import reduced_product as rp
+from reduced_product import ReducedProduct, TOTAL_INTRINSIC
 import summary as flow_summary
 
 
@@ -26,7 +24,6 @@ def entry_facts(fn):
     blocks = dict(fn["blocks"])
     if "entry" not in blocks or len(blocks) != len(fn["blocks"]):
         return None
-    terms = {"br", "cbr", "switch", "ret", "unreachable"}
     entry = fn.get("entry_slot")
     scalar = {"add", "sub", "mul", "and", "or", "xor", "icmp"}
     shifts = {"shl", "lshr", "ashr"}
@@ -39,16 +36,15 @@ def entry_facts(fn):
              if i["op"] == "insertvalue" and "idx" in i and i["v"] in pairs}
     preds = {label: set() for label in blocks}
     needed = {label: set() for label in blocks}
+    def admitted(i):
+        return (i["op"] in supported or i["op"] in ("extractvalue", "insertvalue")
+                and "idx" in i and i["v"] in pairs) and not (
+            "byte_offset" in i and i["byte_offset"] is None and "indexed" not in i
+            # Only casts over integral 64-bit pointers are emitted as integer casts.
+            or i["op"] in casts and "pointer_bits" not in i)
+    if rp.terminated(fn, admitted, entry_first=False) is None:
+        return None
     for label, body in blocks.items():
-        if (not body or body[-1]["op"] not in terms or
-                any((i["op"] not in supported and not (
-                    i["op"] in ("extractvalue", "insertvalue")
-                    and "idx" in i and i["v"] in pairs))
-                    or ("byte_offset" in i and i["byte_offset"] is None and "indexed" not in i)
-                    # Only casts over integral 64-bit pointers are emitted as integer casts.
-                    or (i["op"] in casts and "pointer_bits" not in i)
-                    for i in body[:-1])):
-            return None
         term = body[-1]
         edges = [term[k] for k in ("target", "t", "f", "default") if k in term]
         for dest in edges + [v for _, v in term.get("cases", [])]:
@@ -184,11 +180,9 @@ def candidate(unit, fn, returns_twice, product: ReducedProduct | None = None):
         if proof is None:
             return None
         facts, reads, answered, joins = proof
-    out = StringIO()
-    llvm.emit_lean_fn(out, fn)
     # Keep the complete emitted body, including assembly calls. Only the
     # separate site inventory is outside the SSA property.
-    code, sep, _ = out.getvalue().partition("\ndef asmSites_")
+    code, sep = rp.emit(fn)
     if not sep:
         raise ValueError("missing emitted function boundary: " + fn["name"])
     code += "\n"
@@ -209,17 +203,14 @@ def certificates(batch):
     llvm = flow_summary.extract
     chunks = ["import Solver.Llvm.ReducedProduct\nimport Solver.Flow.Dispatch\n"
               "open Klean.Llvm Solver.EndToEnd.Dispatch\nset_option maxRecDepth 100000\n"]
-    def table(rows):
-        return ", ".join(f"({json.dumps(label)}, {json.dumps(xs)})" for label, xs in rows)
-
     for i, (code, row) in enumerate(batch):
         if "cuts" in row:
             name = f"Dispatch{i}.fn_{llvm.lean_symbol(row['name'])}"
             chunks.append(f"namespace Dispatch{i}\n{code}end Dispatch{i}\n")
             chunks.append(forward.statement(i, name, "Dispatch", row))
             continue
-        facts = table(row["incoming"])
-        suffix, joins = (("Joins", f" (joins := [{table(row['joins'])}])") if row["joins"]
+        facts = rp.pairs(row["incoming"])[1:-1]
+        suffix, joins = (("Joins", f" (joins := {rp.pairs(row['joins'])})") if row["joins"]
                          else ("", ""))
         reads = "true" if row["loads"] else "false"
         name = f"Dispatch{i}.fn_{llvm.lean_symbol(row['name'])}"
@@ -247,18 +238,13 @@ def replay(work, build, pack, lock, extract, units, *, with_ssa=False):
         def flush():
             if not batch:
                 return
-            code = certificates(batch)
-            fcntl.flock(guard, fcntl.LOCK_EX)
-            try:
-                flow_cache.run_lean(code, len(batch), flow_cache.MEMORY_MIB)
-            finally:
-                fcntl.flock(guard, fcntl.LOCK_UN)
+            flow_cache.run_locked(certificates(batch), len(batch), flow_cache.MEMORY_MIB, guard)
             for _, row in batch:
                 for stats in (totals, units[row["unit"]].setdefault("dispatch", Counter())):
-                    stats["proved"] += 1
+                    stats["checked"] += 1
                     stats["closed"] += not row["residual"]
                 if row["returning"]:
-                    totals["returning_proved"] += 1
+                    totals["returning_checked"] += 1
                     totals["returning_closed"] += not row["residual"]
                 totals["call_results"] += row["call_results"]
                 print(json.dumps(row), file=receipts)
@@ -290,7 +276,7 @@ def replay(work, build, pack, lock, extract, units, *, with_ssa=False):
                 returning_theorem="Solver.EndToEnd.Dispatch.verifiedReturning",
                 call_results_theorem="Solver.EndToEnd.Dispatch.verifiedDefinedCalls",
                 call_results=totals["call_results"],
-                returning=dict(LocallyCertified=totals["returning_proved"],
+                returning=dict(LocallyCertified=totals["returning_checked"],
                                ClosedForProperty=totals["returning_closed"]),
                 receipts_sha256=sha256(path.read_bytes()).hexdigest(),
                 with_dispatch=totals["with_dispatch"],
@@ -298,7 +284,4 @@ def replay(work, build, pack, lock, extract, units, *, with_ssa=False):
     return (report, properties) if with_ssa else report
 
 
-def tiers(total, counts):
-    return dict(Extracted=total, LocallyCertified=counts["proved"],
-                ConditionallyMachineVerified=counts["proved"],
-                ClosedForProperty=counts["closed"])
+tiers = rp.tiers

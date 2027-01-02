@@ -658,4 +658,155 @@ theorem linked {client lib kernel : File} {img : Image.Image}
     rw [arch]
     exact frame'.trans (code'.trans carried)
 
+/-! ### Concrete invocation from an initialized address space
+
+The loader uses random access to the file trees, including non-executable
+data. Segment lists must be exactly those parsed from the input files.
+Dynamic state is supplied once, before the first instruction. -/
+structure Object where
+  file : File
+  entry : Nat
+  loads : List (Binary.Artifact.Mapping × Bool)
+
+def Object.valid (o : Object) (physical : Bool) : Prop :=
+  Image.parse o.file.bytes physical = some ⟨o.entry, o.loads.map
+    (fun r => r.1.segment o.file r.2)⟩ ∧ ∀ r ∈ o.loads, r.1.ok o.file
+
+def Object.read (o : Object) (a : Nat) : Option UInt8 := do
+  let (r, _) ← o.loads.find? fun (r, _) => r.base ≤ a && a < r.base + r.size
+  return if a < r.base + r.len then o.file.data.read (r.off + (a - r.base)) else 0
+
+def closedPlatform : Platform :=
+  ⟨.x86_64, .sequential, Unit, Unit, Unit, Unit, Unit, Unit, Unit, Unit, Unit⟩
+
+abbrev Snapshot := LinkedBlock.State closedPlatform
+
+structure Boot where
+  client : Object
+  library : Object
+  kernel : Object
+  layout : Layout
+  bias : Nat
+  rows : List Binary.Import.Row
+  words : List (Nat × Nat)
+  frozen : Region
+  start : Nat
+  regs : X86.Regs
+  tls : X86.Val
+
+def Boot.load (b : Boot) (pa : PhysAddr) : UInt8 :=
+  let a := pa.toNat
+  (b.kernel.read a <|> (if b.bias ≤ a then b.library.read (a - b.bias) else none)
+    <|> b.client.read a).getD 0
+
+/-- Physical addresses and little-endian words, including the resolved
+import slots. Frozen bytes are always taken from the file maps. -/
+def Boot.ram (b : Boot) : PhysicalMemory := fun pa =>
+  if b.frozen pa then b.load pa else
+    let ws := b.rows.map (fun r => (r.site, b.bias + r.pc)) ++ b.words
+    match ws.find? (fun w => w.1 ≤ pa.toNat && pa.toNat < w.1 + 8) with
+    | some w => UInt8.ofNat (w.2 >>> (8 * (pa.toNat - w.1)))
+    | none => b.load pa
+
+def Boot.map (b : Boot) : UserSegment.Physical.Map := ⟨b.layout.space, b.frozen, b.ram, false⟩
+
+def Boot.initial (b : Boot) : Snapshot where
+  cpus := fun _ =>
+    ⟨⟨{ rip := BitVec.ofNat 64 b.start, regs := b.regs, fsBase := b.tls }, .user,
+      (fun | .cr0 => 0x80050033 | .cr4 => 0x620 | _ => 0),
+      (fun | .lstar => BitVec.ofNat 64 b.layout.entry | .efer => 0xd01
+           | .fmask => 0x47700 | _ => 0), 0x202, false, []⟩, [], fun _ => none, ()⟩
+  memory := b.ram
+  memorySys := ()
+  devices := fun _ => ()
+  irq := ()
+  iommu := ()
+  bus := ()
+
+def Boot.valid (b : Boot) : Prop :=
+  b.client.valid false ∧ b.library.valid false ∧ b.kernel.valid true ∧
+  Imports b.client.file b.library.file b.rows ∧ b.start < 2^64 ∧ b.layout.entry < 2^64
+
+def InitialEnv (b : Boot) (s : Snapshot) : Prop :=
+  b.valid ∧ s = b.initial ∧ (s.cpus 0).arch.mode = .user ∧
+  Separate b.layout.space (TranslatedBlock.tlb s 0) b.layout.priv
+
+theorem nonempty {b : Boot} (h : b.valid) : ∃ s, InitialEnv b s :=
+  ⟨b.initial, h, rfl, rfl, b.layout.separate⟩
+
+/-- The witness contains instruction lengths, never branch targets to
+install into RIP. The addresses below are observations. -/
+structure Route where
+  dispatch : List Nat
+  app : Nat
+  request : List Nat
+  number : X86.Val
+  fd : X86.Val
+  payload : List UInt8
+  service : ServicePath
+  compare : List Nat
+  statusPC : Nat
+  statusReg : X86.GPR
+  finish : List Nat
+  exitNumber : X86.Val
+  terminate : List Nat
+  destination : Nat
+
+def Route.exitTrace (q : Route) : Trace :=
+  .vis (.syscallEnter 0 q.exitNumber.toNat) :: List.replicate (q.terminate.length - 1) .tau
+
+def Route.check (q : Route) (b : Boot) : Option Snapshot := do
+  let m := b.map
+  let a ← leg m 0 q.dispatch (silent q.dispatch) b.initial
+  guard ((cpu a 0).rip.toNat = q.app)
+  let s ← leg m 0 q.request (silent q.request) a
+  guard ((cpu s 0).regs.get .rax = q.number ∧ (cpu s 0).regs.get .rdi = q.fd ∧
+    (cpu s 0).regs.get .rdx = BitVec.ofNat 64 q.payload.length ∧
+    WritePath.buffer b.layout.space (TranslatedBlock.tlb s 0) s.memory (s.cpus 0).arch =
+      some q.payload)
+  let u ← q.service.check m 0 q.number (BitVec.ofNat 64 q.payload.length) s
+  let v ← leg m 0 q.compare (silent q.compare) u
+  guard ((cpu v 0).rip.toNat = q.statusPC ∧ (cpu v 0).regs.get q.statusReg = 0)
+  let y ← leg m 0 q.finish (silent q.finish) v
+  guard ((cpu y 0).regs.get .rax = q.exitNumber ∧ (cpu y 0).regs.get .rdi = 0)
+  let z ← leg m 0 q.terminate q.exitTrace y
+  guard ((z.cpus 0).arch.mode = .kernel ∧ (cpu z 0).rip.toNat = q.destination ∧
+    (cpu z 0).regs.get .rdi = 0)
+  return z
+
+/-- One connected execution. Its final observation is the supervisor
+handoff of the exit status, before task teardown. -/
+def Closed (b : Boot) (q : Route) : Prop :=
+  let machine := UserSegment.Physical.machine closedPlatform b.map 0
+  ∃ s₀ a s u v y z : Snapshot,
+    InitialEnv b s₀ ∧ Steps machine s₀ (silent q.dispatch) a ∧ (cpu a 0).rip.toNat = q.app ∧
+    Steps machine a (silent q.request) s ∧
+    Call b.layout.space (TranslatedBlock.tlb s 0) s.memory (s.cpus 0).arch
+      q.number q.fd q.payload ∧
+    (cpu s 0).regs.get .rdx = BitVec.ofNat 64 q.payload.length ∧
+    q.service.Handled b.map 0 q.number (BitVec.ofNat 64 q.payload.length) s u ∧
+    Steps machine u (silent q.compare) v ∧ (cpu v 0).rip.toNat = q.statusPC ∧
+    (cpu v 0).regs.get q.statusReg = 0 ∧
+    Steps machine v (silent q.finish) y ∧ (cpu y 0).regs.get .rax = q.exitNumber ∧
+    (cpu y 0).regs.get .rdi = 0 ∧ Steps machine y q.exitTrace z ∧
+    (z.cpus 0).arch.mode = .kernel ∧ (cpu z 0).rip.toNat = q.destination ∧
+    (cpu z 0).regs.get .rdi = 0
+
+theorem closed {b : Boot} {q : Route} (valid : b.valid) (ok : (q.check b).isSome = true) :
+    Closed b q := by
+  obtain ⟨z, done⟩ := Option.isSome_iff_exists.mp ok
+  simp only [Route.check, Option.bind_eq_bind, Option.bind_eq_some_iff, guard, pure,
+    Option.some.injEq] at done
+  obtain ⟨a, h₁, _, ha, s, h₂, _, hs, u, h₃, v, h₄, _, hv, y, h₅, _, hy, t, h₆, _, ht, rfl⟩ := done
+  split at ha <;> try contradiction
+  split at hs <;> try contradiction
+  split at hv <;> try contradiction
+  split at hy <;> try contradiction
+  split at ht <;> try contradiction
+  rename_i app args status request exit
+  exact ⟨b.initial, a, s, u, v, y, t, ⟨valid, rfl, rfl, b.layout.separate⟩,
+    leg_sound h₁, app, leg_sound h₂, ⟨args.1, args.2.1, args.2.2.2⟩, args.2.2.1,
+    ServicePath.sound h₃, leg_sound h₄, status.1, status.2, leg_sound h₅, request.1, request.2,
+    leg_sound h₆, exit⟩
+
 end Solver.EndToEnd.LinkedWrite

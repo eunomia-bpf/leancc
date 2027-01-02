@@ -1161,12 +1161,79 @@ theorem request_eq (f : Effect.Frame) : request f = Effect.next resolve f := by
 The tag is discarded by the resolver, never by the SSA evaluator. -/
 def external (x : X86.Val) : Word := ptrOf 1 x.toNat
 
+def pointerParam (f : Fn) (n : String) : Bool :=
+  f.params.any fun (m, ty) => m == n && (match ty with | .ptr => true | _ => false)
+
+def gepBase (f : Fn) (n : String) : Bool :=
+  f.blocks.any fun b => b.body.any fun s =>
+    match s.body with | .gep _ (.reg m) _ => m == n | _ => false
+
+/-- Some pointer argument enters the external block. -/
+def indexes (f : Fn) : Bool := f.params.any fun (n, _) => pointerParam f n && gepBase f n
+
+def comparesPtr (f : Fn) : Bool :=
+  f.blocks.any fun b => b.body.any fun s =>
+    match s.body with | .icmp _ .ptr _ _ => true | _ => false
+
+/-- Once a comparison can observe the block tag, all pointer arguments carry it. -/
 def inputs (f : Fn) (a : X86.Cpu) : List Word :=
   f.params.zipIdx.map fun ((name, ty), i) =>
-    if (match ty with | .ptr => true | _ => false) && f.blocks.any (fun b => b.body.any fun s =>
-        match s.body with | .gep _ (.reg n) _ => n == name | _ => false) then
+    if (match ty with | .ptr => true | _ => false) &&
+        (gepBase f name || (indexes f && comparesPtr f)) then
       external (BitVec.ofNat 64 (argument a i))
     else maskU ty.bits (argument a i)
+
+/-- A pointer argument, or a GEP from one: an external word. -/
+def taggedPtr (f : Fn) : Val → Bool
+  | .reg n => pointerParam f n || f.blocks.any fun b => b.body.any fun s =>
+      s.result == some n &&
+        (match s.body with | .gep _ (.reg m) _ => pointerParam f m | _ => false)
+  | _ => false
+
+/-- A constant or loaded pointer: an untagged flat address. -/
+def flatPtr (f : Fn) : Val → Bool
+  | .reg n => !pointerParam f n && f.blocks.any fun b => b.body.any fun s =>
+      s.result == some n && (match s.body with | .load .ptr _ _ => true | _ => false)
+  | .null | .undef | .glob _ => true
+  | _ => false
+
+/-- Both operands of every pointer comparison use the same representation.
+Without an indexed argument every word is flat. -/
+def comparable (f : Fn) : Bool :=
+  !indexes f || f.blocks.all fun b => b.body.all fun s =>
+    match s.body with
+    | .icmp _ .ptr x y =>
+      (taggedPtr f x && taggedPtr f y) || (flatPtr f x && flatPtr f y)
+    | _ => true
+
+/-- The entry state of the replay. Mixed comparisons have none. -/
+def entry (f : Fn) (a : X86.Cpu) (obj : Option Object) : Option Control :=
+  if comparable f then Effect.enter f (inputs f a) (runtime obj) else none
+
+theorem entry_sound {f a obj x} (ok : entry f a obj = some x) :
+    comparable f = true ∧ Effect.enter f (inputs f a) (runtime obj) = some x := by
+  unfold entry at ok
+  split at ok
+  · exact ⟨by assumption, ok⟩
+  · contradiction
+
+/-- The external representation preserves flat-address equality. -/
+theorem external_beq (x y : X86.Val) : (external x == external y) = (x == y) := by
+  rw [Bool.eq_iff_iff, beq_iff_eq, beq_iff_eq]
+  refine ⟨fun h => ?_, fun h => h ▸ rfl⟩
+  apply BitVec.eq_of_toNat_eq
+  have flat : (1 * 2^64 + x.toNat : Nat) = 1 * 2^64 + y.toNat := h
+  omega
+
+theorem external_eq_iff (x y : X86.Val) : external x = external y ↔ x = y := by
+  rw [← beq_iff_eq, external_beq, beq_iff_eq]
+
+theorem external_compare (order : IcmpPred → Word → Word → Bool) (x y : X86.Val) :
+    comparePtr order .eq (external x) (external y) = (x == y) ∧
+    comparePtr order .ne (external x) (external y) = (x != y) := by
+  refine ⟨external_beq x y, ?_⟩
+  change (!(external x == external y)) = !(x == y)
+  rw [external_beq]
 
 theorem external_addr (x : X86.Val) : (external x).toUInt64.toBitVec = x := by
   apply BitVec.eq_of_toNat_eq
@@ -1280,7 +1347,7 @@ def Check (f : Fn) (pc : Nat) (xs : Chunks) (obj : Option Object) (g : Solver.Bi
     (bounds : Option (Nat × Nat) := none) : Prop :=
   ∀ cpu : X86.Cpu,
     let a := { cpu with ms := none, rip := BitVec.ofNat 64 pc }
-    match Effect.enter f (inputs f a) (runtime obj) with
+    match entry f a obj with
     | some x => readReturn a (fun v => bounded bounds v (binary g f.ret.bits v (a.regs.get .rsp) xs.length a))
         (f.blocks.foldl (fun n b => n + b.body.length + 1) 0) x
     | none => False
@@ -1311,7 +1378,7 @@ theorem sound {file f pc xs obj g bounds} (link : Installed file f pc xs)
   rw [eq] at ok
   split at ok <;> try contradiction
   next x enter =>
-    refine ⟨x, enter, fun before u => ?_⟩
+    refine ⟨x, (entry_sound enter).2, fun before u => ?_⟩
     obtain ⟨empty, v, t, code, halt, path⟩ := readReturn_sound ok (SSA.set u x)
       (by simp [SSA.control, SSA.set, Effect.setControl])
     obtain ⟨code, range⟩ := (bounded_iff ..).mp code
@@ -1930,7 +1997,7 @@ def Check (f : Fn) (pc : Nat) (xs : Chunks) (d : Option Target) (g : Solver.Bina
     (bounds : Option (Nat × Nat) := none) : Prop :=
   ∀ cpu post : X86.Cpu,
     let a := { cpu with ms := none, rip := BitVec.ofNat 64 pc }
-    match Effect.enter f (Load.inputs f a) (Load.runtime none) with
+    match Load.entry f a none with
     | none => False
     | some x => walk g d a (fun c => trace a post c.act
         (fun v => bounded bounds v (result g f.ret.bits xs.length a post c v))
@@ -2055,11 +2122,12 @@ theorem sound {file f pc xs d g bounds} (link : Installed file f pc xs)
     rw [← rip, BitVec.ofNat_toNat, BitVec.setWidth_eq, ← run]
   dsimp only at ok
   rw [eq] at ok
-  cases enter : Effect.enter f (Load.inputs f a) (Load.runtime none) with
-  | none => have bad := ok a; rw [enter] at bad; contradiction
+  cases checked : Load.entry f a none with
+  | none => have bad := ok a; rw [checked] at bad; contradiction
   | some x =>
+    have enter := (Load.entry_sound checked).2
     refine ⟨x, enter, fun before u => ?_⟩
-    rw [enter] at ok
+    rw [checked] at ok
     dsimp only at ok
     have uniform := (all_posts (g := g) (d := d) (start := a) (a := a)
       (fuel := xs.length + 1) (pushed := false) (fun post c => trace a post c.act
@@ -2478,9 +2546,17 @@ macro "tv_symbolic" : tactic => `(tactic|
         all_goals first
           | rfl
           | (change (_ : X86.Val) = _; exact restoreStack ..)
-          | (simp_all [Word, lowSub, zeroTest, truncNat, X86.Size.bits, maskU, mask,
+          | (simp_all [Word, Load.external, ptrOf, lowSub, zeroTest, truncNat, X86.Size.bits, maskU, mask,
                 BitVec.and_self, Nat.and_comm, Nat.or_comm] <;>
                first | omega | exact Nat.lt_of_le_of_lt Nat.and_le_left (by decide))
+          | (first
+              | (rw [show _ % 2^64 = _ from Nat.mod_eq_of_lt _])
+              | (rw [← (Load.external_eq_iff ..).mpr])
+              | (rw [(Load.external_eq_iff ..).mp])
+              | (rw [Load.external_eq_iff]))
+            <;> (simp_all [Word, Load.external, ptrOf, lowSub, zeroTest, truncNat, X86.Size.bits, maskU, mask,
+                BitVec.and_self, Nat.and_comm, Nat.or_comm] <;>
+               first | omega | exact Nat.lt_of_le_of_lt Nat.and_le_left (by decide) | rfl)
           | omega)
      | tv_fields))
 end Symbolic

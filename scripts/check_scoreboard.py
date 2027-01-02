@@ -10,7 +10,12 @@ Checks, in one pass:
   parses as integers and satisfies
   ``Extracted >= LocallyCertified >= ConditionallyMachineVerified >= ClosedForProperty >= 0``;
 * with ``--check-git``, every abbreviated commit id (7-12 lowercase hex
-  characters in backticks) exists in the repository's git history.
+  characters in backticks) exists in the repository's git history, and
+  every explicit provenance edge `` `prerequisite` → `producer` `` (the
+  only ordering notation the ledger recognizes) names a prerequisite
+  that is a strict ancestor of its producer. Ordinary prose such as
+  "building on" or "supersedes" creates no edge, and a later fix cited
+  after a producer is not required to precede it.
 
 64-hex values are SHA-256 digests and 40-hex values are full upstream
 ids; both are provenance metadata only and are never resolved locally.
@@ -46,6 +51,11 @@ FENCE_RE = re.compile(r"^\s*```")
 # Abbreviated local commit ids only. 64-hex digests and 40-hex upstream
 # ids are deliberately excluded (see module docstring).
 SHA_RE = re.compile(r"`([0-9a-f]{7,12})`")
+# Explicit provenance edges only: `prerequisite` → `producer`. The arrow
+# (unicode or ASCII) is the sole ordering notation; prose never creates
+# an edge. An edge inside a fenced code block is documentation, not a
+# claim, so edge scanning uses prose_lines().
+EDGE_RE = re.compile(r"`([0-9a-f]{7,12})`\s*(?:→|->)\s*`([0-9a-f]{7,12})`")
 NUMBER_RE = re.compile(r"^\d[\d,]*$")
 
 
@@ -187,6 +197,22 @@ def find_shas(text):
     return list(dict.fromkeys(SHA_RE.findall(text)))
 
 
+def find_edges(text):
+    """Explicit provenance edges ``(prerequisite, producer)`` in the prose.
+
+    Only the `` `prerequisite` → `producer` `` notation declares an edge;
+    prose such as "building on" or "supersedes" is deliberately ignored.
+    Duplicate edges are reported once, in first-seen order.
+    """
+    edges = []
+    for _lineno, line in prose_lines(text):
+        for match in EDGE_RE.finditer(line):
+            edge = (match.group(1), match.group(2))
+            if edge not in edges:
+                edges.append(edge)
+    return edges
+
+
 def check_git(path, shas):
     """Verify abbreviated SHAs against git history.
 
@@ -215,6 +241,29 @@ def check_git(path, shas):
             missing.append(sha)
     if missing:
         return "failed", [f"commit not in git history: {sha}" for sha in missing]
+    # Explicit provenance edges: each prerequisite must be a strict
+    # ancestor of its producer in full history. Existence alone is not
+    # enough -- a later fix cited as a prerequisite would otherwise pass.
+    # Unknown endpoints are already reported above; skip them here.
+    known = set(shas) - set(missing)
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return "ok", []  # existence-only callers may pass a bare path
+    bad = []
+    for prerequisite, producer in find_edges(text):
+        if prerequisite not in known or producer not in known:
+            continue
+        if prerequisite == producer:
+            bad.append((prerequisite, producer))
+            continue
+        ancestor = run("merge-base", "--is-ancestor", prerequisite, producer)
+        if ancestor.returncode != 0:
+            bad.append((prerequisite, producer))
+    if bad:
+        return "failed", [
+            f"provenance edge: `{prereq}` is not a strict ancestor of "
+            f"`{producer}` (claimed as a prerequisite)" for prereq, producer in bad]
     return "ok", []
 
 

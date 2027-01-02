@@ -192,7 +192,7 @@ private def scanName : BitCntKind → Option String
 def Allocation.accepts (a : Allocation) (s : EnvSpec.Asm.Site) : Bool :=
   let cc := ["dirflag", "fpsr", "flags"]
   let tail := ",~{dirflag},~{fpsr},~{flags}"
-  s.triple.startsWith "x86_64-" && !s.callbr && s.successors.isEmpty && s.result.isSome &&
+  "x86_64-".toList.isPrefixOf s.triple.toList && !s.callbr && s.successors.isEmpty && s.result.isSome &&
   Solver.Isa.ReadTemplate.kind s.text == some [a.kind] &&
   match a with
   | .scan op sz dst src =>
@@ -200,11 +200,11 @@ def Allocation.accepts (a : Allocation) (s : EnvSpec.Asm.Site) : Bool :=
     dst != .rsp && src != .rsp && sz != .b && s.flags.isEmpty && s.clobbers == cc &&
     match scanName op, s.operands with
     | some m, [input] =>
-      input.startsWith (ty ++ " ") && s.signature == ty && s.constraints == "=r,r" ++ tail &&
+      (ty ++ " ").toList.isPrefixOf input.toList && s.signature == ty && s.constraints == "=r,r" ++ tail &&
       (s.text == m ++ " $1,$0" || s.text == m ++ LinkedInline.suffix sz ++ " $1,$0")
     | some m, [input, tied] =>
       let narrow := sz == .q && s.signature == "i32"
-      input.startsWith (ty ++ " ") && tied.startsWith (s.signature ++ " ") &&
+      (ty ++ " ").toList.isPrefixOf input.toList && (s.signature ++ " ").toList.isPrefixOf tied.toList &&
       (narrow || s.signature == ty) && s.constraints == "=r,r,0" ++ tail &&
       s.text == m ++ LinkedInline.suffix sz ++ (if narrow then " $1,${0:q}" else " $1,$0")
     | _, _ => false
@@ -213,7 +213,7 @@ def Allocation.accepts (a : Allocation) (s : EnvSpec.Asm.Site) : Bool :=
     s.clobbers == "memory" :: cc && s.constraints == "={@ccc},*m,Ir,~{memory}" ++ tail &&
     words s.text.toList == ["btq".toList, "$2".toList, "$1".toList] &&
     match s.operands with
-    | [base, index] => base.startsWith "ptr " && index.startsWith "i64 "
+    | [base, index] => "ptr ".toList.isPrefixOf base.toList && "i64 ".toList.isPrefixOf index.toList
     | _ => false
   | .lea dst =>
     dst != .rsp && s.flags.isEmpty && s.clobbers == cc && s.operands.isEmpty &&
@@ -293,7 +293,7 @@ open Solver.Isa.Dispatch.Occurrence
 abbrev Binding := LinkedReadTemplate.Binding
 
 def accepts (fn : Solver.Certificate.LinkedArray.Symbol) (k : EnvSpec.Asm.Key) : Bool :=
-  fn.name == k.function.toUTF8.data.toList && k.site.triple.startsWith "x86_64-" &&
+  fn.name == k.function.toUTF8.data.toList && "x86_64-".toList.isPrefixOf k.site.triple.toList &&
     k.site.isBarrier
 
 def inspect (f : File) (r : Mapping) (x : Binding) : Bool :=

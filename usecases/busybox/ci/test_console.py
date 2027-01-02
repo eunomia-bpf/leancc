@@ -160,7 +160,7 @@ class ConsoleTest(unittest.TestCase):
         def check(directory, proof):
             env = dict(os.environ, LEAN_PATH=os.pathsep.join(
                 filter(None, (str(directory), os.environ.get("LEAN_PATH")))))
-            result = subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", proof],
+            result = subprocess.run(["lake", "env", "lean", "-j1", "-DwarningAsError=true", proof],
                                     cwd=console.ROOT, env=env, capture_output=True, text=True)
             failures.append((result.returncode, result.stdout + result.stderr))
 

@@ -459,11 +459,16 @@ def check_layout(directory, command, pack):
     after.write_text(entry + no + yes.replace("i32 1", "i32 2") + "}\n")
     changed = subprocess.run(args, text=True, capture_output=True)
     assert changed.returncode != 0 and "equivalence unproved" in changed.stderr
-    # Two failed entry lookups would otherwise agree for every fuel bound.
-    for path in (before, after):
-        path.write_text(entry.replace("entry:", "start:") + no + yes + "}\n")
-    missing = subprocess.run(args, text=True, capture_output=True)
-    assert missing.returncode != 0 and "first block" in missing.stderr
+    # Replay starts at the first block, whatever its label. A failed entry
+    # lookup on both sides would accept the changed return value.
+    start = entry.replace("entry:", "start:")
+    before.write_text(start + yes + no + "}\n")
+    after.write_text(start + no + yes + "}\n")
+    renamed = subprocess.run(args, text=True, capture_output=True)
+    assert renamed.returncode == 0, renamed.stderr
+    after.write_text(start + no + yes.replace("i32 1", "i32 2") + "}\n")
+    renamed = subprocess.run(args, text=True, capture_output=True)
+    assert renamed.returncode != 0 and "equivalence unproved" in renamed.stderr, renamed.stderr
 
 
 def check_dispatch(directory):

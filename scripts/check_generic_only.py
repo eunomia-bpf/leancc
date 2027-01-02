@@ -46,19 +46,109 @@ if manifest.exists() and '"type": "path"' in manifest.read_text(encoding="utf-8"
     ERRORS.append('lake-manifest.json must not contain "type": "path" entries')
 
 # `axiom`/`opaque` are declarations: they may follow declaration modifiers
-# (`private`, `protected`, `noncomputable`, `irreducible`, `macro`...), so
-# anchor on the keyword itself after a run of modifiers instead of line
-# start. `lean_code_lines` blanks strings and drops comments, so the same
-# text inside a comment or string literal never reaches this pattern.
+# (`private`, `protected`, `noncomputable`, `irreducible`, `macro`...) and
+# attribute lists (`@[simp]`, possibly spanning lines, before or after a
+# modifier), so no line-start-anchored pattern can see every spelling.
+# `bad_kw` keeps the single-line constructs; `find_decl_keywords` walks
+# the comment/string-stripped lines (see `lean_code_lines`) consuming
+# only prefixes and reports the keyword's physical line. The same text
+# inside a comment or string literal never reaches either detector.
 # `@[extern` is an attribute, not a keyword: `@` has no word boundary
 # before it at line start or after indentation, so it needs its own
 # attribute-token boundary (not preceded by an identifier character).
 bad_kw = re.compile(
     r'\b(sorry|admit|native_decide|bv_decide|partial\s+def|unsafe\s+def|'
     r'unsafe\s+theorem|implemented_by)\b'
-    r'|(?<![A-Za-z0-9_\'?])@\[extern\b'
-    r'|^\s*(?:(?:private|protected|noncomputable|irreducible|macro|'
-    r'nonrec|abbrev)\s+)*(?:axiom|opaque)\b')
+    r'|(?<![A-Za-z0-9_\'?])@\[extern\b')
+
+# Declaration prefixes that may precede `axiom`/`opaque` (Lean 4.35.0
+# accepts e.g. `private axiom`, `noncomputable opaque`, `@[simp] axiom`,
+# `@[simp] private axiom`).
+_DECL_MODIFIERS = frozenset({
+    "private", "protected", "noncomputable", "irreducible", "macro",
+    "nonrec", "abbrev", "public", "scoped", "local", "export",
+})
+
+
+def _consume_attr_list(code, i):
+    """Index just past the balanced `[...]` of an attribute list starting
+    at `i` (where `code[i] == '@'`), or None if it does not close here.
+    Nesting is honored (attribute arguments may contain brackets); a
+    string literal in the list is already blanked by `lean_code_lines`.
+    """
+    if i + 1 >= len(code) or code[i + 1] != "[":
+        return None
+    depth = 0
+    for j in range(i + 1, len(code)):
+        if code[j] == "[":
+            depth += 1
+        elif code[j] == "]":
+            depth -= 1
+            if depth == 0:
+                return j + 1
+    return None
+
+
+def find_decl_keywords(lines):
+    """Yield `(lineno, keyword)` for each `axiom`/`opaque` declaration.
+
+    Only declaration prefixes are consumed at the start of a command:
+    attribute lists, `export` chains, and declaration modifiers in any
+    order. A keyword in any other position (a term, a longer identifier
+    such as `axiomX`/`myaxiom`, or after a declaration such as `def`)
+    is not a declaration and is not reported. An attribute list that
+    does not close on its line defers the prefix check to the next line,
+    and the keyword is reported at the line where it physically appears.
+    """
+    pending_attr = False
+    for lineno, code in lean_code_lines(lines):
+        i = 0
+        if pending_attr:
+            # Continue the attribute list from the previous line: skip
+            # only until the closing `]`, then fall through to the
+            # prefix loop on the remainder of this line.
+            depth = 1  # the opening `[` is on the previous line
+            start = None
+            for j, ch in enumerate(code):
+                if ch == "[":
+                    if start is None:
+                        start = j
+                    depth += 1
+                elif ch == "]":
+                    depth -= 1
+                    if depth == 0:
+                        start = None
+                        i = j + 1
+                        break
+            if start is not None or i == 0:
+                continue
+            pending_attr = False
+        while True:
+            while i < len(code) and code[i].isspace():
+                i += 1
+            if i >= len(code):
+                break
+            if code[i] == "@" and not pending_attr:
+                end = _consume_attr_list(code, i)
+                if end is None:
+                    # The list runs past this line; only a prefix may
+                    # precede it, so nothing else on this line can be a
+                    # declaration keyword.
+                    pending_attr = True
+                    break
+                i = end
+                continue
+            match = re.match(r"[A-Za-z_][A-Za-z0-9_]*", code[i:])
+            if match is None:
+                break
+            word = match.group()
+            if word in ("axiom", "opaque"):
+                yield lineno, word
+                break
+            if word in _DECL_MODIFIERS:
+                i += match.end()
+                continue
+            break
 
 
 # A closed Lean 4 char literal: one non-quote/non-backslash character, a
@@ -193,6 +283,8 @@ for top in ("extractor", "solver", "EnvSpec", "Klean"):
         for lineno, code in lines:
             if bad_kw.search(code):
                 ERRORS.append(f"forbidden Lean construct in {rel}:{lineno}: {source_lines[lineno - 1].strip()}")
+        for lineno, keyword in find_decl_keywords(source_lines):
+            ERRORS.append(f"forbidden Lean construct in {rel}:{lineno}: {source_lines[lineno - 1].strip()}")
 
 
 kernel_hardcode = re.compile(

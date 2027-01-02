@@ -65,6 +65,17 @@ class NegativePairShape(unittest.TestCase):
         self.assertIn('Instr.insertvalue (Val.reg "p") Val.undef 1',
                       emit("%r = insertvalue { i64, i1 } %p, i64 42, 01"))
 
+    def test_surplus_operand_is_extram_not_a_stale_index(self):
+        # A surplus operand does not fit the pair grammar: the instruction
+        # is refused outright, not degraded to the untracked form keeping
+        # the first index and dropping the surplus operand.
+        for line in ("%r = extractvalue { i64, i1 } %p, 0, 1",
+                     "%r = insertvalue { i64, i1 } %p, i64 42, 0, 1"):
+            with self.subTest(line=line):
+                self.assertIn('Instr.extram "other" 0 Val.undef Val.undef', emit(line))
+                self.assertNotIn("Instr.extractvalue", emit(line))
+                self.assertNotIn("Instr.insertvalue", emit(line))
+
 
 class NegativeCheckedIntrinsic(unittest.TestCase):
     def test_checked_requires_matching_return_width(self):

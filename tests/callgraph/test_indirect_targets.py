@@ -48,6 +48,51 @@ entry:
             self.assertFalse(site(reader.replace("store i32 1, ptr @ops", change))["targets"])
         self.assertFalse(site(reader.replace("call i32", "call i64"))["targets"])
 
+    def test_static_field_names_are_complete_global_identities(self):
+        sys.path.insert(0, str(ROOT / "solver/Solver/CallGraph"))
+        import replay
+
+        def site(name, change="", spelled=None, extra=""):
+            source = self._header + f"""
+{name} = dso_local global %record {{ %tag zeroinitializer, ptr @before }}
+define internal i32 @before() {{
+entry:
+  ret i32 0
+}}
+"""
+            reader = self._header + f"""
+{name} = external global %record
+@ops = external global %record
+{extra}
+define i32 @invoke() {{
+entry:
+  store i32 1, ptr {spelled or name}
+  {change}
+  %p = load ptr, ptr getelementptr inbounds (i8, ptr {name}, i64 8)
+  %v = call i32 %p()
+  ret i32 %v
+}}
+"""
+            rows, _, _, _ = replay.propose({"def.ll": source, "use.ll": reader}, None)
+            return rows[1]["sites"][0]
+
+        overlap = "store ptr null, ptr getelementptr (i8, ptr {}, i64 8)"
+        for name, respelled in (("@ops", '@"o\\70s"'), ("@ops-aux", '@"ops\\2Daux"'),
+                                ('@"ops aux"', '@"ops\\20aux"')):
+            with self.subTest(name=name):
+                self.assertEqual(site(name)["targets"], [0])
+                self.assertEqual(site(name, spelled=respelled)["targets"], [0])
+                for spelled in (name, respelled):
+                    self.assertFalse(site(name, overlap.format(spelled))["targets"])
+                    self.assertFalse(site(name, f"call void @escape(ptr {spelled})")["targets"])
+                    self.assertFalse(site(name, extra=f"@held = global ptr {spelled}")["targets"])
+        # A write to a different object sharing a prefix does not overlap.
+        self.assertEqual(site("@ops-aux", overlap.format("@ops"))["targets"], [0])
+        # Text inside a string constant neither names the object nor hides a later use.
+        self.assertEqual(site("@ops", extra='@text = constant [4 x i8] c"@ops"')["targets"], [0])
+        self.assertFalse(site(
+            "@ops", extra='@held = global { [2 x i8], ptr } { [2 x i8] c"a@", ptr @ops }')["targets"])
+
     def test_interposable_linkages_are_skipped(self):
         interposable = [
             "weak",

@@ -344,10 +344,8 @@ def exposes(line, names):
 
 
 def names_global(text, name):
-    """LLVM spells one global as @g or @"g", with hex escapes inside quotes."""
-    return any(name == re.sub(r"\\(\\|[0-9a-fA-F]{2})",
-                              lambda m: "\\" if m[1] == "\\" else chr(int(m[1], 16)),
-                              symbol.strip('"'))
+    """Compare the object each operand names, not its spelling."""
+    return any(name == extract.global_name(symbol)
                for symbol in re.findall(rf"@({extract.SYMBOL})", text))
 
 

@@ -2687,4 +2687,85 @@ theorem Handled.iff_ready {x : Context p c} {b : Arch.X86.State} {h : Handler}
   subst eq
   exact handled
 
+/-! ### A returning service on a single translated machine -/
+
+open UserSegment.Physical (Map)
+open LinkedBlock (State)
+
+/-- The trace is part of the check: no extra trap, return or other
+observable action can be hidden inside a proposed silent segment. -/
+def leg (m : Map) (i : CpuId) (ns : List Nat) (trace : Trace) (s : State p) :
+    Option (State p) := do
+  let (ls, t) ← Physical.run m i ns s
+  guard (ls = trace)
+  return t
+
+theorem leg_sound {m : Map} {i : CpuId} {ns : List Nat} {trace : Trace} {s t : State p}
+    (h : leg m i ns trace s = some t) : Steps (Physical.machine p m i) s trace t := by
+  cases e : Physical.run m i ns s with
+  | none => simp [leg, e] at h
+  | some pair =>
+    obtain ⟨ls, u⟩ := pair
+    by_cases eq : ls = trace
+    · subst ls
+      simp [leg, e, guard] at h
+      subst u
+      exact Physical.sound e
+    · simp [leg, e, eq, guard, failure] at h
+
+def silent (ns : List Nat) : Trace := List.replicate ns.length .tau
+
+structure ServicePath where
+  target : Nat
+  dispatch : List Nat
+  perform : List Nat
+  restore : List Nat
+
+def ServicePath.enter (q : ServicePath) (i : CpuId) (number : X86.Val) : Trace :=
+  .vis (.syscallEnter i number.toNat) :: List.replicate (q.dispatch.length - 1) .tau
+
+def ServicePath.leave (q : ServicePath) (i : CpuId) : Trace :=
+  List.replicate (q.restore.length - 1) .tau ++ [.vis (.syscallReturn i)]
+
+/-- Actual machine steps from the user trap through the selected service
+and back to the next user instruction. The count is observed twice. -/
+structure ServicePath.Handled (m : Map) (i : CpuId) (q : ServicePath) (number count : X86.Val)
+    (s u : State p) : Prop where
+  execution : ∃ a b : State p,
+    Steps (Physical.machine p m i) s (q.enter i number) a ∧
+    (cpu a i).rip.toNat = q.target ∧ (cpu a i).regs.get .rdx = count ∧
+    Steps (Physical.machine p m i) a (silent q.perform) b ∧ (cpu b i).regs.get .rax = count ∧
+    Steps (Physical.machine p m i) b (q.leave i) u
+  user : (u.cpus i).arch.mode = .user
+  resume : (cpu u i).rip = (cpu s i).rip + 2
+  regs : ∀ r, (cpu u i).regs.get r = if r = .rax then count
+    else (Arch.X86.syscall (s.cpus i).arch).isa.regs.get r
+
+def ServicePath.check (q : ServicePath) (m : Map) (i : CpuId) (number count : X86.Val)
+    (s : State p) : Option (State p) := do
+  let a ← leg m i q.dispatch (q.enter i number) s
+  guard ((cpu a i).rip.toNat = q.target ∧ (cpu a i).regs.get .rdx = count)
+  let b ← leg m i q.perform (silent q.perform) a
+  guard ((cpu b i).regs.get .rax = count)
+  let u ← leg m i q.restore (q.leave i) b
+  guard ((u.cpus i).arch.mode = .user ∧ (cpu u i).rip = (cpu s i).rip + 2)
+  guard (Handler.registers.all fun r => decide ((cpu u i).regs.get r =
+    if r = .rax then count else (Arch.X86.syscall (s.cpus i).arch).isa.regs.get r))
+  return u
+
+theorem ServicePath.sound {q : ServicePath} {m : Map} {i : CpuId} {number count : X86.Val}
+    {s u : State p} (h : q.check m i number count s = some u) :
+    q.Handled m i number count s u := by
+  simp only [check, Option.bind_eq_bind, Option.bind_eq_some_iff, guard, pure,
+    Option.some.injEq] at h
+  obtain ⟨a, first, _, atA, b, second, _, atB, t, third, _, atT, _, regs, rfl⟩ := h
+  split at atA <;> try contradiction
+  split at atB <;> try contradiction
+  split at atT <;> try contradiction
+  split at regs <;> try contradiction
+  rename_i ha hb ht hr
+  refine ⟨⟨a, b, leg_sound first, ha.1, ha.2, leg_sound second, hb, leg_sound third⟩,
+    ht.1, ht.2, fun r => ?_⟩
+  exact of_decide_eq_true (List.all_eq_true.mp hr r (Handler.mem_registers r))
+
 end Solver.EndToEnd.FullWrite

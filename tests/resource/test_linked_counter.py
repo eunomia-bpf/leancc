@@ -163,6 +163,21 @@ class CounterTest(unittest.TestCase):
         body[1] = dict(body[0], site=site)
         self.assertIsNone(match(fn, events, 1))
 
+    def test_escaped_counter_store_is_the_counter(self):
+        update = "  %z ="
+        pack_text = (ROOT / "tests/extractor/preempt.toml").read_text().replace(
+            "__preempt_count", "depth")
+        for symbol, same in (("@depth", True), (r'@"de\70th"', True), ("@other", False)):
+            with self.subTest(symbol=symbol), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / "pair.ll").write_text(
+                    IR.replace(update, f"  store i64 0, ptr {symbol}\n{update}"))
+                (root / "pair.toml").write_text(pack_text)
+                _, [(row, (obj, key, fn))] = linked_counter.candidates(
+                    root, linked_counter.summary.load_pack(root / "pair.toml"))
+                found = linked_counter.route(fn, row, obj, key, ["inc", "dec"], 1)
+                self.assertEqual(found, None if same else ([0], [2]))
+
     def test_pair(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

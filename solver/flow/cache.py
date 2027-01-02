@@ -49,6 +49,7 @@ from pathlib import Path
 import sqlite3
 import subprocess
 import sys
+import fcntl
 
 import summary
 import pack
@@ -231,6 +232,17 @@ def run_lean(code, count, memory, libs=()):
     subprocess.run(["lean", "-j1", f"-M{memory}", "--stdin"], input=audited, text=True,
                    stdout=sys.stderr, env=dict(os.environ, LEAN_PATH=os.pathsep.join(map(str, (LIB, *libs)))),
                    cwd=ROOT, check=True)
+
+
+def run_locked(code, count, memory, guard=None, libs=()):
+    """Run one Lean batch under the shared process lock, if one is given."""
+    if guard is None:
+        return run_lean(code, count, memory, libs)
+    fcntl.flock(guard, fcntl.LOCK_EX)
+    try:
+        return run_lean(code, count, memory, libs)
+    finally:
+        fcntl.flock(guard, fcntl.LOCK_UN)
 
 
 AUDIT_IMPORT = "import Klean.AxiomGate\n"

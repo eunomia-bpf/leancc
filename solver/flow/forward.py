@@ -767,10 +767,14 @@ def pointer_bound(blocks):
     if not all(v.startswith("%") for v in (base, stop, cur, nxt)):
         return None
     for init, op in enumerate(entry):
-        if op["op"] != "gep" or op["base"] != base or op["result"] != stop:
+        if (op["op"] != "gep" or op["base"] != base or op["result"] != stop
+                or op.get("unsupported_index_width")
+                or op.get("unsupported_addrspace")):
             continue
         for step, inc in enumerate(body):
             if (inc["op"] == "gep" and inc["base"] == cur and inc["result"] == nxt
+                    and not inc.get("unsupported_index_width")
+                    and not inc.get("unsupported_addrspace")
                     and inc["elem"] == "i8" and len(inc["steps"]) == 1
                     and inc["steps"][0][1] == "1"):
                 args = (head, latch, exits, base[1:], stop[1:], cur[1:], nxt[1:], init, step)
@@ -779,8 +783,7 @@ def pointer_bound(blocks):
                             rows="⟨" + ", ".join(map(json.dumps, args)) + "⟩")
 
 
-def pairs(rows):
-    return "[" + ", ".join(f"({json.dumps(b)}, {json.dumps(v)})" for b, v in rows) + "]"
+pairs = reduced_product.pairs
 
 
 def linear_statement(i, fn, plan, prop, theorem):
@@ -920,11 +923,17 @@ def direct_plan(fn, caller, definitions):
     leaf = definitions.get(names.pop())
     if not leaf or leaf is fn or cyclic(leaf):
         return None
+    # A used result must reach the caller unchanged. The extractor records a
+    # call's type only for integers that fit in one reply word.
+    if any(i.get("result") and (not i.get("ret_ty") or i["ret_ty"] != leaf["ret"])
+           for _, body in fn["blocks"] for i in body
+           if i["op"] == "call" and "checked" not in i and not intrinsic(i)):
+        return None
     ranked = solve(leaf).get("StepBound")
     if not isinstance(ranked, tuple):
         return None
     code = reduced_product.declaration(leaf)
-    if "Instr.extram" in code or extract.unresolved(code):
+    if extract.has_extram(code) or extract.unresolved(code):
         return None
     blocks = dict(leaf["blocks"])
     graph = {l: edges(body[-1]) for l, body in blocks.items()}
@@ -973,7 +982,7 @@ def candidates(work, build, counts, loop_visits=0, *, step_only=False):
                 alt = expanded[fn["name"]]
                 if alt["blocks"] != fn["blocks"]:
                     code = reduced_product.declaration(alt).removesuffix("\n")
-                    if ("Instr.extram" not in code and extract.UNSUPPORTED not in code
+                    if (not extract.has_extram(code) and extract.UNSUPPORTED not in code
                             and not extract.unresolved(code)):
                         if retry := step_plans(alt, 0, True):
                             fn, plans, definition = alt, retry, code
@@ -987,7 +996,7 @@ def candidates(work, build, counts, loop_visits=0, *, step_only=False):
                     del plans["CallerBound"]
                 elif step_only and (levels := local_cycles(fn)) is not None:
                     plans["CallerBound"]["localCycles"] = levels
-            if not plans or "Instr.extram" in definition or extract.UNSUPPORTED in definition:
+            if not plans or extract.has_extram(definition) or extract.UNSUPPORTED in definition:
                 continue
             if extract.unresolved(definition):
                 for key in ("StepBound", "CallerBound", "Sentinel"):

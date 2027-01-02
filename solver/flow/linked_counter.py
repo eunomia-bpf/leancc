@@ -75,7 +75,17 @@ def unclassified_access(ins, obj):
         if quiet(ins) or update(ins, obj):
             return False
         return template_names(site, [obj]) or any(names_global(arg, obj) for arg in site["operands"])
-    return ins["op"] != "load" and names_global(str(ins), obj)
+    return ins["op"] != "load" and any(names_global(text, obj) for text in strings(ins))
+
+
+def strings(value):
+    """The string fields of an instruction. The repr of their container
+    re-escapes backslashes, which hides an escaped global name."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, (dict, list, tuple)):
+        for item in value.values() if isinstance(value, dict) else value:
+            yield from strings(item)
 
 
 def branch_arms(defs, cond, jump):

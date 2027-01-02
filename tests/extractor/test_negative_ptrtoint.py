@@ -75,3 +75,6 @@ class NegativeOtherCasts(unittest.TestCase):
             self.assertNotIn("Instr.ptrtoint", out, body)
             self.assertNotIn("Instr.zext", out, body)
             self.assertNotIn("Instr.trunc", out, body)
+
+if __name__ == "__main__":
+    unittest.main()
