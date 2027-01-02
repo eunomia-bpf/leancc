@@ -25,7 +25,9 @@ depth bounds self-call nesting, block_bound also charges local loops and
 continuations. Both use the SSA control projection with atomic imports.
 Structural proofs quantify over a checked topological order of the field
 loads, including loads after atomic callbacks. In --snapshot mode, installed
-sites require the load to observe the named phi store. The own_steps and
+sites list candidates from a named phi store. Reaching installation, receiver
+identity and interference are unproved, so they stay ownership-bound and give
+the caller no read-only or step-bound closure. The own_steps and
 own_read_only columns use the returning-call machine: they exclude callee
 steps, assembly execution and device effects. Frame columns use the graph
 projection and its binding obligations. Cached proposals are checked again.
@@ -1726,7 +1728,8 @@ def own_properties(rows, bodies, inputs):
 
 def identities(rows, ranked):
     return dict(scope=dict(structural="checked acyclic input covering all recursive field loads",
-                           installed="load observes the indicated installation on this receiver",
+                           installed="candidates only: reaching installation, receiver identity and "
+                                     "absence of interfering writes are unproved",
                            initializer="linked initial contents, subject to selector and preservation",
                            symbolic="no ELF receipt",
                            own="returning SSA invocation only, excluding callees and assembly execution",
