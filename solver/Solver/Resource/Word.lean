@@ -110,6 +110,17 @@ theorem sound (ok : check t = true) {f : Nat} {F : Fn} {B : Block} (hf : t.looku
   rw [count, BitVec.toNat_ofNat, Nat.mod_eq_of_lt small]
   exact Resource.sound ok hf hb req checked
 
+/-- The checked summary of `f` on a `w`-bit counter word, for every entry count
+whose peak fits in the word. -/
+def Verified (t : Tree) (w f : Nat) : Prop :=
+  ∀ F B, t.lookup f = some F → F.blocks[0]? = some B → ∀ c₀, F.sum.req ≤ c₀ →
+    c₀ + F.sum.peak < 2 ^ w → ∀ s : State w,
+      Steps t ⟨BitVec.ofNat w c₀, [⟨f, 0, B.acts, none⟩]⟩ s →
+        Safe F.sum c₀ ⟨s.count.toNat, false, s.stack⟩
+
+theorem replay {t : Tree} (ok : check t = true) (w f : Nat) : Verified t w f :=
+  fun _ _ hf hb _ req fits _ run => sound ok hf hb req fits run
+
 section Shared
 
 /-- One counter word and one call stack for each thread. -/

@@ -94,4 +94,16 @@ theorem acquire_high {x y bits : Nat} (up : y = x + 1)
   · rw [Nat.mul_comm, Nat.mul_add, Nat.mul_one]
     omega
 
+/-- A whole-word add, modulo the `n`-bit width, is the same add on a `k`-bit
+low counter field while the result stays in that field. This is the side
+condition of the acquire and release actions of the counter proposer
+(`solver/flow/resource_tx.py`, `counter_field`). -/
+theorem counterField_add {n k : Nat} (width : k ≤ n) (word delta : Int)
+    (low : 0 ≤ word % 2 ^ k + delta) (high : word % 2 ^ k + delta < 2 ^ k) :
+    (word + delta) % 2 ^ n % 2 ^ k = word % 2 ^ k + delta := by
+  have divides : (2 : Int) ^ k ∣ 2 ^ n := by
+    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le width
+    exact ⟨2 ^ d, Int.pow_add 2 k d⟩
+  rw [Int.emod_emod_of_dvd _ divides, ← Int.emod_add_emod, Int.emod_eq_of_lt low high]
+
 end Solver.Resource

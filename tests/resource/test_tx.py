@@ -11,7 +11,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 PACK = ROOT / "tests/resource/preempt.toml"
 sys.path.insert(0, str(ROOT / "solver" / "flow"))
-from resource_tx import blockers
+from resource_tx import blockers, counters
 from summary import load_pack
 HEAD = 'target triple = "x86_64-unknown-linux-gnu"\n@__preempt_count = external global i64\n'
 
@@ -434,6 +434,132 @@ class ResourceTest(unittest.TestCase):
         found = {f["name"]: (f["req"], f["peak"], f["deltas"]) for f in report["functions"]}
         self.assertEqual(found, {"lock": (0, 1, [1]), "flag_set": (0, 0, [0])})
         self.assertEqual(report["stats"]["flag_mask"], 9223372036854775808)
+
+    def test_sparse_flag_mask_rejects_adds(self):
+        # With flag bit 1, adding 1 to the word 1 gives 2, whose counter bits
+        # are 0. No add projects onto such a field, while and/or still do.
+        bare = ('[asm_globals]\n__preempt_count = "preempt"\n\n'
+                '[asm.preemptInc]\nacquire = "pinned"\n\n'
+                '[asm.preemptDec]\nrelease = "pinned"\n')
+        units = {"f.ll": straight("unit", INC) + straight("weighted", site("addq", 512))
+                 + straight("released", site("subq", 1))
+                 + straight("parameter", "  %d = sub i32 1, %arg\n  %wide = sext i32 %d to i64\n",
+                            site("addq", "%wide")).replace("i64 %v", "i32 %arg")
+                 + straight("caller", "  call void @parameter(i1 true, i32 0)\n")
+                 + straight("flag_set", flag_site("or", 2))}
+        for extra, pack in ((("--flag-mask", "0x2"), bare),
+                            ((), bare + "\n[flag_masks]\n__preempt_count = 2\n")):
+            code, report = self.run_tool("--propose-only", *extra, units=units, pack=pack)
+            self.assertEqual(code, 0)
+            self.assertEqual([f["name"] for f in report["functions"]], ["flag_set"])
+            self.assertIsNone(report["stats"]["counter_limit"])
+
+    def test_counter_limit(self):
+        # Flag bit 63 leaves a 63-bit field; a caller entering at B needs
+        # B + peak within it.
+        units = {"f.ll": straight("up", INC) + straight("down", DEC)}
+        code, report = self.run_tool("--propose-only", units=units)
+        self.assertEqual(code, 0)
+        self.assertEqual(report["stats"]["counter_limit"], 2**63 - 1)
+        self.assertEqual({f["name"]: (f["req"], f["peak"]) for f in report["functions"]},
+                         {"up": (0, 1), "down": (1, 0)})
+
+    def test_word_replay_headroom(self):
+        # `up` is function 0 with peak 1: the last entry count with room for
+        # its add is accepted by the replayed theorem, the next one is not.
+        self.run_tool("--propose-only", units={"f.ll": straight("up", INC)})
+
+        def use(count):
+            return self.source + f"""
+example {{F B}} (hf : graph.lookup 0 = some F) (hb : F.blocks[0]? = some B)
+    (peak : F.sum.peak = 1) (req : F.sum.req = 0) (s : Word.State 63)
+    (run : Word.Steps graph ⟨BitVec.ofNat 63 {count}, [⟨0, 0, B.acts, none⟩]⟩ s) :
+    Safe F.sum {count} ⟨s.count.toNat, false, s.stack⟩ :=
+  replayWord 0 F B hf hb {count} (by omega) (by rw [peak]; decide) s run
+"""
+        done = self.check_source(use(2**63 - 2))
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertNotEqual(self.check_source(use(2**63 - 1)).returncode, 0)
+
+    def test_add_width_must_match_operand(self):
+        # A 32-bit add on a 64-bit operand drops the carry the graph predicts.
+        units = {"f.ll": straight("unit", INC) + straight("short_inc", site("incl"))
+                 + straight("short_add", site("addl", 1)) + straight("short_sub", site("subl", 1))
+                 + straight("short_xadd", site("xaddl", 1))}
+        code, report = self.run_tool("--propose-only", units=units)
+        self.assertEqual(code, 0)
+        self.assertEqual([f["name"] for f in report["functions"]], ["unit"])
+        self.assertEqual(report["stats"]["counter_limit"], 2**63 - 1)
+
+    def test_rule_cannot_override_the_write(self):
+        # The rule for `add` claims a unit acquisition, or an effect on
+        # another resource only; the instruction adds 5 either way.
+        units = {"f.ll": straight("unit", INC) + straight("five", site("addq", 5))
+                 + straight("one", site("addq", 1))}
+        for claimed, accepted in (("pinned", ["one", "unit"]), ("other", ["unit"])):
+            pack = (PACK.read_text()
+                    + f'\n[asm.preemptAdd]\nacquire = "{claimed}"\n')
+            code, report = self.run_tool("--propose-only", "--resource", "pinned",
+                                         units=units, pack=pack)
+            self.assertEqual(code, 0)
+            self.assertEqual(sorted(f["name"] for f in report["functions"]), accepted, claimed)
+
+    def test_counter_binding_covers_every_changing_rule(self):
+        # With flag bit 1, `incq` takes the word 1 to 2, whose count is 0.
+        head = '[asm_globals]\n__preempt_count = "preempt"\n[flag_masks]\n__preempt_count = 2\n'
+        extra = ('[asm.preemptInc]\nrequires = ["pinned"]\nacquire = "pinned"\n'
+                 '[asm.preemptDec]\nrelease = "pinned"\n')
+        units = {"f.ll": straight("unit", INC) + straight("idle", "")}
+        code, report = self.run_tool("--propose-only", units=units, pack=head + extra)
+        self.assertEqual(code, 0)
+        self.assertEqual([f["name"] for f in report["functions"]], ["idle"])
+        self.assertEqual(report["stats"]["unsummarized"], {"unmodeled counter update": 1})
+        # With a low field the extra requirement stays part of the summary.
+        code, report = self.run_tool("--propose-only", units=units,
+                                     pack=head.replace("= 2", "= 0x8000000000000000") + extra)
+        self.assertEqual(code, 0)
+        self.assertEqual({f["name"]: (f["req"], f["deltas"]) for f in report["functions"]},
+                         {"unit": (1, [1]), "idle": (0, [0])})
+        # Rules which change the resource without an acquiring increment are
+        # refused, since nothing would check the instructions against them.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "pack.toml"
+            for rules in ('[asm.preemptDec]\nrelease = "pinned"\n',
+                          '[asm.preemptAdd]\nacquire = "pinned"\n',
+                          '[asm.preemptInc]\nrelease = "pinned"\n'):
+                path.write_text(head + rules)
+                with self.assertRaisesRegex(ValueError, "unsupported counter binding"):
+                    counters(load_pack(path), "pinned")
+                self.assertEqual(counters(load_pack(path), "other"), set())
+
+    def test_rejected_function_does_not_narrow_the_counter_limit(self):
+        # `mixed` has an accepted 32-bit add but no summary.
+        units = {"f.ll": straight("unit", INC)
+                 + straight("mixed", site("incl").replace("i64", "i32"), site("addq", "%v"))}
+        code, report = self.run_tool("--propose-only", units=units)
+        self.assertEqual(code, 0)
+        self.assertEqual([f["name"] for f in report["functions"]], ["unit"])
+        self.assertEqual(report["stats"]["counter_limit"], 2**63 - 1)
+        self.assertIn("Word.Verified graph 63", self.source)
+
+    def test_immediates_are_signed_at_the_access_width(self):
+        def xadd(value):
+            ptr = "ptr elementtype(i64) @__preempt_count"
+            return (f'  %o = call i64 asm "xaddq $0, %gs:$1", "=r,=*m,0,*m"'
+                    f'({ptr}, i64 {value}, {ptr})\n')
+
+        units = {"f.ll": straight("down", site("addq", 2**64 - 1))
+                 + straight("up", site("subq", 2**64 - 1))
+                 + straight("fetch", xadd(2**64 - 2))
+                 # A 32-bit literal on a 64-bit add is not that literal widened.
+                 + straight("narrow", site("addq", 2**32 - 1).replace("i64 4", "i32 4"))
+                 # The template, not the unused operand, gives the addend.
+                 + straight("fixed", site("addq", 1).replace("$1, %gs", "$$5, %gs"))}
+        code, report = self.run_tool("--propose-only", units=units)
+        self.assertEqual(code, 0)
+        self.assertEqual({f["name"]: (f["req"], f["peak"], f["deltas"])
+                          for f in report["functions"]},
+                         {"down": (1, 0, [-1]), "up": (0, 1, [1]), "fetch": (2, 0, [-2])})
 
     def test_cmpxchg_recognition(self):
         # An unrecognized cmpxchg before a recognized one in the same block
