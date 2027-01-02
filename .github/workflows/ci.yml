@@ -201,13 +201,28 @@ jobs:
           python3 tests/extractor/test_negative_returns.py
           python3 tests/extractor/test_negative_step_bound_ranks.py
           python3 tests/extractor/test_negative_calls.py
+          python3 tests/extractor/test_negative_conversions.py
+          python3 tests/extractor/test_negative_void.py
           python3 tests/extractor/test_forward.py
+          lake env lean -DwarningAsError=true tests/llvm/Negative.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeControl.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeConversions.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeEdges.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeFence.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeOperands.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativePhiSource.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeVoid.lean
           lake env lean -DwarningAsError=true tests/llvm/NegativeReturns.lean
           lake env lean -DwarningAsError=true tests/llvm/NegativeCalls.lean
           lake env lean -DwarningAsError=true tests/llvm/NegativeBounds.lean
           lake env lean -DwarningAsError=true tests/llvm/NegativeAggregates.lean
           lake env lean -DwarningAsError=true tests/llvm/NegativePtrtoint.lean
+          lake env lean -DwarningAsError=true tests/resource/NegativeFixed.lean
+          lake env lean -DwarningAsError=true tests/resource/NegativeFixedSaved.lean
           lake env lean -DwarningAsError=true tests/resource/NegativeLocks.lean
+          lake env lean -DwarningAsError=true tests/resource/NegativeNested.lean
+          lake env lean -DwarningAsError=true tests/resource/NegativeSave.lean
+          lake env lean -DwarningAsError=true tests/resource/NegativeSaveSet.lean
           lake env lean -DwarningAsError=true tests/resource/NegativeSetRestore.lean
           lake env lean -DwarningAsError=true tests/resource/NegativeTraces.lean
           lake env lean -DwarningAsError=true tests/resource/NegativeZeroAndRestore.lean
