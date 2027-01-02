@@ -225,6 +225,33 @@ jobs:
           lake env lean -DwarningAsError=true tests/llvm/NegativeBounds.lean
           lake env lean -DwarningAsError=true tests/llvm/NegativeAggregates.lean
           lake env lean -DwarningAsError=true tests/llvm/NegativePtrtoint.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeAlloca.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeArgGlob.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeChecked.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeCheckedWidths.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeConversionDirection.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeCountdown.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeDangling.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeDivisions.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeFreezeSwitch.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeGep.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeGepIndex.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeInsertValue.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeLoopBound.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeMemIntrinsics.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeMemory.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeMemoryAccess.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeSameSign.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeScalarIntrinsics.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeScalarOps.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeSelect.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeShiftDivPoison.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeShifts.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeSignExtend.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeSwitchWidths.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeUnmodelledTerms.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeWidth1.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeWidths.lean
           lake env lean -DwarningAsError=true tests/resource/NegativeFixed.lean
           lake env lean -DwarningAsError=true tests/resource/NegativeFixedSaved.lean
           lake env lean -DwarningAsError=true tests/resource/NegativeLocks.lean
@@ -234,6 +261,13 @@ jobs:
           lake env lean -DwarningAsError=true tests/resource/NegativeSetRestore.lean
           lake env lean -DwarningAsError=true tests/resource/NegativeTraces.lean
           lake env lean -DwarningAsError=true tests/resource/NegativeZeroAndRestore.lean
+          lake env lean -DwarningAsError=true tests/resource/NegativeDangling.lean
+          lake env lean -DwarningAsError=true tests/resource/NegativeHeightBounds.lean
+          lake env lean -DwarningAsError=true tests/resource/NegativeLockOrder.lean
+          lake env lean -DwarningAsError=true tests/resource/NegativeRestoreEdges.lean
+          lake env lean -DwarningAsError=true tests/resource/NegativeSet.lean
+          lake env lean -DwarningAsError=true tests/resource/NegativeSplits.lean
+          lake env lean -DwarningAsError=true tests/resource/NegativeSuccessorHeight.lean
           python3 tests/extractor/test_negative_ptrtoint.py
           python3 tests/extractor/test_negative_gep.py
           python3 tests/extractor/test_negative_samesign.py
