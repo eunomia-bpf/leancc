@@ -426,7 +426,7 @@ theorem applyMem_wf {r : Rt} {name args mem} (wf : r.mem.Wf)
   have same : some r.mem = some mem → mem.Wf ∧ mem.next = r.mem.next :=
     fun h => Option.some.inj h ▸ ⟨wf, rfl⟩
   simp only [applyMem, Option.bind_eq_bind, Option.bind_eq_some_iff] at run
-  obtain ⟨⟨op, w⟩, -, run⟩ := run
+  obtain ⟨⟨op, w, _⟩, -, run⟩ := run
   split at run
   case h_2 => contradiction
   simp only [Option.bind_eq_some_iff] at run

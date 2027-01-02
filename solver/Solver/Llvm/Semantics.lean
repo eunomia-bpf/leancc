@@ -935,18 +935,19 @@ inductive MemIntrinsic where
   deriving DecidableEq
 
 /-- Only default-address-space overloads have byte semantics. The second
-component is the width of the length operand. -/
-def MemIntrinsic.parse (name : String) : Option (MemIntrinsic × Nat) := do
-  let (op, ty) ← match (name.toList.splitOn '.').map String.ofList with
-    | ["llvm", "memset", "p0", ty] => some (MemIntrinsic.set, ty)
-    | ["llvm", "memset", "inline", "p0", ty] => some (.set, ty)
-    | ["llvm", "memcpy", "p0", "p0", ty] => some (.copy, ty)
-    | ["llvm", "memcpy", "inline", "p0", "p0", ty] => some (.copy, ty)
-    | ["llvm", "memmove", "p0", "p0", ty] => some (.move, ty)
+component is the width of the length operand, and the third records the
+`inline` spelling, whose copies may not overlap. -/
+def MemIntrinsic.parse (name : String) : Option (MemIntrinsic × Nat × Bool) := do
+  let (op, inline, ty) ← match (name.toList.splitOn '.').map String.ofList with
+    | ["llvm", "memset", "p0", ty] => some (MemIntrinsic.set, false, ty)
+    | ["llvm", "memset", "inline", "p0", ty] => some (.set, true, ty)
+    | ["llvm", "memcpy", "p0", "p0", ty] => some (.copy, false, ty)
+    | ["llvm", "memcpy", "inline", "p0", "p0", ty] => some (.copy, true, ty)
+    | ["llvm", "memmove", "p0", "p0", ty] => some (.move, false, ty)
     | _ => none
   match ty with
-  | "i32" => return (op, 32)
-  | "i64" => return (op, 64)
+  | "i32" => return (op, 32, inline)
+  | "i64" => return (op, 64, inline)
   | _ => none
 
 /-- Every callee in the `llvm.mem` namespace writes memory or is unknown, so
@@ -959,13 +960,16 @@ def memCall (c : Call) : Option String :=
   | _ => none
 
 /-- Memory after a memory intrinsic. Pointers, length and volatile flag must be
-defined. A zero length accesses nothing. `memcpy` ranges must be equal or
-disjoint; `memmove` has no such condition. -/
+defined. A zero length accesses nothing. The length is read at the overload
+width: a register or argument word is masked to that width before any
+footprint decision. `memcpy` ranges must be equal or disjoint, except
+`memcpy.inline`, whose ranges may not overlap at all; `memmove` has no such
+condition. -/
 def applyMem (r : Rt) (name : String) (args : List Val) : Option Mem := do
-  let (op, w) ← MemIntrinsic.parse name
+  let (op, w, inline) ← MemIntrinsic.parse name
   let [dst, src, len, volatile] := args | none
   let d ← evalVal r 64 dst
-  let n ← evalVal r w len
+  let n := maskU w (← evalVal r 64 len)
   let _ ← evalVal r 1 volatile
   match op with
   | .set =>
@@ -977,8 +981,8 @@ def applyMem (r : Rt) (name : String) (args : List Val) : Option Mem := do
   | .copy | .move =>
     let s ← evalVal r 64 src
     if n = 0 then return r.mem
-    guard (op = .move ∨ blockOf d ≠ blockOf s ∨ ofsOf d = ofsOf s ∨
-      ofsOf d + n ≤ ofsOf s ∨ ofsOf s + n ≤ ofsOf d)
+    guard (op = .move ∨ blockOf d ≠ blockOf s ∨ ofsOf d + n ≤ ofsOf s ∨
+      ofsOf s + n ≤ ofsOf d ∨ ¬ inline ∧ ofsOf d = ofsOf s)
     r.mem.copy (blockOf d) (ofsOf d) (blockOf s) (ofsOf s) n
 
 /-- The object named by an `llvm.lifetime.start` or `llvm.lifetime.end` marker.

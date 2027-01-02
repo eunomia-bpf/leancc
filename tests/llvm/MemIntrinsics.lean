@@ -72,6 +72,58 @@ example : after (call "llvm.memset.p0.i32" (.reg "a") (.int 8 7) (.int 32 1)) 1 
 example : after (call "llvm.memcpy.inline.p0.p0.i64" (.reg "b") (.reg "a") (n 1)) 2 =
     some [some 1, none, none, none] := rfl
 
+-- The length is read at the overload width, for a register as for a
+-- literal: `2^32 + 2` fills two bytes of an `i32` memset, and a word
+-- masked to zero accesses nothing.
+example : after (call "llvm.memset.p0.i32" (.reg "a") (.int 8 9) (.reg "n")) 1
+    (.word (2 ^ 32 + 2)) = some [some 9, some 9, some 3, some 4] := rfl
+example : after (call "llvm.memset.p0.i32" (.reg "a") (.int 8 9) (.reg "n")) 1
+    (.word (2 ^ 32)) = some [some 1, some 2, some 3, some 4] := rfl
+-- An `i64` length keeps the same raw word, so it still rejects on a
+-- four-byte block.
+example : ran (call "llvm.memset.p0.i64" (.reg "a") (.int 8 9) (.reg "n"))
+    (.word (2 ^ 32 + 2)) = false := rfl
+-- A poison length has no defined word at either width.
+example : ran (call "llvm.memset.p0.i32" (.reg "a") (.int 8 9) (.reg "n")) .poison = false := rfl
+
+-- An `i32` length reached through a typed entry agrees with the literal:
+-- a raw argument of `2^32 + 2` fills two bytes.
+private def fill2Block : Block :=
+  { label := "entry",
+    body := [Stmt.mk none (.call
+      { callee := .fn "llvm.memset.p0.i32",
+        args := [(.reg "p"), (.int 8 9), (.reg "n"), (.int 1 0)], ret := none })],
+    term := .ret none }
+
+private def fill2 : Fn :=
+  { name := "fill2"
+    params := [("p", .ptr), ("n", .i 32)]
+    ret := .void
+    blocks := [fill2Block] }
+
+private def fillStart (m : Mem) : Option (List (Option UInt8)) := do
+  let st := entryState fill2 [ptrOf 1 0, 2 ^ 32 + 2] { mem := m }
+  let t ← applyInstr st none (.call
+    { callee := .fn "llvm.memset.p0.i32",
+      args := [(.reg "p"), (.int 8 9), (.reg "n"), (.int 1 0)], ret := none })
+  return (List.range 4).map (t.mem.readByte 1)
+
+example : (do let m ← mem; fillStart m) = some [some 9, some 9, some 3, some 4] := rfl
+
+-- `memcpy.inline` may not overlap, where ordinary `memcpy` accepts the
+-- equal-range case: equal ranges, and a partial overlap in either order.
+example : ran (call "llvm.memcpy.inline.p0.p0.i64" (.reg "a") (.reg "a") (n 4)) = false := rfl
+example : ran (call "llvm.memcpy.inline.p0.p0.i64" (.reg "a1") (.reg "a") (n 3)) = false := rfl
+example : ran (call "llvm.memcpy.inline.p0.p0.i64" (.reg "a") (.reg "a1") (n 3)) = false := rfl
+-- Disjoint inline ranges in either order copy exactly.
+example : after (call "llvm.memcpy.inline.p0.p0.i64" (.reg "a") (.reg "b") (n 2)) 1 =
+    some [none, none, some 3, some 4] := rfl
+example : after (call "llvm.memcpy.inline.p0.p0.i64" (.reg "b") (.reg "a") (n 4)) 2 =
+    some [some 1, some 2, some 3, some 4] := rfl
+-- An inline zero-length copy still accesses nothing.
+example : after (call "llvm.memcpy.inline.p0.p0.i64" (.reg "a") (.reg "a") (n 0)) 1 =
+    some [some 1, some 2, some 3, some 4] := rfl
+
 -- Other address spaces, atomic variants and unknown names are not no-ops.
 example : ran (call "llvm.memset.p256.i64" (.reg "a") (.int 8 0) (n 1)) = false := rfl
 example : ran (call "llvm.memcpy.element.unordered.atomic.p0.p0.i64"
