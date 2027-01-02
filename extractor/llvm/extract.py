@@ -457,7 +457,9 @@ def selected_kind(selector, rules):
 def asm_kind(site):
     """Decode single-instruction templates in the module's target dialect."""
     arch = site["triple"].partition("-")[0]
-    if (not site["text"].strip() and "memory" in site["clobbers"]
+    # Decode byte escapes first so e.g. `\0A\09` counts as the blank
+    # template it is; a decoded literal backslash (from `\\`) stays nonblank.
+    if (not asm_text(site).strip() and "memory" in site["clobbers"]
             and "sideeffect" in site["flags"]):
         return "emptyMemoryClobber"
     text = asm_text(site).strip().lower().rstrip(";").strip()

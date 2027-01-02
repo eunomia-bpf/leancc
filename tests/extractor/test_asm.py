@@ -41,6 +41,17 @@ class AsmTest(unittest.TestCase):
             line = 'call void asm sideeffect "", "~{memory}"()'
             self.assertEqual(K.parse_one_insn(line, triple)["site"]["kind"], "emptyMemoryClobber")
             self.assertEqual(kind("", triple), "unknown")
+            # Byte escapes decoding to only whitespace are the same blank
+            # template, while a decoded literal backslash is not.
+            esc = r'call void asm sideeffect "\0A\09", "~{memory}"()'
+            self.assertEqual(K.parse_one_insn(esc, triple)["site"]["kind"], "emptyMemoryClobber")
+            lit = r'call void asm sideeffect "\\0A", "~{memory}"()'
+            self.assertEqual(K.parse_one_insn(lit, triple)["site"]["kind"], "unknown")
+            # Flag and clobber requirements are retained for escaped blanks.
+            self.assertEqual(K.parse_one_insn(
+                r'call void asm "\0A\09", "~{memory}"()', triple)["site"]["kind"], "unknown")
+            self.assertEqual(K.parse_one_insn(
+                r'call void asm sideeffect "\0A\09", ""()', triple)["site"]["kind"], "unknown")
 
     def test_arm(self):
         for template, expected in [
