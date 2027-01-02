@@ -83,7 +83,7 @@ theorem closed {s : LinkedBlock.State p} {f : Fn} {b : Resource.Block}
   simp only [accepts, Bool.and_eq_true, decide_eq_true_eq, List.isEmpty_iff] at ok
   obtain ⟨⟨⟨⟨⟨checked, req⟩, net⟩, silent⟩, exit⟩, loc⟩ := ok
   intro addr frame held split th
-  have valid : th.Checked (.leaf 0 f) := ⟨rfl, first, by simp [th, req], loc⟩
+  have valid : th.Checked (.leaf 0 f) := ⟨rfl, first, by simp [th, req], Shared.Local.whole loc _⟩
   exact adequate checked valid net (binding good live ret valid silent exit addr split)
 
 /-- A completed invocation restores every entry word, without an ownership

@@ -21,7 +21,7 @@ def putter : Thread := ⟨1, put, entry [.rel 1], 1⟩
 theorem valid : ∀ th ∈ [pinner, putter, putter], th.Checked tree := by
   intro th mem
   simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
-  rcases mem with rfl | rfl | rfl <;> exact ⟨rfl, rfl, by decide, by decide⟩
+  rcases mem with rfl | rfl | rfl <;> exact ⟨rfl, rfl, by decide, .whole (by decide) _⟩
 
 /-- Three threads, two units owned by the releasing ones and one unowned. -/
 def first : World := start 1 [pinner, putter, putter]

@@ -1837,6 +1837,8 @@ run_meta do
     ``Solver.Resource.Shared.Split.safe,
     ``Solver.Resource.Shared.Split.step,
     ``Solver.Resource.Shared.reachable_split,
+    ``Solver.Resource.Shared.Local.whole,
+    ``Solver.Resource.Shared.Local.ofSet,
     ``Solver.Resource.Shared.sound_shared,
     ``Solver.Resource.Shared.view_update,
     ``Solver.Resource.Shared.owned_step,
