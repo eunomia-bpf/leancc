@@ -870,13 +870,32 @@ def local_cycles(fn):
     blocks = dict(fn["blocks"])
     graph = {label: edges(body[-1]) for label, body in blocks.items()}
     levels = []
+    emitted = None
     for n, component in enumerate(scc_summary.tarjan(graph)):
         if len(component) > 1 or component[0] in graph[component[0]]:
             for label in component:
+                body = blocks[label]
                 if any(i["op"] == "call_asm" or
                        (i["op"] == "call" and "checked" not in i and not intrinsic(i))
-                       for i in blocks[label]):
+                       for i in body):
                     return None
+            # `Cutpoint.internalBody` also refuses a cyclic block whose
+            # emitted form carries an `extram` or a `callbr` terminator
+            # (fences, atomics, `invoke`, unmodelled forms). Decide from
+            # the emitted text itself so the search cannot propose
+            # levels Lean rejects. Only cyclic blocks matter: a
+            # non-cyclic block's edge drops in level regardless.
+            if emitted is None:
+                from io import StringIO
+                cyclic = [(label, blocks[label]) for comp in
+                          scc_summary.tarjan(graph)
+                          if len(comp) > 1 or comp[0] in graph[comp[0]]
+                          for label in comp]
+                out = StringIO()
+                extract.emit_lean_fn(out, {**fn, "blocks": cyclic})
+                emitted = out.getvalue()
+            if extract.has_extram(emitted) or "Term.callbr" in emitted:
+                return None
         levels.extend((label, n) for label in component)
     return levels
 
