@@ -328,10 +328,6 @@ def ascending_plan(product):
             span = env.get(key)
             if not span or span.hi is None or not span.lo < span.hi < 256:
                 continue
-            # The singleton proof grows with the entire instruction count.
-            # Large bodies instead retain the constant-size linear witness.
-            if forward.block_cost(body) * (span.hi - span.lo + 1) > 4096:
-                return None
             if not any(i["op"] == "add" and i["lhs"] == phi["result"] and
                        i["rhs"] == "1" and i["result"] == key for i in body):
                 continue
@@ -362,7 +358,7 @@ def ascending_plan(product):
         return None
     credits, limit = result
     credit = dict(credits)
-    rows = []
+    rows, parts = [], []
     for edge in ids:
         pred, label = edge
         cut = rp.cutpoint(pred, label, cuts[edge])
@@ -371,10 +367,61 @@ def ascending_plan(product):
         rank = "none"
         if pred == label:
             key, bands = ranks[label]
+            span = cuts[edge]["%" + key]
+            parts.append(dict(index=ids[edge], key=key, lo=span.lo, hi=span.hi,
+                              credit=total, cost=forward.block_cost(blocks[label])))
             rank = f"some ({json.dumps(key)}, [0, {bands}])"
         rows.append(f"⟨{cut}, {total}, {yes}, {no}, {rank}⟩")
     return dict(limit=limit, rows="#[" + ", ".join(rows) + "]",
-                ranking="ascending", induction=len(ranks))
+                ranking="ascending", induction=len(ranks), bands=parts, points=len(rows))
+
+
+def ascending_certificate(i, name, plan):
+    """Split reductions on large bodies. Each segment rejoins the same table."""
+    ns = f"Ascending{i}"
+    limit = plan["limit"]
+    code = [f"namespace {ns}\nopen Solver.Certificate.InductiveBound\n",
+            f"private def table : Table := {plan['rows']}\n"]
+    ranked = {r["index"]: r for r in plan["bands"]}
+    for j in range(plan["points"]):
+        row = f"(table[{j}]'(by decide))"
+        claim = f"private theorem row{j} : checkRow {name} table {row} = true := "
+        if j not in ranked:
+            code.append(claim + "by decide +kernel\n")
+            continue
+        band = ranked[j]
+        lo, hi = band["lo"], band["hi"]
+        span = hi - lo
+        key = json.dumps(band["key"])
+        code.append(f"private def b{j} : Block := ({name}.blocks.find? "
+                    f"(·.label == {row}.cut.label)).get (by decide +kernel)\n")
+        args = f"table {row} b{j} {key} {hi}"
+        last = f"a{j}_{hi}"
+        credit = band["credit"] - band["cost"] * span
+        code.append(f"private theorem {last} : ascending {args} 0 {hi} {credit} = true := "
+                    "by decide +kernel\n")
+        for start in reversed(range(lo, hi, 32)):
+            size = min(32, hi - start)
+            credit = band["credit"] - band["cost"] * (start - lo)
+            part, whole = f"p{j}_{start}", f"a{j}_{start}"
+            code.append(f"private theorem {part} : segment {args} {size} {start} {credit} = true := "
+                        "by decide +kernel\n")
+            code.append(f"private theorem {whole} : ascending {args} {hi-start} {start} {credit} = true := "
+                        f"joinSegments (j := {hi-start-size}) {part} {last}\n")
+            last = whole
+        code.append(claim + f"ascendingRow (b := b{j}) (key := {key}) (lo := {lo}) (hi := {hi}) "
+                    f"(k := {span}) rfl (by decide +kernel) (by decide +kernel) {last}\n")
+    count = plan["points"]
+    code.append(f"private theorem allRows : table.all (checkRow {name} table) = true := by\n"
+                "  apply Array.all_eq_true.mpr\n  intro j h\n"
+                f"  change j < {count} at h\n  match j with\n")
+    code.extend(f"  | {j} => exact row{j}\n" for j in range(count))
+    code.append(f"  | n+{count} => omega\nend {ns}\n")
+    code.append(f"theorem cert_{i} : Solver.Certificate.LoopBound.Verified {name} {limit} := "
+                f"Solver.Certificate.InductiveBound.verified (rows := {ns}.table) "
+                "(Bool.and_eq_true_iff.mpr ⟨by decide +kernel, Bool.and_eq_true_iff.mpr "
+                f"⟨Bool.and_eq_true_iff.mpr ⟨{ns}.allRows, by decide +kernel⟩, by decide +kernel⟩⟩)\n")
+    return "".join(code)
 
 
 def offset_plan(fn):
@@ -790,6 +837,9 @@ def certificate(i, name, key, plan):
         return (f"theorem cert_{i} : Solver.EndToEnd.StepBound.VerifiedBranching {name} "
                 f'[{ranks}] {plan["limit"]} :=\n'
                 "  Solver.EndToEnd.StepBound.verifiedBranching (by decide +kernel)\n")
+    if key == LOOPS and plan.get("ranking") == "ascending" and any(
+            band["hi"] - band["lo"] > 32 for band in plan["bands"]):
+        return ascending_certificate(i, name, plan)
     if key in (LOOPS, RETURNING_LOOPS):
         return forward.statement(i, name, "StepBound", plan, returns=key == RETURNING_LOOPS)
     if key == "reduced_stores":

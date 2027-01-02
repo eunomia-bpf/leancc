@@ -1,0 +1,455 @@
+[
+  {
+    "unit": "linux/mm_early_ioremap.c.ll",
+    "name": "early_ioremap_setup",
+    "ir_hash": "eade5c2677f4b00d",
+    "inferences": 1,
+    "sameProduct": true,
+    "sameCutMap": true,
+    "identicalSelectorStoreEncoding": true,
+    "invariant": "97764b9a286955c9f0aa351302d82d76029b0c0a0a3af8dc70c4cdb7de216428",
+    "cuts": [
+      {
+        "pred": "",
+        "label": "entry",
+        "cut": "\u27e8\"\", \"entry\", []\u27e9",
+        "id": "e2cd829f1345161254e27b94a9d60e6f0572506fcc6c5d0d14b1bf89d912266d",
+        "intervals": {}
+      },
+      {
+        "pred": "1",
+        "label": "1",
+        "cut": "\u27e8\"1\", \"1\", [(\"6\", some \u27e81, 7\u27e9)]\u27e9",
+        "id": "8ce0bc86eb4736ba25cc0b38e9b185901c21d144f069ef4ecd5df7cf22b6beb6",
+        "intervals": {
+          "%6": {
+            "lo": 1,
+            "hi": 7
+          }
+        }
+      },
+      {
+        "pred": "1",
+        "label": "8",
+        "cut": "\u27e8\"1\", \"8\", []\u27e9",
+        "id": "60e925e4815432149ea6fc5b2aaefd0d5cbc7021d2a41e6b26fac58f3b7fdd36",
+        "intervals": {}
+      },
+      {
+        "pred": "entry",
+        "label": "1",
+        "cut": "\u27e8\"entry\", \"1\", []\u27e9",
+        "id": "09d5912c4dd95dc4768ccfd2a21d0bcca7f8a739447e796a4dd7b3bccdbddf85",
+        "intervals": {}
+      }
+    ],
+    "consumers": [
+      "dispatch.selectors",
+      "ssa.steps",
+      "ssa.stores"
+    ],
+    "sweep": {
+      "dispatch.selectors": {
+        "property": "defined branch and switch selectors",
+        "unit": "emitted SSA function",
+        "theorem": "Solver.EndToEnd.Dispatch.verified",
+        "reduced_theorem": "Klean.Llvm.Reduced.verified",
+        "conditional_theorem": "Solver.EndToEnd.Dispatch.verifiedSlice",
+        "returning_conditional_theorem": "Solver.EndToEnd.Dispatch.verifiedReturningSlice",
+        "returning_theorem": "Solver.EndToEnd.Dispatch.verifiedReturning",
+        "call_results_theorem": "Solver.EndToEnd.Dispatch.verifiedDefinedCalls",
+        "call_results": 0,
+        "returning": {
+          "LocallyCertified": 0,
+          "ClosedForProperty": 0
+        },
+        "receipts_sha256": "c6d58baf46e679746514091e67bccda76752f8668f3987c2f1d3e784965c05c4",
+        "with_dispatch": 1,
+        "tiers": {
+          "Extracted": 1,
+          "LocallyCertified": 1,
+          "ConditionallyMachineVerified": 1,
+          "ClosedForProperty": 1
+        }
+      },
+      "ssa.stores": {
+        "property": "no poison shared store requests from explicit SSA stores, excluding writes inside calls and assembly",
+        "unit": "emitted SSA function with matching argument count",
+        "machine": "Solver.EndToEnd.Dispatch.returning",
+        "theorem": "Klean.Llvm.Reduced.verifiedStores",
+        "tiers": {
+          "Extracted": 1,
+          "LocallyCertified": 1,
+          "ConditionallyMachineVerified": 1,
+          "ClosedForProperty": 1
+        },
+        "receipts_sha256": "d2988a9f07b3ae3d9084db7db13ed57a43b729d4ee2441bfc19086fca72add65"
+      },
+      "ssa.steps": {
+        "property": "upper bound on steps by the executing LLVM CPU, functions with ranked loops",
+        "unit": "emitted SSA function",
+        "theorem": "Solver.Certificate.LoopBound.Verified",
+        "machine": "Klean.Llvm.Effect.Hardware.machine",
+        "tiers": {
+          "Extracted": 1,
+          "LocallyCertified": 1,
+          "ConditionallyMachineVerified": 1,
+          "ClosedForProperty": 1
+        },
+        "receipts_sha256": "4e65b05b6430ff4ac926013911b833ee46dd67f7c315a67ba3ef199cb9fad67c"
+      }
+    },
+    "step": {
+      "bands": [
+        {
+          "cost": 8,
+          "credit": 57,
+          "hi": 7,
+          "index": 1,
+          "key": "6",
+          "lo": 1
+        }
+      ],
+      "blocks": 3,
+      "definition_sha256": "b197a645de2593a803c92439fc455247bb4f1cda9689d0b40233b276a979ab4a",
+      "induction": 1,
+      "ir_hash": "eade5c2677f4b00d",
+      "limit": 66,
+      "name": "early_ioremap_setup",
+      "points": 4,
+      "ranking": "ascending",
+      "residual": [],
+      "rows": "#[\u27e8\u27e8\"\", \"entry\", []\u27e9, 66, 3, 0, none\u27e9, \u27e8\u27e8\"1\", \"1\", [(\"6\", some \u27e81, 7\u27e9)]\u27e9, 57, 2, 1, some (\"6\", [0, 6])\u27e9, \u27e8\u27e8\"1\", \"8\", []\u27e9, 1, 0, 0, none\u27e9, \u27e8\u27e8\"entry\", \"1\", []\u27e9, 65, 2, 1, none\u27e9]",
+      "unit": "mm_early_ioremap.c.ll"
+    },
+    "replay": [
+      {
+        "lean": "import Solver.Flow.ReadOnly\nimport Solver.Flow.StepBound\nimport Solver.Flow.DefinedStores\nimport Solver.Flow.AccessOrder\nimport Solver.Certificate.InductiveBound\nimport Solver.Llvm.ReducedProduct\nopen Klean.Llvm Solver.EndToEnd\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\nnamespace Input0\ndef fn_early_ioremap_setup : Fn := { name := \"early_ioremap_setup\", params := [], ret := Ty.void, blocks := [{ label := \"entry\", body := [], term := Term.br \"1\" }, { label := \"1\", body := [{ result := some \"2\", body := Instr.phi (Ty.i 64) [((Val.int 64 (0)), \"entry\"), ((Val.reg \"6\"), \"1\")] }, { result := some \"3\", body := Instr.binop (BinOp.shl) { nsw := true, nuw := true, exact := false } 64 (Val.reg \"2\") (Val.int 64 (18)) }, { result := some \"4\", body := Instr.binop (BinOp.add) { nsw := true, nuw := false, exact := false } 64 (Val.reg \"3\") (Val.int 64 (-14680064)) }, { result := some \"5\", body := Instr.gep (Ty.arr 8 (Ty.i 8)) (Val.glob \"slot_virt\") [{ ty := (Ty.i 64), value := (Val.reg \"2\") }, { ty := Ty.i 64, value := Val.int 64 0 }] }, { result := none, body := Instr.store (Ty.i 64) (Val.reg \"5\") (Val.reg \"4\") 0 }, { result := some \"6\", body := Instr.binop (BinOp.add) { nsw := true, nuw := true, exact := false } 64 (Val.reg \"2\") (Val.int 64 (1)) }, { result := some \"7\", body := Instr.icmp (IcmpPred.eq) 64 (Val.reg \"6\") (Val.int 64 (8)) }], term := Term.cbr (Val.reg \"7\") \"8\" \"1\" }, { label := \"8\", body := [], term := Term.ret none }] }\nend Input0\ntheorem cert_0 : Solver.Certificate.LoopBound.Verified Input0.fn_early_ioremap_setup 66 := Solver.Certificate.InductiveBound.verified (rows := #[\u27e8\u27e8\"\", \"entry\", []\u27e9, 66, 3, 0, none\u27e9, \u27e8\u27e8\"1\", \"1\", [(\"6\", some \u27e81, 7\u27e9)]\u27e9, 57, 2, 1, some (\"6\", [0, 6])\u27e9, \u27e8\u27e8\"1\", \"8\", []\u27e9, 1, 0, 0, none\u27e9, \u27e8\u27e8\"entry\", \"1\", []\u27e9, 65, 2, 1, none\u27e9]) (by decide +kernel)\ntheorem cert_1 : Klean.Llvm.Reduced.StoresVerified Input0.fn_early_ioremap_setup :=\n  Klean.Llvm.Reduced.verifiedStores (cuts := [\u27e8\"\", \"entry\", []\u27e9, \u27e8\"1\", \"1\", [(\"6\", some \u27e81, 7\u27e9)]\u27e9, \u27e8\"1\", \"8\", []\u27e9, \u27e8\"entry\", \"1\", []\u27e9]) (by decide +kernel)\n",
+        "certificates": 2,
+        "result": "passed"
+      },
+      {
+        "lean": "import Solver.Llvm.ReducedProduct\nimport Solver.Flow.Dispatch\nopen Klean.Llvm Solver.EndToEnd.Dispatch\nset_option maxRecDepth 100000\nnamespace Dispatch0\ndef fn_early_ioremap_setup : Fn := { name := \"early_ioremap_setup\", params := [], ret := Ty.void, blocks := [{ label := \"entry\", body := [], term := Term.br \"1\" }, { label := \"1\", body := [{ result := some \"2\", body := Instr.phi (Ty.i 64) [((Val.int 64 (0)), \"entry\"), ((Val.reg \"6\"), \"1\")] }, { result := some \"3\", body := Instr.binop (BinOp.shl) { nsw := true, nuw := true, exact := false } 64 (Val.reg \"2\") (Val.int 64 (18)) }, { result := some \"4\", body := Instr.binop (BinOp.add) { nsw := true, nuw := false, exact := false } 64 (Val.reg \"3\") (Val.int 64 (-14680064)) }, { result := some \"5\", body := Instr.gep (Ty.arr 8 (Ty.i 8)) (Val.glob \"slot_virt\") [{ ty := (Ty.i 64), value := (Val.reg \"2\") }, { ty := Ty.i 64, value := Val.int 64 0 }] }, { result := none, body := Instr.store (Ty.i 64) (Val.reg \"5\") (Val.reg \"4\") 0 }, { result := some \"6\", body := Instr.binop (BinOp.add) { nsw := true, nuw := true, exact := false } 64 (Val.reg \"2\") (Val.int 64 (1)) }, { result := some \"7\", body := Instr.icmp (IcmpPred.eq) 64 (Val.reg \"6\") (Val.int 64 (8)) }], term := Term.cbr (Val.reg \"7\") \"8\" \"1\" }, { label := \"8\", body := [], term := Term.ret none }] }\nend Dispatch0\ntheorem cert_0 : Solver.EndToEnd.Dispatch.Verified Dispatch0.fn_early_ioremap_setup false := Klean.Llvm.Reduced.verified (cs := [\u27e8\"\", \"entry\", []\u27e9, \u27e8\"1\", \"1\", [(\"6\", some \u27e81, 7\u27e9)]\u27e9, \u27e8\"1\", \"8\", []\u27e9, \u27e8\"entry\", \"1\", []\u27e9]) (by decide +kernel)\n",
+        "certificates": 1,
+        "result": "passed"
+      }
+    ],
+    "mutation": {
+      "cut": "\u27e8\"1\", \"1\", [(\"6\", some \u27e81, 1\u27e9)]\u27e9",
+      "rejected": [
+        "dispatch.selectors",
+        "ssa.stores",
+        "ssa.steps"
+      ],
+      "lean": "import Solver.Certificate.InductiveBound\nimport Solver.Llvm.ReducedProduct\nopen Klean.Llvm Solver.EndToEnd\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\ndef fn_early_ioremap_setup : Fn := { name := \"early_ioremap_setup\", params := [], ret := Ty.void, blocks := [{ label := \"entry\", body := [], term := Term.br \"1\" }, { label := \"1\", body := [{ result := some \"2\", body := Instr.phi (Ty.i 64) [((Val.int 64 (0)), \"entry\"), ((Val.reg \"6\"), \"1\")] }, { result := some \"3\", body := Instr.binop (BinOp.shl) { nsw := true, nuw := true, exact := false } 64 (Val.reg \"2\") (Val.int 64 (18)) }, { result := some \"4\", body := Instr.binop (BinOp.add) { nsw := true, nuw := false, exact := false } 64 (Val.reg \"3\") (Val.int 64 (-14680064)) }, { result := some \"5\", body := Instr.gep (Ty.arr 8 (Ty.i 8)) (Val.glob \"slot_virt\") [{ ty := (Ty.i 64), value := (Val.reg \"2\") }, { ty := Ty.i 64, value := Val.int 64 0 }] }, { result := none, body := Instr.store (Ty.i 64) (Val.reg \"5\") (Val.reg \"4\") 0 }, { result := some \"6\", body := Instr.binop (BinOp.add) { nsw := true, nuw := true, exact := false } 64 (Val.reg \"2\") (Val.int 64 (1)) }, { result := some \"7\", body := Instr.icmp (IcmpPred.eq) 64 (Val.reg \"6\") (Val.int 64 (8)) }], term := Term.cbr (Val.reg \"7\") \"8\" \"1\" }, { label := \"8\", body := [], term := Term.ret none }] }\nopen Klean.Llvm.Reduced\ntheorem cert_0 : check fn_early_ioremap_setup [\u27e8\"\", \"entry\", []\u27e9, \u27e8\"1\", \"1\", [(\"6\", some \u27e81, 1\u27e9)]\u27e9, \u27e8\"1\", \"8\", []\u27e9, \u27e8\"entry\", \"1\", []\u27e9] = false \u2227 checkPlan fn_early_ioremap_setup (storePlan [\u27e8\"\", \"entry\", []\u27e9, \u27e8\"1\", \"1\", [(\"6\", some \u27e81, 1\u27e9)]\u27e9, \u27e8\"1\", \"8\", []\u27e9, \u27e8\"entry\", \"1\", []\u27e9]) = false \u2227 Solver.Certificate.InductiveBound.check fn_early_ioremap_setup #[\u27e8\u27e8\"\", \"entry\", []\u27e9, 66, 3, 0, none\u27e9, \u27e8\u27e8\"1\", \"1\", [(\"6\", some \u27e81, 1\u27e9)]\u27e9, 57, 2, 1, some (\"6\", [0, 6])\u27e9, \u27e8\u27e8\"1\", \"8\", []\u27e9, 1, 0, 0, none\u27e9, \u27e8\u27e8\"entry\", \"1\", []\u27e9, 65, 2, 1, none\u27e9] 66 = false := by decide +kernel\n",
+      "replay": "passed"
+    },
+    "residual": {
+      "selectors": "selector definedness",
+      "stores": "store payload definedness",
+      "steps": "singleton interval bands and edge credits"
+    }
+  },
+  {
+    "unit": "linux/kernel_sched_build_utility.c.ll",
+    "name": "wait_bit_init",
+    "ir_hash": "dde693a16b52057b",
+    "inferences": 1,
+    "sameProduct": true,
+    "sameCutMap": true,
+    "identicalSelectorStoreEncoding": true,
+    "invariant": "4875e331406030380857566f9ae09a05a845a4369cded8a8107b3149202db9df",
+    "cuts": [
+      {
+        "pred": "",
+        "label": "entry",
+        "cut": "\u27e8\"\", \"entry\", []\u27e9",
+        "id": "e2cd829f1345161254e27b94a9d60e6f0572506fcc6c5d0d14b1bf89d912266d",
+        "intervals": {}
+      },
+      {
+        "pred": "1",
+        "label": "1",
+        "cut": "\u27e8\"1\", \"1\", [(\"6\", some \u27e81, 255\u27e9)]\u27e9",
+        "id": "fb02c5e7346ad757bed4a592d15b325660dc83f2a2095db5b4076a12071ab04c",
+        "intervals": {
+          "%6": {
+            "lo": 1,
+            "hi": 255
+          }
+        }
+      },
+      {
+        "pred": "1",
+        "label": "8",
+        "cut": "\u27e8\"1\", \"8\", []\u27e9",
+        "id": "60e925e4815432149ea6fc5b2aaefd0d5cbc7021d2a41e6b26fac58f3b7fdd36",
+        "intervals": {}
+      },
+      {
+        "pred": "entry",
+        "label": "1",
+        "cut": "\u27e8\"entry\", \"1\", []\u27e9",
+        "id": "09d5912c4dd95dc4768ccfd2a21d0bcca7f8a739447e796a4dd7b3bccdbddf85",
+        "intervals": {}
+      }
+    ],
+    "consumers": [
+      "dispatch.selectors",
+      "ssa.steps",
+      "ssa.stores"
+    ],
+    "sweep": {
+      "dispatch.selectors": {
+        "property": "defined branch and switch selectors",
+        "unit": "emitted SSA function",
+        "theorem": "Solver.EndToEnd.Dispatch.verified",
+        "reduced_theorem": "Klean.Llvm.Reduced.verified",
+        "conditional_theorem": "Solver.EndToEnd.Dispatch.verifiedSlice",
+        "returning_conditional_theorem": "Solver.EndToEnd.Dispatch.verifiedReturningSlice",
+        "returning_theorem": "Solver.EndToEnd.Dispatch.verifiedReturning",
+        "call_results_theorem": "Solver.EndToEnd.Dispatch.verifiedDefinedCalls",
+        "call_results": 0,
+        "returning": {
+          "LocallyCertified": 0,
+          "ClosedForProperty": 0
+        },
+        "receipts_sha256": "9887610b75a7f24a85e7f1cf08ee770b0a6039c2845cd1d3918c2e865712a58c",
+        "with_dispatch": 1,
+        "tiers": {
+          "Extracted": 1,
+          "LocallyCertified": 1,
+          "ConditionallyMachineVerified": 1,
+          "ClosedForProperty": 1
+        }
+      },
+      "ssa.stores": {
+        "property": "no poison shared store requests from explicit SSA stores, excluding writes inside calls and assembly",
+        "unit": "emitted SSA function with matching argument count",
+        "machine": "Solver.EndToEnd.Dispatch.returning",
+        "theorem": "Klean.Llvm.Reduced.verifiedStores",
+        "tiers": {
+          "Extracted": 1,
+          "LocallyCertified": 1,
+          "ConditionallyMachineVerified": 1,
+          "ClosedForProperty": 1
+        },
+        "receipts_sha256": "a1b19b09228ca7ebae3f24e358a280363249324dc671e4bfec5bb2cbe1605efa"
+      },
+      "ssa.steps": {
+        "property": "upper bound on steps by the executing LLVM CPU, functions with ranked loops",
+        "unit": "emitted SSA function",
+        "theorem": "Solver.Certificate.LoopBound.Verified",
+        "machine": "Klean.Llvm.Effect.Hardware.machine",
+        "tiers": {
+          "Extracted": 1,
+          "LocallyCertified": 1,
+          "ConditionallyMachineVerified": 1,
+          "ClosedForProperty": 1
+        },
+        "receipts_sha256": "97e5cd82e461440e7e77408a2d15d52afe5070143952cff0c07e9d442ccbbe2b"
+      }
+    },
+    "step": {
+      "bands": [
+        {
+          "cost": 10,
+          "credit": 2551,
+          "hi": 255,
+          "index": 1,
+          "key": "6",
+          "lo": 1
+        }
+      ],
+      "blocks": 3,
+      "definition_sha256": "ba39dcec01f3bf1828ddf939dd609efad2215f64d7d005487eea2dafa095bc43",
+      "induction": 1,
+      "ir_hash": "dde693a16b52057b",
+      "limit": 2562,
+      "name": "wait_bit_init",
+      "points": 4,
+      "ranking": "ascending",
+      "residual": [],
+      "rows": "#[\u27e8\u27e8\"\", \"entry\", []\u27e9, 2562, 3, 0, none\u27e9, \u27e8\u27e8\"1\", \"1\", [(\"6\", some \u27e81, 255\u27e9)]\u27e9, 2551, 2, 1, some (\"6\", [0, 254])\u27e9, \u27e8\u27e8\"1\", \"8\", []\u27e9, 1, 0, 0, none\u27e9, \u27e8\u27e8\"entry\", \"1\", []\u27e9, 2561, 2, 1, none\u27e9]",
+      "unit": "kernel_sched_build_utility.c.ll"
+    },
+    "replay": [
+      {
+        "lean": "import Solver.Flow.ReadOnly\nimport Solver.Flow.StepBound\nimport Solver.Flow.DefinedStores\nimport Solver.Flow.AccessOrder\nimport Solver.Certificate.InductiveBound\nimport Solver.Llvm.ReducedProduct\nopen Klean.Llvm Solver.EndToEnd\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\nnamespace Input0\ndef fn_wait_bit_init : Fn := { name := \"wait_bit_init\", params := [], ret := Ty.void, blocks := [{ label := \"entry\", body := [], term := Term.br \"1\" }, { label := \"1\", body := [{ result := some \"2\", body := Instr.phi (Ty.i 64) [((Val.int 64 (0)), \"entry\"), ((Val.reg \"6\"), \"1\")] }, { result := some \"3\", body := Instr.gep (Ty.arr 24 (Ty.i 8)) (Val.glob \"bit_wait_table\") [{ ty := (Ty.i 64), value := (Val.reg \"2\") }] }, { result := none, body := Instr.store (Ty.i 32) (Val.reg \"3\") (Val.int 64 (0)) 0 }, { result := some \"4\", body := Instr.gep (Ty.i 8) (Val.reg \"3\") [{ ty := (Ty.i 64), value := (Val.int 64 (8)) }] }, { result := none, body := Instr.store Ty.ptr (Val.reg \"4\") (Val.reg \"4\") 0 }, { result := some \"5\", body := Instr.gep (Ty.i 8) (Val.reg \"3\") [{ ty := (Ty.i 64), value := (Val.int 64 (16)) }] }, { result := none, body := Instr.store Ty.ptr (Val.reg \"5\") (Val.reg \"4\") 0 }, { result := some \"6\", body := Instr.binop (BinOp.add) { nsw := true, nuw := true, exact := false } 64 (Val.reg \"2\") (Val.int 64 (1)) }, { result := some \"7\", body := Instr.icmp (IcmpPred.eq) 64 (Val.reg \"6\") (Val.int 64 (256)) }], term := Term.cbr (Val.reg \"7\") \"8\" \"1\" }, { label := \"8\", body := [], term := Term.ret none }] }\nend Input0\nnamespace Ascending0\nopen Solver.Certificate.InductiveBound\nprivate def table : Table := #[\u27e8\u27e8\"\", \"entry\", []\u27e9, 2562, 3, 0, none\u27e9, \u27e8\u27e8\"1\", \"1\", [(\"6\", some \u27e81, 255\u27e9)]\u27e9, 2551, 2, 1, some (\"6\", [0, 254])\u27e9, \u27e8\u27e8\"1\", \"8\", []\u27e9, 1, 0, 0, none\u27e9, \u27e8\u27e8\"entry\", \"1\", []\u27e9, 2561, 2, 1, none\u27e9]\nprivate theorem row0 : checkRow Input0.fn_wait_bit_init table (table[0]'(by decide)) = true := by decide +kernel\nprivate def b1 : Block := (Input0.fn_wait_bit_init.blocks.find? (\u00b7.label == (table[1]'(by decide)).cut.label)).get (by decide +kernel)\nprivate theorem a1_255 : ascending table (table[1]'(by decide)) b1 \"6\" 255 0 255 11 = true := by decide +kernel\nprivate theorem p1_225 : segment table (table[1]'(by decide)) b1 \"6\" 255 30 225 311 = true := by decide +kernel\nprivate theorem a1_225 : ascending table (table[1]'(by decide)) b1 \"6\" 255 30 225 311 = true := joinSegments (j := 0) p1_225 a1_255\nprivate theorem p1_193 : segment table (table[1]'(by decide)) b1 \"6\" 255 32 193 631 = true := by decide +kernel\nprivate theorem a1_193 : ascending table (table[1]'(by decide)) b1 \"6\" 255 62 193 631 = true := joinSegments (j := 30) p1_193 a1_225\nprivate theorem p1_161 : segment table (table[1]'(by decide)) b1 \"6\" 255 32 161 951 = true := by decide +kernel\nprivate theorem a1_161 : ascending table (table[1]'(by decide)) b1 \"6\" 255 94 161 951 = true := joinSegments (j := 62) p1_161 a1_193\nprivate theorem p1_129 : segment table (table[1]'(by decide)) b1 \"6\" 255 32 129 1271 = true := by decide +kernel\nprivate theorem a1_129 : ascending table (table[1]'(by decide)) b1 \"6\" 255 126 129 1271 = true := joinSegments (j := 94) p1_129 a1_161\nprivate theorem p1_97 : segment table (table[1]'(by decide)) b1 \"6\" 255 32 97 1591 = true := by decide +kernel\nprivate theorem a1_97 : ascending table (table[1]'(by decide)) b1 \"6\" 255 158 97 1591 = true := joinSegments (j := 126) p1_97 a1_129\nprivate theorem p1_65 : segment table (table[1]'(by decide)) b1 \"6\" 255 32 65 1911 = true := by decide +kernel\nprivate theorem a1_65 : ascending table (table[1]'(by decide)) b1 \"6\" 255 190 65 1911 = true := joinSegments (j := 158) p1_65 a1_97\nprivate theorem p1_33 : segment table (table[1]'(by decide)) b1 \"6\" 255 32 33 2231 = true := by decide +kernel\nprivate theorem a1_33 : ascending table (table[1]'(by decide)) b1 \"6\" 255 222 33 2231 = true := joinSegments (j := 190) p1_33 a1_65\nprivate theorem p1_1 : segment table (table[1]'(by decide)) b1 \"6\" 255 32 1 2551 = true := by decide +kernel\nprivate theorem a1_1 : ascending table (table[1]'(by decide)) b1 \"6\" 255 254 1 2551 = true := joinSegments (j := 222) p1_1 a1_33\nprivate theorem row1 : checkRow Input0.fn_wait_bit_init table (table[1]'(by decide)) = true := ascendingRow (b := b1) (key := \"6\") (lo := 1) (hi := 255) (k := 254) rfl (by decide +kernel) (by decide +kernel) a1_1\nprivate theorem row2 : checkRow Input0.fn_wait_bit_init table (table[2]'(by decide)) = true := by decide +kernel\nprivate theorem row3 : checkRow Input0.fn_wait_bit_init table (table[3]'(by decide)) = true := by decide +kernel\nprivate theorem allRows : table.all (checkRow Input0.fn_wait_bit_init table) = true := by\n  apply Array.all_eq_true.mpr\n  intro j h\n  change j < 4 at h\n  match j with\n  | 0 => exact row0\n  | 1 => exact row1\n  | 2 => exact row2\n  | 3 => exact row3\n  | n+4 => omega\nend Ascending0\ntheorem cert_0 : Solver.Certificate.LoopBound.Verified Input0.fn_wait_bit_init 2562 := Solver.Certificate.InductiveBound.verified (rows := Ascending0.table) (Bool.and_eq_true_iff.mpr \u27e8by decide +kernel, Bool.and_eq_true_iff.mpr \u27e8Bool.and_eq_true_iff.mpr \u27e8Ascending0.allRows, by decide +kernel\u27e9, by decide +kernel\u27e9\u27e9)\ntheorem cert_1 : Klean.Llvm.Reduced.StoresVerified Input0.fn_wait_bit_init :=\n  Klean.Llvm.Reduced.verifiedStores (cuts := [\u27e8\"\", \"entry\", []\u27e9, \u27e8\"1\", \"1\", [(\"6\", some \u27e81, 255\u27e9)]\u27e9, \u27e8\"1\", \"8\", []\u27e9, \u27e8\"entry\", \"1\", []\u27e9]) (by decide +kernel)\n",
+        "certificates": 2,
+        "result": "passed"
+      },
+      {
+        "lean": "import Solver.Llvm.ReducedProduct\nimport Solver.Flow.Dispatch\nopen Klean.Llvm Solver.EndToEnd.Dispatch\nset_option maxRecDepth 100000\nnamespace Dispatch0\ndef fn_wait_bit_init : Fn := { name := \"wait_bit_init\", params := [], ret := Ty.void, blocks := [{ label := \"entry\", body := [], term := Term.br \"1\" }, { label := \"1\", body := [{ result := some \"2\", body := Instr.phi (Ty.i 64) [((Val.int 64 (0)), \"entry\"), ((Val.reg \"6\"), \"1\")] }, { result := some \"3\", body := Instr.gep (Ty.arr 24 (Ty.i 8)) (Val.glob \"bit_wait_table\") [{ ty := (Ty.i 64), value := (Val.reg \"2\") }] }, { result := none, body := Instr.store (Ty.i 32) (Val.reg \"3\") (Val.int 64 (0)) 0 }, { result := some \"4\", body := Instr.gep (Ty.i 8) (Val.reg \"3\") [{ ty := (Ty.i 64), value := (Val.int 64 (8)) }] }, { result := none, body := Instr.store Ty.ptr (Val.reg \"4\") (Val.reg \"4\") 0 }, { result := some \"5\", body := Instr.gep (Ty.i 8) (Val.reg \"3\") [{ ty := (Ty.i 64), value := (Val.int 64 (16)) }] }, { result := none, body := Instr.store Ty.ptr (Val.reg \"5\") (Val.reg \"4\") 0 }, { result := some \"6\", body := Instr.binop (BinOp.add) { nsw := true, nuw := true, exact := false } 64 (Val.reg \"2\") (Val.int 64 (1)) }, { result := some \"7\", body := Instr.icmp (IcmpPred.eq) 64 (Val.reg \"6\") (Val.int 64 (256)) }], term := Term.cbr (Val.reg \"7\") \"8\" \"1\" }, { label := \"8\", body := [], term := Term.ret none }] }\nend Dispatch0\ntheorem cert_0 : Solver.EndToEnd.Dispatch.Verified Dispatch0.fn_wait_bit_init false := Klean.Llvm.Reduced.verified (cs := [\u27e8\"\", \"entry\", []\u27e9, \u27e8\"1\", \"1\", [(\"6\", some \u27e81, 255\u27e9)]\u27e9, \u27e8\"1\", \"8\", []\u27e9, \u27e8\"entry\", \"1\", []\u27e9]) (by decide +kernel)\n",
+        "certificates": 1,
+        "result": "passed"
+      }
+    ],
+    "mutation": {
+      "cut": "\u27e8\"1\", \"1\", [(\"6\", some \u27e81, 1\u27e9)]\u27e9",
+      "rejected": [
+        "dispatch.selectors",
+        "ssa.stores",
+        "ssa.steps"
+      ],
+      "lean": "import Solver.Certificate.InductiveBound\nimport Solver.Llvm.ReducedProduct\nopen Klean.Llvm Solver.EndToEnd\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\ndef fn_wait_bit_init : Fn := { name := \"wait_bit_init\", params := [], ret := Ty.void, blocks := [{ label := \"entry\", body := [], term := Term.br \"1\" }, { label := \"1\", body := [{ result := some \"2\", body := Instr.phi (Ty.i 64) [((Val.int 64 (0)), \"entry\"), ((Val.reg \"6\"), \"1\")] }, { result := some \"3\", body := Instr.gep (Ty.arr 24 (Ty.i 8)) (Val.glob \"bit_wait_table\") [{ ty := (Ty.i 64), value := (Val.reg \"2\") }] }, { result := none, body := Instr.store (Ty.i 32) (Val.reg \"3\") (Val.int 64 (0)) 0 }, { result := some \"4\", body := Instr.gep (Ty.i 8) (Val.reg \"3\") [{ ty := (Ty.i 64), value := (Val.int 64 (8)) }] }, { result := none, body := Instr.store Ty.ptr (Val.reg \"4\") (Val.reg \"4\") 0 }, { result := some \"5\", body := Instr.gep (Ty.i 8) (Val.reg \"3\") [{ ty := (Ty.i 64), value := (Val.int 64 (16)) }] }, { result := none, body := Instr.store Ty.ptr (Val.reg \"5\") (Val.reg \"4\") 0 }, { result := some \"6\", body := Instr.binop (BinOp.add) { nsw := true, nuw := true, exact := false } 64 (Val.reg \"2\") (Val.int 64 (1)) }, { result := some \"7\", body := Instr.icmp (IcmpPred.eq) 64 (Val.reg \"6\") (Val.int 64 (256)) }], term := Term.cbr (Val.reg \"7\") \"8\" \"1\" }, { label := \"8\", body := [], term := Term.ret none }] }\nopen Klean.Llvm.Reduced\ntheorem cert_0 : check fn_wait_bit_init [\u27e8\"\", \"entry\", []\u27e9, \u27e8\"1\", \"1\", [(\"6\", some \u27e81, 1\u27e9)]\u27e9, \u27e8\"1\", \"8\", []\u27e9, \u27e8\"entry\", \"1\", []\u27e9] = false \u2227 checkPlan fn_wait_bit_init (storePlan [\u27e8\"\", \"entry\", []\u27e9, \u27e8\"1\", \"1\", [(\"6\", some \u27e81, 1\u27e9)]\u27e9, \u27e8\"1\", \"8\", []\u27e9, \u27e8\"entry\", \"1\", []\u27e9]) = false \u2227 Solver.Certificate.InductiveBound.check fn_wait_bit_init #[\u27e8\u27e8\"\", \"entry\", []\u27e9, 2562, 3, 0, none\u27e9, \u27e8\u27e8\"1\", \"1\", [(\"6\", some \u27e81, 1\u27e9)]\u27e9, 2551, 2, 1, some (\"6\", [0, 254])\u27e9, \u27e8\u27e8\"1\", \"8\", []\u27e9, 1, 0, 0, none\u27e9, \u27e8\u27e8\"entry\", \"1\", []\u27e9, 2561, 2, 1, none\u27e9] 2562 = false := by decide +kernel\n",
+      "replay": "passed"
+    },
+    "residual": {
+      "selectors": "selector definedness",
+      "stores": "store payload definedness",
+      "steps": "singleton interval bands and edge credits"
+    }
+  },
+  {
+    "unit": "linux/arch_x86_boot_compressed_misc.c.ll",
+    "name": "xz_crc32_init",
+    "ir_hash": "a195ce651a55dc65",
+    "inferences": 1,
+    "sameProduct": true,
+    "sameCutMap": true,
+    "identicalSelectorStoreEncoding": true,
+    "invariant": "e21a4d515c86bd79197348296a8b3d8f5ed10553760ee229d44a9434fe01a2dc",
+    "cuts": [
+      {
+        "pred": "",
+        "label": "entry",
+        "cut": "\u27e8\"\", \"entry\", []\u27e9",
+        "id": "e2cd829f1345161254e27b94a9d60e6f0572506fcc6c5d0d14b1bf89d912266d",
+        "intervals": {}
+      },
+      {
+        "pred": "1",
+        "label": "1",
+        "cut": "\u27e8\"1\", \"1\", [(\"40\", some \u27e81, 255\u27e9)]\u27e9",
+        "id": "f8f9bbd4c4ea82555a4dcbacc67eb29b0f9bfb0990288b76e2c711d0c732d5e9",
+        "intervals": {
+          "%40": {
+            "lo": 1,
+            "hi": 255
+          }
+        }
+      },
+      {
+        "pred": "1",
+        "label": "42",
+        "cut": "\u27e8\"1\", \"42\", []\u27e9",
+        "id": "85a40306daebe22857e7f0e910f55a4b879b226879325d52122d3c02b2009a05",
+        "intervals": {}
+      },
+      {
+        "pred": "entry",
+        "label": "1",
+        "cut": "\u27e8\"entry\", \"1\", []\u27e9",
+        "id": "09d5912c4dd95dc4768ccfd2a21d0bcca7f8a739447e796a4dd7b3bccdbddf85",
+        "intervals": {}
+      }
+    ],
+    "consumers": [
+      "dispatch.selectors",
+      "ssa.steps",
+      "ssa.stores"
+    ],
+    "sweep": {
+      "dispatch.selectors": {
+        "property": "defined branch and switch selectors",
+        "unit": "emitted SSA function",
+        "theorem": "Solver.EndToEnd.Dispatch.verified",
+        "reduced_theorem": "Klean.Llvm.Reduced.verified",
+        "conditional_theorem": "Solver.EndToEnd.Dispatch.verifiedSlice",
+        "returning_conditional_theorem": "Solver.EndToEnd.Dispatch.verifiedReturningSlice",
+        "returning_theorem": "Solver.EndToEnd.Dispatch.verifiedReturning",
+        "call_results_theorem": "Solver.EndToEnd.Dispatch.verifiedDefinedCalls",
+        "call_results": 0,
+        "returning": {
+          "LocallyCertified": 0,
+          "ClosedForProperty": 0
+        },
+        "receipts_sha256": "e12e78952754dc7f99b704543651d16593476fd44755d38a33d537addf5bf3eb",
+        "with_dispatch": 1,
+        "tiers": {
+          "Extracted": 1,
+          "LocallyCertified": 1,
+          "ConditionallyMachineVerified": 1,
+          "ClosedForProperty": 1
+        }
+      },
+      "ssa.stores": {
+        "property": "no poison shared store requests from explicit SSA stores, excluding writes inside calls and assembly",
+        "unit": "emitted SSA function with matching argument count",
+        "machine": "Solver.EndToEnd.Dispatch.returning",
+        "theorem": "Klean.Llvm.Reduced.verifiedStores",
+        "tiers": {
+          "Extracted": 1,
+          "LocallyCertified": 1,
+          "ConditionallyMachineVerified": 1,
+          "ClosedForProperty": 1
+        },
+        "receipts_sha256": "fd2a18dd0b8943bc478e6378da8364be07ca9f0cf1f7abd72318f08da234c528"
+      },
+      "ssa.steps": {
+        "property": "upper bound on steps by the executing LLVM CPU, functions with ranked loops",
+        "unit": "emitted SSA function",
+        "theorem": "Solver.Certificate.LoopBound.Verified",
+        "machine": "Klean.Llvm.Effect.Hardware.machine",
+        "tiers": {
+          "Extracted": 1,
+          "LocallyCertified": 1,
+          "ConditionallyMachineVerified": 1,
+          "ClosedForProperty": 1
+        },
+        "receipts_sha256": "740c23139bbb6e37456ced258f4d43d11aa519e24859ac13e86120b2d0030b56"
+      }
+    },
+    "step": {
+      "bands": [
+        {
+          "cost": 42,
+          "credit": 10711,
+          "hi": 255,
+          "index": 1,
+          "key": "40",
+          "lo": 1
+        }
+      ],
+      "blocks": 3,
+      "definition_sha256": "91d1c48311e1f5529229fbacc2baa3555bb07c5a9f7cad64625cb0ce6d0a8785",
+      "induction": 1,
+      "ir_hash": "a195ce651a55dc65",
+      "limit": 10754,
+      "name": "xz_crc32_init",
+      "points": 4,
+      "ranking": "ascending",
+      "residual": [],
+      "rows": "#[\u27e8\u27e8\"\", \"entry\", []\u27e9, 10754, 3, 0, none\u27e9, \u27e8\u27e8\"1\", \"1\", [(\"40\", some \u27e81, 255\u27e9)]\u27e9, 10711, 2, 1, some (\"40\", [0, 254])\u27e9, \u27e8\u27e8\"1\", \"42\", []\u27e9, 1, 0, 0, none\u27e9, \u27e8\u27e8\"entry\", \"1\", []\u27e9, 10753, 2, 1, none\u27e9]",
+      "unit": "arch_x86_boot_compressed_misc.c.ll"
+    },
+    "replay": [
+      {
+        "lean": "import Solver.Flow.ReadOnly\nimport Solver.Flow.StepBound\nimport Solver.Flow.DefinedStores\nimport Solver.Flow.AccessOrder\nimport Solver.Certificate.InductiveBound\nimport Solver.Llvm.ReducedProduct\nopen Klean.Llvm Solver.EndToEnd\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\nnamespace Input0\ndef fn_xz_crc32_init : Fn := { name := \"xz_crc32_init\", params := [], ret := Ty.void, blocks := [{ label := \"entry\", body := [], term := Term.br \"1\" }, { label := \"1\", body := [{ result := some \"2\", body := Instr.phi (Ty.i 64) [((Val.int 64 (0)), \"entry\"), ((Val.reg \"40\"), \"1\")] }, { result := some \"3\", body := Instr.trunc 64 32 (Val.reg \"2\") { nsw := true, nuw := true } }, { result := some \"4\", body := Instr.binop (BinOp.lshr) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"3\") (Val.int 32 (1)) }, { result := some \"5\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"3\") (Val.int 32 (1)) }, { result := some \"6\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"5\") (Val.int 32 (0)) }, { result := some \"7\", body := Instr.select (Val.reg \"6\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (-306674912)) }, { result := some \"8\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"7\") (Val.reg \"4\") }, { result := some \"9\", body := Instr.binop (BinOp.lshr) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"8\") (Val.int 32 (1)) }, { result := some \"10\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"3\") (Val.int 32 (2)) }, { result := some \"11\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"10\") (Val.int 32 (0)) }, { result := some \"12\", body := Instr.select (Val.reg \"11\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (-306674912)) }, { result := some \"13\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"12\") (Val.reg \"9\") }, { result := some \"14\", body := Instr.binop (BinOp.lshr) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"13\") (Val.int 32 (6)) }, { result := some \"15\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"3\") (Val.int 32 (4)) }, { result := some \"16\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"15\") (Val.int 32 (0)) }, { result := some \"17\", body := Instr.select (Val.reg \"16\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (124634137)) }, { result := some \"18\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"17\") (Val.reg \"14\") }, { result := some \"19\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"3\") (Val.int 32 (8)) }, { result := some \"20\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"19\") (Val.int 32 (0)) }, { result := some \"21\", body := Instr.select (Val.reg \"20\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (249268274)) }, { result := some \"22\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"21\") (Val.reg \"18\") }, { result := some \"23\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"3\") (Val.int 32 (16)) }, { result := some \"24\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"23\") (Val.int 32 (0)) }, { result := some \"25\", body := Instr.select (Val.reg \"24\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (498536548)) }, { result := some \"26\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"25\") (Val.reg \"22\") }, { result := some \"27\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"3\") (Val.int 32 (32)) }, { result := some \"28\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"27\") (Val.int 32 (0)) }, { result := some \"29\", body := Instr.select (Val.reg \"28\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (997073096)) }, { result := some \"30\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"29\") (Val.reg \"26\") }, { result := some \"31\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"8\") (Val.int 32 (32)) }, { result := some \"32\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"31\") (Val.int 32 (0)) }, { result := some \"33\", body := Instr.select (Val.reg \"32\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (1994146192)) }, { result := some \"34\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"33\") (Val.reg \"30\") }, { result := some \"35\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"13\") (Val.int 32 (32)) }, { result := some \"36\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"35\") (Val.int 32 (0)) }, { result := some \"37\", body := Instr.select (Val.reg \"36\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (-306674912)) }, { result := some \"38\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"37\") (Val.reg \"34\") }, { result := some \"39\", body := Instr.gep (Ty.arr 4 (Ty.i 8)) (Val.glob \"xz_crc32_table\") [{ ty := (Ty.i 64), value := (Val.reg \"2\") }, { ty := Ty.i 64, value := Val.int 64 0 }] }, { result := none, body := Instr.store (Ty.i 32) (Val.reg \"39\") (Val.reg \"38\") 0 }, { result := some \"40\", body := Instr.binop (BinOp.add) { nsw := true, nuw := true, exact := false } 64 (Val.reg \"2\") (Val.int 64 (1)) }, { result := some \"41\", body := Instr.icmp (IcmpPred.eq) 64 (Val.reg \"40\") (Val.int 64 (256)) }], term := Term.cbr (Val.reg \"41\") \"42\" \"1\" }, { label := \"42\", body := [], term := Term.ret none }] }\nend Input0\nnamespace Ascending0\nopen Solver.Certificate.InductiveBound\nprivate def table : Table := #[\u27e8\u27e8\"\", \"entry\", []\u27e9, 10754, 3, 0, none\u27e9, \u27e8\u27e8\"1\", \"1\", [(\"40\", some \u27e81, 255\u27e9)]\u27e9, 10711, 2, 1, some (\"40\", [0, 254])\u27e9, \u27e8\u27e8\"1\", \"42\", []\u27e9, 1, 0, 0, none\u27e9, \u27e8\u27e8\"entry\", \"1\", []\u27e9, 10753, 2, 1, none\u27e9]\nprivate theorem row0 : checkRow Input0.fn_xz_crc32_init table (table[0]'(by decide)) = true := by decide +kernel\nprivate def b1 : Block := (Input0.fn_xz_crc32_init.blocks.find? (\u00b7.label == (table[1]'(by decide)).cut.label)).get (by decide +kernel)\nprivate theorem a1_255 : ascending table (table[1]'(by decide)) b1 \"40\" 255 0 255 43 = true := by decide +kernel\nprivate theorem p1_225 : segment table (table[1]'(by decide)) b1 \"40\" 255 30 225 1303 = true := by decide +kernel\nprivate theorem a1_225 : ascending table (table[1]'(by decide)) b1 \"40\" 255 30 225 1303 = true := joinSegments (j := 0) p1_225 a1_255\nprivate theorem p1_193 : segment table (table[1]'(by decide)) b1 \"40\" 255 32 193 2647 = true := by decide +kernel\nprivate theorem a1_193 : ascending table (table[1]'(by decide)) b1 \"40\" 255 62 193 2647 = true := joinSegments (j := 30) p1_193 a1_225\nprivate theorem p1_161 : segment table (table[1]'(by decide)) b1 \"40\" 255 32 161 3991 = true := by decide +kernel\nprivate theorem a1_161 : ascending table (table[1]'(by decide)) b1 \"40\" 255 94 161 3991 = true := joinSegments (j := 62) p1_161 a1_193\nprivate theorem p1_129 : segment table (table[1]'(by decide)) b1 \"40\" 255 32 129 5335 = true := by decide +kernel\nprivate theorem a1_129 : ascending table (table[1]'(by decide)) b1 \"40\" 255 126 129 5335 = true := joinSegments (j := 94) p1_129 a1_161\nprivate theorem p1_97 : segment table (table[1]'(by decide)) b1 \"40\" 255 32 97 6679 = true := by decide +kernel\nprivate theorem a1_97 : ascending table (table[1]'(by decide)) b1 \"40\" 255 158 97 6679 = true := joinSegments (j := 126) p1_97 a1_129\nprivate theorem p1_65 : segment table (table[1]'(by decide)) b1 \"40\" 255 32 65 8023 = true := by decide +kernel\nprivate theorem a1_65 : ascending table (table[1]'(by decide)) b1 \"40\" 255 190 65 8023 = true := joinSegments (j := 158) p1_65 a1_97\nprivate theorem p1_33 : segment table (table[1]'(by decide)) b1 \"40\" 255 32 33 9367 = true := by decide +kernel\nprivate theorem a1_33 : ascending table (table[1]'(by decide)) b1 \"40\" 255 222 33 9367 = true := joinSegments (j := 190) p1_33 a1_65\nprivate theorem p1_1 : segment table (table[1]'(by decide)) b1 \"40\" 255 32 1 10711 = true := by decide +kernel\nprivate theorem a1_1 : ascending table (table[1]'(by decide)) b1 \"40\" 255 254 1 10711 = true := joinSegments (j := 222) p1_1 a1_33\nprivate theorem row1 : checkRow Input0.fn_xz_crc32_init table (table[1]'(by decide)) = true := ascendingRow (b := b1) (key := \"40\") (lo := 1) (hi := 255) (k := 254) rfl (by decide +kernel) (by decide +kernel) a1_1\nprivate theorem row2 : checkRow Input0.fn_xz_crc32_init table (table[2]'(by decide)) = true := by decide +kernel\nprivate theorem row3 : checkRow Input0.fn_xz_crc32_init table (table[3]'(by decide)) = true := by decide +kernel\nprivate theorem allRows : table.all (checkRow Input0.fn_xz_crc32_init table) = true := by\n  apply Array.all_eq_true.mpr\n  intro j h\n  change j < 4 at h\n  match j with\n  | 0 => exact row0\n  | 1 => exact row1\n  | 2 => exact row2\n  | 3 => exact row3\n  | n+4 => omega\nend Ascending0\ntheorem cert_0 : Solver.Certificate.LoopBound.Verified Input0.fn_xz_crc32_init 10754 := Solver.Certificate.InductiveBound.verified (rows := Ascending0.table) (Bool.and_eq_true_iff.mpr \u27e8by decide +kernel, Bool.and_eq_true_iff.mpr \u27e8Bool.and_eq_true_iff.mpr \u27e8Ascending0.allRows, by decide +kernel\u27e9, by decide +kernel\u27e9\u27e9)\ntheorem cert_1 : Klean.Llvm.Reduced.StoresVerified Input0.fn_xz_crc32_init :=\n  Klean.Llvm.Reduced.verifiedStores (cuts := [\u27e8\"\", \"entry\", []\u27e9, \u27e8\"1\", \"1\", [(\"40\", some \u27e81, 255\u27e9)]\u27e9, \u27e8\"1\", \"42\", []\u27e9, \u27e8\"entry\", \"1\", []\u27e9]) (by decide +kernel)\n",
+        "certificates": 2,
+        "result": "passed"
+      },
+      {
+        "lean": "import Solver.Llvm.ReducedProduct\nimport Solver.Flow.Dispatch\nopen Klean.Llvm Solver.EndToEnd.Dispatch\nset_option maxRecDepth 100000\nnamespace Dispatch0\ndef fn_xz_crc32_init : Fn := { name := \"xz_crc32_init\", params := [], ret := Ty.void, blocks := [{ label := \"entry\", body := [], term := Term.br \"1\" }, { label := \"1\", body := [{ result := some \"2\", body := Instr.phi (Ty.i 64) [((Val.int 64 (0)), \"entry\"), ((Val.reg \"40\"), \"1\")] }, { result := some \"3\", body := Instr.trunc 64 32 (Val.reg \"2\") { nsw := true, nuw := true } }, { result := some \"4\", body := Instr.binop (BinOp.lshr) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"3\") (Val.int 32 (1)) }, { result := some \"5\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"3\") (Val.int 32 (1)) }, { result := some \"6\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"5\") (Val.int 32 (0)) }, { result := some \"7\", body := Instr.select (Val.reg \"6\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (-306674912)) }, { result := some \"8\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"7\") (Val.reg \"4\") }, { result := some \"9\", body := Instr.binop (BinOp.lshr) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"8\") (Val.int 32 (1)) }, { result := some \"10\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"3\") (Val.int 32 (2)) }, { result := some \"11\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"10\") (Val.int 32 (0)) }, { result := some \"12\", body := Instr.select (Val.reg \"11\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (-306674912)) }, { result := some \"13\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"12\") (Val.reg \"9\") }, { result := some \"14\", body := Instr.binop (BinOp.lshr) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"13\") (Val.int 32 (6)) }, { result := some \"15\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"3\") (Val.int 32 (4)) }, { result := some \"16\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"15\") (Val.int 32 (0)) }, { result := some \"17\", body := Instr.select (Val.reg \"16\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (124634137)) }, { result := some \"18\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"17\") (Val.reg \"14\") }, { result := some \"19\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"3\") (Val.int 32 (8)) }, { result := some \"20\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"19\") (Val.int 32 (0)) }, { result := some \"21\", body := Instr.select (Val.reg \"20\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (249268274)) }, { result := some \"22\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"21\") (Val.reg \"18\") }, { result := some \"23\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"3\") (Val.int 32 (16)) }, { result := some \"24\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"23\") (Val.int 32 (0)) }, { result := some \"25\", body := Instr.select (Val.reg \"24\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (498536548)) }, { result := some \"26\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"25\") (Val.reg \"22\") }, { result := some \"27\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"3\") (Val.int 32 (32)) }, { result := some \"28\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"27\") (Val.int 32 (0)) }, { result := some \"29\", body := Instr.select (Val.reg \"28\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (997073096)) }, { result := some \"30\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"29\") (Val.reg \"26\") }, { result := some \"31\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"8\") (Val.int 32 (32)) }, { result := some \"32\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"31\") (Val.int 32 (0)) }, { result := some \"33\", body := Instr.select (Val.reg \"32\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (1994146192)) }, { result := some \"34\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"33\") (Val.reg \"30\") }, { result := some \"35\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"13\") (Val.int 32 (32)) }, { result := some \"36\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"35\") (Val.int 32 (0)) }, { result := some \"37\", body := Instr.select (Val.reg \"36\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (-306674912)) }, { result := some \"38\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"37\") (Val.reg \"34\") }, { result := some \"39\", body := Instr.gep (Ty.arr 4 (Ty.i 8)) (Val.glob \"xz_crc32_table\") [{ ty := (Ty.i 64), value := (Val.reg \"2\") }, { ty := Ty.i 64, value := Val.int 64 0 }] }, { result := none, body := Instr.store (Ty.i 32) (Val.reg \"39\") (Val.reg \"38\") 0 }, { result := some \"40\", body := Instr.binop (BinOp.add) { nsw := true, nuw := true, exact := false } 64 (Val.reg \"2\") (Val.int 64 (1)) }, { result := some \"41\", body := Instr.icmp (IcmpPred.eq) 64 (Val.reg \"40\") (Val.int 64 (256)) }], term := Term.cbr (Val.reg \"41\") \"42\" \"1\" }, { label := \"42\", body := [], term := Term.ret none }] }\nend Dispatch0\ntheorem cert_0 : Solver.EndToEnd.Dispatch.Verified Dispatch0.fn_xz_crc32_init false := Klean.Llvm.Reduced.verified (cs := [\u27e8\"\", \"entry\", []\u27e9, \u27e8\"1\", \"1\", [(\"40\", some \u27e81, 255\u27e9)]\u27e9, \u27e8\"1\", \"42\", []\u27e9, \u27e8\"entry\", \"1\", []\u27e9]) (by decide +kernel)\n",
+        "certificates": 1,
+        "result": "passed"
+      }
+    ],
+    "mutation": {
+      "cut": "\u27e8\"1\", \"1\", [(\"40\", some \u27e81, 1\u27e9)]\u27e9",
+      "rejected": [
+        "dispatch.selectors",
+        "ssa.stores",
+        "ssa.steps"
+      ],
+      "lean": "import Solver.Certificate.InductiveBound\nimport Solver.Llvm.ReducedProduct\nopen Klean.Llvm Solver.EndToEnd\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\ndef fn_xz_crc32_init : Fn := { name := \"xz_crc32_init\", params := [], ret := Ty.void, blocks := [{ label := \"entry\", body := [], term := Term.br \"1\" }, { label := \"1\", body := [{ result := some \"2\", body := Instr.phi (Ty.i 64) [((Val.int 64 (0)), \"entry\"), ((Val.reg \"40\"), \"1\")] }, { result := some \"3\", body := Instr.trunc 64 32 (Val.reg \"2\") { nsw := true, nuw := true } }, { result := some \"4\", body := Instr.binop (BinOp.lshr) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"3\") (Val.int 32 (1)) }, { result := some \"5\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"3\") (Val.int 32 (1)) }, { result := some \"6\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"5\") (Val.int 32 (0)) }, { result := some \"7\", body := Instr.select (Val.reg \"6\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (-306674912)) }, { result := some \"8\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"7\") (Val.reg \"4\") }, { result := some \"9\", body := Instr.binop (BinOp.lshr) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"8\") (Val.int 32 (1)) }, { result := some \"10\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"3\") (Val.int 32 (2)) }, { result := some \"11\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"10\") (Val.int 32 (0)) }, { result := some \"12\", body := Instr.select (Val.reg \"11\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (-306674912)) }, { result := some \"13\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"12\") (Val.reg \"9\") }, { result := some \"14\", body := Instr.binop (BinOp.lshr) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"13\") (Val.int 32 (6)) }, { result := some \"15\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"3\") (Val.int 32 (4)) }, { result := some \"16\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"15\") (Val.int 32 (0)) }, { result := some \"17\", body := Instr.select (Val.reg \"16\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (124634137)) }, { result := some \"18\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"17\") (Val.reg \"14\") }, { result := some \"19\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"3\") (Val.int 32 (8)) }, { result := some \"20\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"19\") (Val.int 32 (0)) }, { result := some \"21\", body := Instr.select (Val.reg \"20\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (249268274)) }, { result := some \"22\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"21\") (Val.reg \"18\") }, { result := some \"23\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"3\") (Val.int 32 (16)) }, { result := some \"24\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"23\") (Val.int 32 (0)) }, { result := some \"25\", body := Instr.select (Val.reg \"24\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (498536548)) }, { result := some \"26\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"25\") (Val.reg \"22\") }, { result := some \"27\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"3\") (Val.int 32 (32)) }, { result := some \"28\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"27\") (Val.int 32 (0)) }, { result := some \"29\", body := Instr.select (Val.reg \"28\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (997073096)) }, { result := some \"30\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"29\") (Val.reg \"26\") }, { result := some \"31\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"8\") (Val.int 32 (32)) }, { result := some \"32\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"31\") (Val.int 32 (0)) }, { result := some \"33\", body := Instr.select (Val.reg \"32\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (1994146192)) }, { result := some \"34\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"33\") (Val.reg \"30\") }, { result := some \"35\", body := Instr.binop (BinOp.and) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"13\") (Val.int 32 (32)) }, { result := some \"36\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"35\") (Val.int 32 (0)) }, { result := some \"37\", body := Instr.select (Val.reg \"36\") (Ty.i 32) (Val.int 64 (0)) (Val.int 64 (-306674912)) }, { result := some \"38\", body := Instr.binop (BinOp.xor) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"37\") (Val.reg \"34\") }, { result := some \"39\", body := Instr.gep (Ty.arr 4 (Ty.i 8)) (Val.glob \"xz_crc32_table\") [{ ty := (Ty.i 64), value := (Val.reg \"2\") }, { ty := Ty.i 64, value := Val.int 64 0 }] }, { result := none, body := Instr.store (Ty.i 32) (Val.reg \"39\") (Val.reg \"38\") 0 }, { result := some \"40\", body := Instr.binop (BinOp.add) { nsw := true, nuw := true, exact := false } 64 (Val.reg \"2\") (Val.int 64 (1)) }, { result := some \"41\", body := Instr.icmp (IcmpPred.eq) 64 (Val.reg \"40\") (Val.int 64 (256)) }], term := Term.cbr (Val.reg \"41\") \"42\" \"1\" }, { label := \"42\", body := [], term := Term.ret none }] }\nopen Klean.Llvm.Reduced\ntheorem cert_0 : check fn_xz_crc32_init [\u27e8\"\", \"entry\", []\u27e9, \u27e8\"1\", \"1\", [(\"40\", some \u27e81, 1\u27e9)]\u27e9, \u27e8\"1\", \"42\", []\u27e9, \u27e8\"entry\", \"1\", []\u27e9] = false \u2227 checkPlan fn_xz_crc32_init (storePlan [\u27e8\"\", \"entry\", []\u27e9, \u27e8\"1\", \"1\", [(\"40\", some \u27e81, 1\u27e9)]\u27e9, \u27e8\"1\", \"42\", []\u27e9, \u27e8\"entry\", \"1\", []\u27e9]) = false \u2227 Solver.Certificate.InductiveBound.check fn_xz_crc32_init #[\u27e8\u27e8\"\", \"entry\", []\u27e9, 10754, 3, 0, none\u27e9, \u27e8\u27e8\"1\", \"1\", [(\"40\", some \u27e81, 1\u27e9)]\u27e9, 10711, 2, 1, some (\"40\", [0, 254])\u27e9, \u27e8\u27e8\"1\", \"42\", []\u27e9, 1, 0, 0, none\u27e9, \u27e8\u27e8\"entry\", \"1\", []\u27e9, 10753, 2, 1, none\u27e9] 10754 = false := by decide +kernel\n",
+      "replay": "passed"
+    },
+    "residual": {
+      "selectors": "selector definedness",
+      "stores": "store payload definedness",
+      "steps": "singleton interval bands and edge credits"
+    }
+  }
+]

@@ -1,0 +1,3966 @@
+{
+  "revision": "637ce749f368c902fc1d78f629b049e6bee0479b",
+  "identity": [
+    "unit",
+    "name"
+  ],
+  "roots": 201,
+  "crossUnit": 157,
+  "largestLimit": 156,
+  "pairRows": [
+    {
+      "pairIndex": 0,
+      "caller": [
+        "busybox/libbb_process_escape_sequence.c.ll",
+        "strcpy_and_process_escape_sequences"
+      ],
+      "callee": [
+        "busybox/libbb_process_escape_sequence.c.ll",
+        "bb_process_escape_sequence"
+      ],
+      "callerRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "calleeRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "siteWitness": false
+    },
+    {
+      "pairIndex": 1,
+      "caller": [
+        "busybox/libbb_speed_table.c.ll",
+        "tty_value_to_baud"
+      ],
+      "callee": [
+        "busybox/libbb_speed_table.c.ll",
+        "tty_baud_to_value"
+      ],
+      "callerRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "calleeRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "siteWitness": true
+    },
+    {
+      "pairIndex": 2,
+      "caller": [
+        "linux/arch_x86_events_intel_ds.c.ll",
+        "intel_pmu_pebs_late_setup"
+      ],
+      "callee": [
+        "linux/arch_x86_events_core.c.ll",
+        "is_x86_event"
+      ],
+      "callerRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "calleeRole": {
+        "historicalRoot": false,
+        "historicalCallee": true
+      },
+      "siteWitness": false
+    },
+    {
+      "pairIndex": 3,
+      "caller": [
+        "linux/arch_x86_lib_insn.c.ll",
+        "insn_get_prefixes"
+      ],
+      "callee": [
+        "linux/arch_x86_lib_inat.c.ll",
+        "inat_get_opcode_attribute"
+      ],
+      "callerRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "calleeRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "siteWitness": true
+    },
+    {
+      "pairIndex": 4,
+      "caller": [
+        "linux/drivers_cpufreq_freq_table.c.ll",
+        "cpufreq_frequency_table_cpuinfo"
+      ],
+      "callee": [
+        "linux/drivers_cpufreq_cpufreq.c.ll",
+        "cpufreq_boost_enabled"
+      ],
+      "callerRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "calleeRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "siteWitness": false
+    },
+    {
+      "pairIndex": 5,
+      "caller": [
+        "linux/drivers_tty_vt_vt.c.ll",
+        "vc_uniscr_copy_line"
+      ],
+      "callee": [
+        "linux/drivers_tty_vt_consolemap.c.ll",
+        "inverse_translate"
+      ],
+      "callerRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "calleeRole": {
+        "historicalRoot": false,
+        "historicalCallee": true
+      },
+      "siteWitness": true
+    },
+    {
+      "pairIndex": 6,
+      "caller": [
+        "linux/fs_filesystems.c.ll",
+        "find_filesystem"
+      ],
+      "callee": [
+        "linux/lib_string.c.ll",
+        "strncmp"
+      ],
+      "callerRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "calleeRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "siteWitness": true
+    },
+    {
+      "pairIndex": 7,
+      "caller": [
+        "linux/fs_proc_generic.c.ll",
+        "pde_subdir_find"
+      ],
+      "callee": [
+        "linux/lib_string.c.ll",
+        "memcmp"
+      ],
+      "callerRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "calleeRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "siteWitness": true
+    },
+    {
+      "pairIndex": 8,
+      "caller": [
+        "linux/fs_proc_generic.c.ll",
+        "pde_subdir_after"
+      ],
+      "callee": [
+        "linux/lib_string.c.ll",
+        "memcmp"
+      ],
+      "callerRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "calleeRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "siteWitness": true
+    },
+    {
+      "pairIndex": 9,
+      "caller": [
+        "linux/kernel_bpf_bpf_lru_list.c.ll",
+        "__bpf_lru_list_rotate"
+      ],
+      "callee": [
+        "linux/kernel_bpf_bpf_lru_list.c.ll",
+        "__bpf_lru_node_move"
+      ],
+      "callerRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "calleeRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "siteWitness": true
+    },
+    {
+      "pairIndex": 10,
+      "caller": [
+        "linux/kernel_bpf_equation_join.c.ll",
+        "find_sum_part"
+      ],
+      "callee": [
+        "linux/kernel_bpf_equation_join.c.ll",
+        "translate_expr"
+      ],
+      "callerRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "calleeRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "siteWitness": true
+    },
+    {
+      "pairIndex": 11,
+      "caller": [
+        "linux/kernel_bpf_fixups.c.ll",
+        "bpf_mark_may_goto_nops"
+      ],
+      "callee": [
+        "linux/kernel_bpf_verifier.c.ll",
+        "bpf_is_may_goto_insn"
+      ],
+      "callerRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "calleeRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "siteWitness": true
+    },
+    {
+      "pairIndex": 12,
+      "caller": [
+        "linux/kernel_bpf_flow.c.ll",
+        "bpf_flow_drop_guards"
+      ],
+      "callee": [
+        "linux/kernel_bpf_loops.c.ll",
+        "bpf_loop_at_index"
+      ],
+      "callerRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "calleeRole": {
+        "historicalRoot": false,
+        "historicalCallee": true
+      },
+      "siteWitness": false
+    },
+    {
+      "pairIndex": 13,
+      "caller": [
+        "linux/kernel_bpf_pads.c.ll",
+        "bpf_pads_conflict"
+      ],
+      "callee": [
+        "linux/kernel_bpf_pads.c.ll",
+        "bpf_pad_must_unwind"
+      ],
+      "callerRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "calleeRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "siteWitness": true
+    },
+    {
+      "pairIndex": 14,
+      "caller": [
+        "linux/kernel_bpf_trampoline.c.ll",
+        "init_trampolines"
+      ],
+      "callee": [
+        "linux/kernel_locking_mutex.c.ll",
+        "mutex_init_generic"
+      ],
+      "callerRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "calleeRole": {
+        "historicalRoot": false,
+        "historicalCallee": true
+      },
+      "siteWitness": true
+    },
+    {
+      "pairIndex": 15,
+      "caller": [
+        "linux/lib_maple_tree.c.ll",
+        "mas_wr_store_type"
+      ],
+      "callee": [
+        "linux/lib_maple_tree.c.ll",
+        "mas_wr_walk_descend"
+      ],
+      "callerRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "calleeRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "siteWitness": false
+    },
+    {
+      "pairIndex": 16,
+      "caller": [
+        "linux/lib_maple_tree.c.ll",
+        "mas_wr_walk_index"
+      ],
+      "callee": [
+        "linux/lib_maple_tree.c.ll",
+        "mas_wr_walk_descend"
+      ],
+      "callerRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "calleeRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "siteWitness": false
+    },
+    {
+      "pairIndex": 17,
+      "caller": [
+        "linux/lib_random32.c.ll",
+        "prandom_bytes_state"
+      ],
+      "callee": [
+        "linux/lib_random32.c.ll",
+        "prandom_u32_state"
+      ],
+      "callerRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "calleeRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "siteWitness": true
+    },
+    {
+      "pairIndex": 18,
+      "caller": [
+        "linux/lib_uuid.c.ll",
+        "__uuid_parse"
+      ],
+      "callee": [
+        "linux/lib_hexdump.c.ll",
+        "hex_to_bin"
+      ],
+      "callerRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "calleeRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "siteWitness": true
+    },
+    {
+      "pairIndex": 19,
+      "caller": [
+        "linux/mm_memblock.c.ll",
+        "__next_mem_range_rev"
+      ],
+      "callee": [
+        "linux/mm_memblock.c.ll",
+        "should_skip_region"
+      ],
+      "callerRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "calleeRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "siteWitness": true
+    },
+    {
+      "pairIndex": 20,
+      "caller": [
+        "linux/fs_xattr.c.ll",
+        "xattr_supports_user_prefix"
+      ],
+      "callee": [
+        "linux/lib_string.c.ll",
+        "strncmp"
+      ],
+      "callerRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "calleeRole": {
+        "historicalRoot": false,
+        "historicalCallee": false
+      },
+      "siteWitness": true
+    }
+  ],
+  "historicalRows": [
+    {
+      "unit": "linux/arch_x86_events_intel_core.c.ll",
+      "name": "intel_pmu_aux_output_match",
+      "limit": 14,
+      "ir_hash": "ab5f512ef74bfe9b",
+      "callees": [
+        [
+          "linux/arch_x86_events_intel_pt.c.ll",
+          "is_intel_pt_event"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/arch_x86_events_intel_core.c.ll",
+      "name": "intel_pmu_is_acr_group",
+      "limit": 30,
+      "ir_hash": "1b000649f4279a6c",
+      "callees": [
+        [
+          "linux/arch_x86_events_core.c.ll",
+          "is_x86_event"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": [
+        2
+      ]
+    },
+    {
+      "unit": "linux/arch_x86_events_intel_ds.c.ll",
+      "name": "arl_h_latency_data",
+      "limit": 64,
+      "ir_hash": "ed11b63509dfd210",
+      "callees": [
+        [
+          "linux/arch_x86_events_intel_ds.c.ll",
+          "__grt_latency_data"
+        ],
+        [
+          "linux/arch_x86_events_intel_ds.c.ll",
+          "lnl_latency_data"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/arch_x86_events_intel_ds.c.ll",
+      "name": "cmt_latency_data",
+      "limit": 45,
+      "ir_hash": "bf141c16c620babc",
+      "callees": [
+        [
+          "linux/arch_x86_events_intel_ds.c.ll",
+          "__grt_latency_data"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/arch_x86_events_intel_ds.c.ll",
+      "name": "grt_latency_data",
+      "limit": 45,
+      "ir_hash": "b9bc695f445bab77",
+      "callees": [
+        [
+          "linux/arch_x86_events_intel_ds.c.ll",
+          "__grt_latency_data"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/arch_x86_events_intel_ds.c.ll",
+      "name": "lnl_latency_data",
+      "limit": 53,
+      "ir_hash": "3c6dc79ac77ea2f5",
+      "callees": [
+        [
+          "linux/arch_x86_events_intel_ds.c.ll",
+          "__grt_latency_data"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/arch_x86_events_intel_ds.c.ll",
+      "name": "nvl_latency_data",
+      "limit": 84,
+      "ir_hash": "fd289cde5e026896",
+      "callees": [
+        [
+          "linux/arch_x86_events_intel_ds.c.ll",
+          "parse_omr_data_source"
+        ],
+        [
+          "linux/arch_x86_events_intel_ds.c.ll",
+          "pnc_latency_data"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/arch_x86_events_intel_ds.c.ll",
+      "name": "pnc_latency_data",
+      "limit": 73,
+      "ir_hash": "0479bb6e463a4080",
+      "callees": [
+        [
+          "linux/arch_x86_events_intel_ds.c.ll",
+          "parse_omr_data_source"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/arch_x86_kernel_apic_apic.c.ll",
+      "name": "lapic_init_clockevent",
+      "limit": 68,
+      "ir_hash": "005c0623b0a677f1",
+      "callees": [
+        [
+          "linux/kernel_time_clockevents.c.ll",
+          "clockevent_delta2ns"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/arch_x86_kernel_cpu_cacheinfo.c.ll",
+      "name": "init_cache_level",
+      "limit": 13,
+      "ir_hash": "9be9688c530eaaf2",
+      "callees": [
+        [
+          "linux/drivers_base_cacheinfo.c.ll",
+          "get_cpu_cacheinfo"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/arch_x86_kernel_cpu_common.c.ll",
+      "name": "cpu_detect",
+      "limit": 80,
+      "ir_hash": "2d2e0f6ff1b7be58",
+      "callees": [
+        [
+          "linux/arch_x86_lib_cpu.c.ll",
+          "cpuid_family"
+        ],
+        [
+          "linux/arch_x86_lib_cpu.c.ll",
+          "cpuid_model"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/arch_x86_kernel_cpu_microcode_amd.c.ll",
+      "name": "verify_equivalence_table",
+      "limit": 32,
+      "ir_hash": "971088552c268b8f",
+      "callees": [
+        [
+          "linux/arch_x86_lib_cpu.c.ll",
+          "x86_family"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/arch_x86_kernel_cpu_topology_common.c.ll",
+      "name": "get_topology_cpu_type_name",
+      "limit": 21,
+      "ir_hash": "505924df10c57826",
+      "callees": [
+        [
+          "linux/arch_x86_kernel_cpu_topology_common.c.ll",
+          "get_topology_cpu_type"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/arch_x86_kernel_signal.c.ll",
+      "name": "strict_sas_size",
+      "limit": 23,
+      "ir_hash": "2d6785e1f0c3903f",
+      "callees": [
+        [
+          "linux/lib_kstrtox.c.ll",
+          "kstrtobool"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/arch_x86_kernel_smpboot.c.ll",
+      "name": "arch_disable_smp_support",
+      "limit": 5,
+      "ir_hash": "103511176a5df73d",
+      "callees": [
+        [
+          "linux/arch_x86_kernel_apic_io_apic.c.ll",
+          "disable_ioapic_support"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/arch_x86_kernel_smpboot.c.ll",
+      "name": "arch_thaw_secondary_cpus_begin",
+      "limit": 6,
+      "ir_hash": "bb50ff717e31329f",
+      "callees": [
+        [
+          "linux/arch_x86_kernel_cpu_cacheinfo.c.ll",
+          "set_cache_aps_delayed_init"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/arch_x86_kernel_smpboot.c.ll",
+      "name": "x86_cluster_flags",
+      "limit": 8,
+      "ir_hash": "998c44289c31b23a",
+      "callees": [
+        [
+          "linux/kernel_sched_build_utility.c.ll",
+          "cpu_cluster_flags"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/arch_x86_kernel_smpboot.c.ll",
+      "name": "x86_core_flags",
+      "limit": 8,
+      "ir_hash": "c62152b6af1d0ad2",
+      "callees": [
+        [
+          "linux/kernel_sched_build_utility.c.ll",
+          "cpu_core_flags"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/arch_x86_kernel_traps.c.ll",
+      "name": "pt_regs_val",
+      "limit": 11,
+      "ir_hash": "9136a77c322b6c76",
+      "callees": [
+        [
+          "linux/arch_x86_lib_insn-eval.c.ll",
+          "pt_regs_offset"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/arch_x86_kernel_tsc.c.ll",
+      "name": "unsynchronized_tsc",
+      "limit": 31,
+      "ir_hash": "6a99c7ced1eee694",
+      "callees": [
+        [
+          "linux/arch_x86_kernel_apic_apic.c.ll",
+          "apic_is_clustered_box"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/arch_x86_lib_insn-eval.c.ll",
+      "name": "resolve_default_seg",
+      "limit": 26,
+      "ir_hash": "7f444d86e7096846",
+      "callees": [
+        [
+          "linux/arch_x86_lib_insn-eval.c.ll",
+          "is_string_insn"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/arch_x86_mm_init_64.c.ll",
+      "name": "initmem_init",
+      "limit": 4,
+      "ir_hash": "910545642d01494e",
+      "callees": [
+        [
+          "linux/mm_memblock.c.ll",
+          "memblock_set_node"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/arch_x86_mm_pat_memtype.c.ll",
+      "name": "pgprot_writecombine",
+      "limit": 14,
+      "ir_hash": "d7ccde4b5d94d437",
+      "callees": [
+        [
+          "linux/arch_x86_mm_init.c.ll",
+          "cachemode2protval"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/arch_x86_mm_pat_memtype.c.ll",
+      "name": "pgprot_writethrough",
+      "limit": 14,
+      "ir_hash": "96cad85019c4ea26",
+      "callees": [
+        [
+          "linux/arch_x86_mm_init.c.ll",
+          "cachemode2protval"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_base_cacheinfo.c.ll",
+      "name": "get_cpu_cacheinfo_llc",
+      "limit": 47,
+      "ir_hash": "967ff483749e8018",
+      "callees": [
+        [
+          "linux/drivers_base_cacheinfo.c.ll",
+          "last_level_cache_is_valid"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_base_cacheinfo.c.ll",
+      "name": "last_level_cache_is_shared",
+      "limit": 88,
+      "ir_hash": "65fcd80e28d06269",
+      "callees": [
+        [
+          "linux/drivers_base_cacheinfo.c.ll",
+          "last_level_cache_is_valid"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_base_component.c.ll",
+      "name": "component_compare_of",
+      "limit": 12,
+      "ir_hash": "d39eac71b9b4a967",
+      "callees": [
+        [
+          "linux/drivers_base_core.c.ll",
+          "device_match_of_node"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_base_core.c.ll",
+      "name": "device_match_fwnode",
+      "limit": 12,
+      "ir_hash": "312a4d0b42b33769",
+      "callees": [
+        [
+          "linux/drivers_base_property.c.ll",
+          "__dev_fwnode"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_base_core.c.ll",
+      "name": "device_store_bool",
+      "limit": 25,
+      "ir_hash": "dab797b8b979fd25",
+      "callees": [
+        [
+          "linux/lib_kstrtox.c.ll",
+          "kstrtobool"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_base_core.c.ll",
+      "name": "fw_devlink_strict_setup",
+      "limit": 21,
+      "ir_hash": "c743f0af75f637d1",
+      "callees": [
+        [
+          "linux/lib_kstrtox.c.ll",
+          "kstrtobool"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_base_dd.c.ll",
+      "name": "device_is_bound",
+      "limit": 15,
+      "ir_hash": "5a3bfc3ec3db26c6",
+      "callees": [
+        [
+          "linux/lib_klist.c.ll",
+          "klist_node_attached"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_base_platform.c.ll",
+      "name": "platform_dma_configure",
+      "limit": 8,
+      "ir_hash": "cb3ddb5e69301727",
+      "callees": [
+        [
+          "linux/drivers_base_property.c.ll",
+          "__dev_fwnode"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_char_misc.c.ll",
+      "name": "misc_seq_next",
+      "limit": 10,
+      "ir_hash": "dbd6b23591eb2dd3",
+      "callees": [
+        [
+          "linux/fs_seq_file.c.ll",
+          "seq_list_next"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_char_random.c.ll",
+      "name": "parse_trust_bootloader",
+      "limit": 21,
+      "ir_hash": "e34ac22b61c25914",
+      "callees": [
+        [
+          "linux/lib_kstrtox.c.ll",
+          "kstrtobool"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_char_random.c.ll",
+      "name": "parse_trust_cpu",
+      "limit": 21,
+      "ir_hash": "f1686ee036632a06",
+      "callees": [
+        [
+          "linux/lib_kstrtox.c.ll",
+          "kstrtobool"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_cpufreq_cpufreq_governor_attr_set.c.ll",
+      "name": "gov_attr_set_init",
+      "limit": 25,
+      "ir_hash": "e524c6f8e66ed8c5",
+      "callees": [
+        [
+          "linux/kernel_locking_mutex.c.ll",
+          "mutex_init_generic"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": [
+        14
+      ]
+    },
+    {
+      "unit": "linux/drivers_cpufreq_intel_pstate.c.ll",
+      "name": "hybrid_set_cpu_capacity",
+      "limit": 66,
+      "ir_hash": "3a82151c8bb7fd07",
+      "callees": [
+        [
+          "linux/arch_x86_kernel_cpu_aperfmperf.c.ll",
+          "arch_scale_cpu_capacity"
+        ],
+        [
+          "linux/arch_x86_kernel_cpu_aperfmperf.c.ll",
+          "arch_set_cpu_capacity"
+        ],
+        [
+          "linux/drivers_base_topology.c.ll",
+          "topology_set_cpu_scale"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_input_input.c.ll",
+      "name": "input_devices_seq_next",
+      "limit": 10,
+      "ir_hash": "a1d64fa4d9ab34f9",
+      "callees": [
+        [
+          "linux/fs_seq_file.c.ll",
+          "seq_list_next"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_input_input.c.ll",
+      "name": "input_handlers_seq_next",
+      "limit": 16,
+      "ir_hash": "ec585352c1f21050",
+      "callees": [
+        [
+          "linux/fs_seq_file.c.ll",
+          "seq_list_next"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_input_input.c.ll",
+      "name": "input_set_timestamp",
+      "limit": 23,
+      "ir_hash": "88b9eb8fe7097231",
+      "callees": [
+        [
+          "linux/kernel_time_timekeeping.c.ll",
+          "ktime_mono_to_any"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_input_mouse_alps.c.ll",
+      "name": "alps_decode_dolphin",
+      "limit": 97,
+      "ir_hash": "286de5ae67c98808",
+      "callees": [
+        [
+          "linux/drivers_input_mouse_alps.c.ll",
+          "alps_decode_buttons_v3"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_input_mouse_alps.c.ll",
+      "name": "alps_decode_pinnacle",
+      "limit": 96,
+      "ir_hash": "3a0da4064aa01592",
+      "callees": [
+        [
+          "linux/drivers_input_mouse_alps.c.ll",
+          "alps_decode_buttons_v3"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_input_mouse_alps.c.ll",
+      "name": "alps_decode_rushmore",
+      "limit": 96,
+      "ir_hash": "d8d5fa5523e6a43d",
+      "callees": [
+        [
+          "linux/drivers_input_mouse_alps.c.ll",
+          "alps_decode_buttons_v3"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_input_mouse_trackpoint.c.ll",
+      "name": "trackpoint_is_attr_visible",
+      "limit": 20,
+      "ir_hash": "8a243cf86ed5fef4",
+      "callees": [
+        [
+          "linux/drivers_input_mouse_psmouse-base.c.ll",
+          "psmouse_from_serio"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_input_serio_libps2.c.ll",
+      "name": "ps2_init",
+      "limit": 28,
+      "ir_hash": "1dfeb49a87904944",
+      "callees": [
+        [
+          "linux/kernel_locking_mutex.c.ll",
+          "mutex_init_generic"
+        ],
+        [
+          "linux/kernel_sched_build_utility.c.ll",
+          "__init_waitqueue_head"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": [
+        14
+      ]
+    },
+    {
+      "unit": "linux/drivers_rtc_lib.c.ll",
+      "name": "rtc_tm_to_ktime",
+      "limit": 49,
+      "ir_hash": "5af638e7c71aa7c6",
+      "callees": [
+        [
+          "linux/kernel_time_time.c.ll",
+          "mktime64"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_rtc_lib.c.ll",
+      "name": "rtc_tm_to_time64",
+      "limit": 46,
+      "ir_hash": "e1695c20092953e0",
+      "callees": [
+        [
+          "linux/kernel_time_time.c.ll",
+          "mktime64"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_tty_pty.c.ll",
+      "name": "pty_write_room",
+      "limit": 20,
+      "ir_hash": "172f4fcabfadc6b7",
+      "callees": [
+        [
+          "linux/drivers_tty_tty_buffer.c.ll",
+          "tty_buffer_space_avail"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_tty_serial_8250_8250_port.c.ll",
+      "name": "serial8250_set_defaults",
+      "limit": 78,
+      "ir_hash": "a70d7b79e7855f7c",
+      "callees": [
+        [
+          "linux/drivers_tty_serial_8250_8250_port.c.ll",
+          "set_io_from_upio"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_tty_serial_8250_8250_port.c.ll",
+      "name": "serial8250_verify_port",
+      "limit": 24,
+      "ir_hash": "fddb4ef29a7ee20b",
+      "callees": [
+        [
+          "linux/kernel_irq_irqdesc.c.ll",
+          "irq_get_nr_irqs"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_tty_serial_serial_core.c.ll",
+      "name": "uart_update_timeout",
+      "limit": 31,
+      "ir_hash": "e5928eda7b1a1ea8",
+      "callees": [
+        [
+          "linux/drivers_tty_tty_ioctl.c.ll",
+          "tty_get_frame_size"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_tty_tty_jobctrl.c.ll",
+      "name": "session_of_pgrp",
+      "limit": 44,
+      "ir_hash": "244eee6563609d6d",
+      "callees": [
+        [
+          "linux/kernel_pid.c.ll",
+          "pid_task"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_tty_vt_selection.c.ll",
+      "name": "sel_pos",
+      "limit": 58,
+      "ir_hash": "935b4256bfe370d6",
+      "callees": [
+        [
+          "linux/drivers_tty_vt_consolemap.c.ll",
+          "inverse_translate"
+        ],
+        [
+          "linux/drivers_tty_vt_vt.c.ll",
+          "screen_glyph"
+        ],
+        [
+          "linux/drivers_tty_vt_vt.c.ll",
+          "screen_glyph_unicode"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": [
+        5
+      ]
+    },
+    {
+      "unit": "linux/drivers_tty_vt_vt.c.ll",
+      "name": "con_is_visible",
+      "limit": 14,
+      "ir_hash": "3d4573ae3c3080d6",
+      "callees": [
+        [
+          "linux/kernel_printk_printk.c.ll",
+          "is_console_locked"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/drivers_tty_vt_vt.c.ll",
+      "name": "screen_glyph_unicode",
+      "limit": 50,
+      "ir_hash": "0ab3c47eb24c722c",
+      "callees": [
+        [
+          "linux/drivers_tty_vt_consolemap.c.ll",
+          "inverse_translate"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": [
+        5
+      ]
+    },
+    {
+      "unit": "linux/drivers_tty_vt_vt.c.ll",
+      "name": "vc_setGx",
+      "limit": 31,
+      "ir_hash": "f88ed1540573c195",
+      "callees": [
+        [
+          "linux/drivers_tty_vt_consolemap.c.ll",
+          "set_translate"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/fs_attr.c.ll",
+      "name": "setattr_should_drop_sgid",
+      "limit": 54,
+      "ir_hash": "ad31fc43e2ada3b7",
+      "callees": [
+        [
+          "linux/fs_inode.c.ll",
+          "in_group_or_capable"
+        ],
+        [
+          "linux/fs_mnt_idmapping.c.ll",
+          "make_vfsgid"
+        ],
+        [
+          "linux/fs_mnt_idmapping.c.ll",
+          "make_vfsuid"
+        ],
+        [
+          "linux/fs_mnt_idmapping.c.ll",
+          "vfsgid_in_group_p"
+        ],
+        [
+          "linux/kernel_capability.c.ll",
+          "capable_wrt_inode_uidgid"
+        ],
+        [
+          "linux/kernel_capability.c.ll",
+          "privileged_wrt_inode_uidgid"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/fs_attr.c.ll",
+      "name": "setattr_should_drop_suidgid",
+      "limit": 57,
+      "ir_hash": "3c866556df0bedbd",
+      "callees": [
+        [
+          "linux/fs_attr.c.ll",
+          "setattr_should_drop_sgid"
+        ],
+        [
+          "linux/fs_inode.c.ll",
+          "in_group_or_capable"
+        ],
+        [
+          "linux/fs_mnt_idmapping.c.ll",
+          "make_vfsgid"
+        ],
+        [
+          "linux/fs_mnt_idmapping.c.ll",
+          "make_vfsuid"
+        ],
+        [
+          "linux/fs_mnt_idmapping.c.ll",
+          "vfsgid_in_group_p"
+        ],
+        [
+          "linux/kernel_capability.c.ll",
+          "capable_wrt_inode_uidgid"
+        ],
+        [
+          "linux/kernel_capability.c.ll",
+          "privileged_wrt_inode_uidgid"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/fs_dcache.c.ll",
+      "name": "d_add_waiter",
+      "limit": 21,
+      "ir_hash": "144fdbe5f0b2c86c",
+      "callees": [
+        [
+          "linux/kernel_sched_build_utility.c.ll",
+          "__init_swait_queue_head"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/fs_dcache.c.ll",
+      "name": "set_default_d_op",
+      "limit": 48,
+      "ir_hash": "28f7770b0ef04a4f",
+      "callees": [
+        [
+          "linux/fs_dcache.c.ll",
+          "d_op_flags"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/fs_inode.c.ll",
+      "name": "in_group_or_capable",
+      "limit": 31,
+      "ir_hash": "40e93f2c0eeab9cd",
+      "callees": [
+        [
+          "linux/fs_mnt_idmapping.c.ll",
+          "make_vfsgid"
+        ],
+        [
+          "linux/fs_mnt_idmapping.c.ll",
+          "make_vfsuid"
+        ],
+        [
+          "linux/fs_mnt_idmapping.c.ll",
+          "vfsgid_in_group_p"
+        ],
+        [
+          "linux/kernel_capability.c.ll",
+          "capable_wrt_inode_uidgid"
+        ],
+        [
+          "linux/kernel_capability.c.ll",
+          "privileged_wrt_inode_uidgid"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/fs_inode.c.ll",
+      "name": "mode_strip_sgid",
+      "limit": 56,
+      "ir_hash": "8350a10d1715b768",
+      "callees": [
+        [
+          "linux/fs_mnt_idmapping.c.ll",
+          "make_vfsgid"
+        ],
+        [
+          "linux/fs_mnt_idmapping.c.ll",
+          "make_vfsuid"
+        ],
+        [
+          "linux/fs_mnt_idmapping.c.ll",
+          "vfsgid_in_group_p"
+        ],
+        [
+          "linux/kernel_capability.c.ll",
+          "capable_wrt_inode_uidgid"
+        ],
+        [
+          "linux/kernel_capability.c.ll",
+          "privileged_wrt_inode_uidgid"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/fs_kernfs_mount.c.ll",
+      "name": "kernfs_statfs",
+      "limit": 35,
+      "ir_hash": "2d4c79d2469dea29",
+      "callees": [
+        [
+          "linux/fs_libfs.c.ll",
+          "simple_statfs"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/fs_libfs.c.ll",
+      "name": "offset_dir_llseek",
+      "limit": 33,
+      "ir_hash": "5bb7e969d426fe8b",
+      "callees": [
+        [
+          "linux/fs_read_write.c.ll",
+          "vfs_setpos"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/fs_pidfs.c.ll",
+      "name": "pidfs_setattr",
+      "limit": 4,
+      "ir_hash": "31fec475d46412be",
+      "callees": [
+        [
+          "linux/fs_anon_inodes.c.ll",
+          "anon_inode_setattr"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/fs_proc_proc_tty.c.ll",
+      "name": "t_next",
+      "limit": 10,
+      "ir_hash": "fa02116c7fc301c7",
+      "callees": [
+        [
+          "linux/fs_seq_file.c.ll",
+          "seq_list_next"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/fs_proc_task_mmu.c.ll",
+      "name": "pagemap_scan_pte_hole",
+      "limit": 103,
+      "ir_hash": "9d184ffa79989b9d",
+      "callees": [
+        [
+          "linux/fs_proc_task_mmu.c.ll",
+          "pagemap_scan_output"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/fs_timerfd.c.ll",
+      "name": "timerfd_canceled",
+      "limit": 24,
+      "ir_hash": "a98af0e99f647a15",
+      "callees": [
+        [
+          "linux/kernel_time_timekeeping.c.ll",
+          "ktime_mono_to_any"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/fs_xattr.c.ll",
+      "name": "may_write_xattr",
+      "limit": 25,
+      "ir_hash": "7145ec4ebd2dedd6",
+      "callees": [
+        [
+          "linux/fs_mnt_idmapping.c.ll",
+          "make_vfsgid"
+        ],
+        [
+          "linux/fs_mnt_idmapping.c.ll",
+          "make_vfsuid"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/init_initramfs.c.ll",
+      "name": "initramfs_async_setup",
+      "limit": 23,
+      "ir_hash": "63fa4af96c280426",
+      "callees": [
+        [
+          "linux/lib_kstrtox.c.ll",
+          "kstrtobool"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_arraymap.c.ll",
+      "name": "array_map_check_btf",
+      "limit": 47,
+      "ir_hash": "c71df2a798f1ab1a",
+      "callees": [
+        [
+          "linux/kernel_bpf_btf.c.ll",
+          "__btf_type_int_is_regular"
+        ],
+        [
+          "linux/kernel_bpf_btf.c.ll",
+          "btf_type_is_i32"
+        ],
+        [
+          "linux/kernel_bpf_btf.c.ll",
+          "btf_type_is_void"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_arraymap.c.ll",
+      "name": "fd_array_map_alloc_check",
+      "limit": 66,
+      "ir_hash": "9bb9a1d9ebf618a0",
+      "callees": [
+        [
+          "linux/kernel_bpf_arraymap.c.ll",
+          "array_map_alloc_check"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_arraymap.c.ll",
+      "name": "percpu_array_map_direct_value_addr",
+      "limit": 19,
+      "ir_hash": "92fd3bec870d6bd5",
+      "callees": [
+        [
+          "linux/arch_x86_net_bpf_jit_comp.c.ll",
+          "bpf_jit_supports_percpu_insn"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_arraymap.c.ll",
+      "name": "percpu_array_map_direct_value_meta",
+      "limit": 25,
+      "ir_hash": "10cf07f8b18df479",
+      "callees": [
+        [
+          "linux/arch_x86_net_bpf_jit_comp.c.ll",
+          "bpf_jit_supports_percpu_insn"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_arraymap.c.ll",
+      "name": "percpu_array_map_gen_lookup",
+      "limit": 107,
+      "ir_hash": "411274126652fbe7",
+      "callees": [
+        [
+          "linux/arch_x86_net_bpf_jit_comp.c.ll",
+          "bpf_jit_supports_percpu_insn"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_bloom_filter.c.ll",
+      "name": "bloom_map_check_btf",
+      "limit": 6,
+      "ir_hash": "8fb77c3513b949ce",
+      "callees": [
+        [
+          "linux/kernel_bpf_btf.c.ll",
+          "btf_type_is_void"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_bpf_insn_array.c.ll",
+      "name": "insn_array_check_btf",
+      "limit": 81,
+      "ir_hash": "109289d742ec4ed2",
+      "callees": [
+        [
+          "linux/kernel_bpf_btf.c.ll",
+          "__btf_type_int_is_regular"
+        ],
+        [
+          "linux/kernel_bpf_btf.c.ll",
+          "btf_type_is_i32"
+        ],
+        [
+          "linux/kernel_bpf_btf.c.ll",
+          "btf_type_is_i64"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_bpf_local_storage.c.ll",
+      "name": "bpf_local_storage_map_check_btf",
+      "limit": 40,
+      "ir_hash": "cf4bac18eeb5266a",
+      "callees": [
+        [
+          "linux/kernel_bpf_btf.c.ll",
+          "__btf_type_int_is_regular"
+        ],
+        [
+          "linux/kernel_bpf_btf.c.ll",
+          "btf_type_is_i32"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_bpf_struct_ops.c.ll",
+      "name": "bpf_map_struct_ops_info_fill",
+      "limit": 10,
+      "ir_hash": "078a34e139988063",
+      "callees": [
+        [
+          "linux/kernel_bpf_btf.c.ll",
+          "btf_obj_id"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_btf.c.ll",
+      "name": "btf_type_is_i32",
+      "limit": 36,
+      "ir_hash": "19d4b3496762eafb",
+      "callees": [
+        [
+          "linux/kernel_bpf_btf.c.ll",
+          "__btf_type_int_is_regular"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_btf.c.ll",
+      "name": "btf_type_is_i64",
+      "limit": 36,
+      "ir_hash": "c33f89ce7f23cd77",
+      "callees": [
+        [
+          "linux/kernel_bpf_btf.c.ll",
+          "__btf_type_int_is_regular"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_btf.c.ll",
+      "name": "btf_type_is_primitive",
+      "limit": 42,
+      "ir_hash": "1fc23a0cf1a6ea8b",
+      "callees": [
+        [
+          "linux/kernel_bpf_btf.c.ll",
+          "__btf_type_int_is_regular"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_cnum.c.ll",
+      "name": "cnum32_intersect_with",
+      "limit": 45,
+      "ir_hash": "cf24b7f06f62bdce",
+      "callees": [
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum32_intersect"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_cnum.c.ll",
+      "name": "cnum32_intersect_with_srange",
+      "limit": 52,
+      "ir_hash": "5b920cc882d67345",
+      "callees": [
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum32_intersect"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_cnum.c.ll",
+      "name": "cnum32_intersect_with_urange",
+      "limit": 50,
+      "ir_hash": "06d5caaa222636d6",
+      "callees": [
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum32_intersect"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_cnum.c.ll",
+      "name": "cnum32_sub",
+      "limit": 45,
+      "ir_hash": "b652ab2d7cf4205e",
+      "callees": [
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum32_add"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_diagnostics.c.ll",
+      "name": "diag_cnum64_unknown",
+      "limit": 51,
+      "ir_hash": "92fe811bd33d2d32",
+      "callees": [
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_smax"
+        ],
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_smin"
+        ],
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_umax"
+        ],
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_umin"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_equation.c.ll",
+      "name": "compares_numbers",
+      "limit": 73,
+      "ir_hash": "0237c2659313506f",
+      "callees": [
+        [
+          "linux/kernel_bpf_verifier.c.ll",
+          "bpf_same_memory_origin"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_equation_join.c.ll",
+      "name": "clamp_diff_start",
+      "limit": 49,
+      "ir_hash": "6e7449e0e8e0c269",
+      "callees": [
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_smax"
+        ],
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_smin"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_equation_join.c.ll",
+      "name": "loop_cond_opcode",
+      "limit": 30,
+      "ir_hash": "1873fdace53dc710",
+      "callees": [
+        [
+          "linux/kernel_bpf_verifier.c.ll",
+          "bpf_flip_opcode"
+        ],
+        [
+          "linux/kernel_bpf_verifier.c.ll",
+          "bpf_rev_opcode"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_fixups.c.ll",
+      "name": "arena_member_fixup",
+      "limit": 67,
+      "ir_hash": "6990a9018d29573c",
+      "callees": [
+        [
+          "linux/kernel_bpf_arena.c.ll",
+          "bpf_arena_get_kern_vm_start"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_fixups.c.ll",
+      "name": "bpf_insn_def32",
+      "limit": 90,
+      "ir_hash": "17662f8101ace7f9",
+      "callees": [
+        [
+          "linux/kernel_bpf_fixups.c.ll",
+          "bpf_is_reg64"
+        ],
+        [
+          "linux/kernel_bpf_fixups.c.ll",
+          "insn_def_regno"
+        ],
+        [
+          "linux/kernel_bpf_fixups.c.ll",
+          "is_addr_space_cast32"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_fixups.c.ll",
+      "name": "bpf_is_reg64",
+      "limit": 59,
+      "ir_hash": "a819d32a1dd10f80",
+      "callees": [
+        [
+          "linux/kernel_bpf_fixups.c.ll",
+          "is_addr_space_cast32"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_fixups.c.ll",
+      "name": "emit_arena_stack_percpu",
+      "limit": 54,
+      "ir_hash": "3c8ba60d1f4e2001",
+      "callees": [
+        [
+          "linux/kernel_bpf_arena.c.ll",
+          "bpf_arena_stack_percpu"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_flow.c.ll",
+      "name": "bpf_flow_guard_is_guess",
+      "limit": 39,
+      "ir_hash": "b64fdf5ff7267dd9",
+      "callees": [
+        [
+          "linux/kernel_bpf_loops.c.ll",
+          "bpf_loop_at_index"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": [
+        12
+      ]
+    },
+    {
+      "unit": "linux/kernel_bpf_hashtab.c.ll",
+      "name": "fd_htab_map_alloc_check",
+      "limit": 67,
+      "ir_hash": "b3f929c8455d595a",
+      "callees": [
+        [
+          "linux/kernel_bpf_hashtab.c.ll",
+          "htab_map_alloc_check"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_hashtab.c.ll",
+      "name": "htab_percpu_map_gen_lookup",
+      "limit": 66,
+      "ir_hash": "1dad79b7bb12e52e",
+      "callees": [
+        [
+          "linux/arch_x86_net_bpf_jit_comp.c.ll",
+          "bpf_jit_supports_percpu_insn"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_hashtab.c.ll",
+      "name": "rhtab_map_alloc_check",
+      "limit": 83,
+      "ir_hash": "64eff9fc83b3a089",
+      "callees": [
+        [
+          "linux/kernel_bpf_hashtab.c.ll",
+          "htab_map_alloc_check"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_liveness.c.ll",
+      "name": "arg_track_alu64",
+      "limit": 50,
+      "ir_hash": "0eddc0063940b43b",
+      "callees": [
+        [
+          "linux/kernel_bpf_liveness.c.ll",
+          "arg_join_imprecise"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_pads.c.ll",
+      "name": "bpf_pad_passes_r2",
+      "limit": 46,
+      "ir_hash": "790b6b4966814c73",
+      "callees": [
+        [
+          "linux/kernel_bpf_verifier.c.ll",
+          "bpf_subprog_is_global"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_pads.c.ll",
+      "name": "plan_saves_value",
+      "limit": 111,
+      "ir_hash": "c04211f76c791f51",
+      "callees": [
+        [
+          "linux/kernel_bpf_pads.c.ll",
+          "pad_reports"
+        ],
+        [
+          "linux/kernel_bpf_verifier.c.ll",
+          "bpf_subprog_is_global"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_states.c.ll",
+      "name": "bpf_scalar_subsumes",
+      "limit": 125,
+      "ir_hash": "dc152b0a412346c8",
+      "callees": [
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum32_is_subset"
+        ],
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_is_const"
+        ],
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_is_subset"
+        ],
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_smin"
+        ],
+        [
+          "linux/kernel_bpf_states.c.ll",
+          "scalar_subsumes"
+        ],
+        [
+          "linux/kernel_bpf_tnum.c.ll",
+          "tnum_in"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_states.c.ll",
+      "name": "scalar_subsumes",
+      "limit": 120,
+      "ir_hash": "5f4a40d2f6f2e16e",
+      "callees": [
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum32_is_subset"
+        ],
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_is_const"
+        ],
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_is_subset"
+        ],
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_smin"
+        ],
+        [
+          "linux/kernel_bpf_tnum.c.ll",
+          "tnum_in"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_syscall.c.ll",
+      "name": "bpf_perf_link_fill_link_info",
+      "limit": 38,
+      "ir_hash": "50bf0ceb932b1571",
+      "callees": [
+        [
+          "linux/kernel_events_core.c.ll",
+          "perf_get_event"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_syscall.c.ll",
+      "name": "bpf_prog_attach_check_attach_type",
+      "limit": 34,
+      "ir_hash": "33e5d8689fa681be",
+      "callees": [
+        [
+          "linux/kernel_bpf_syscall.c.ll",
+          "attach_type_to_prog_type"
+        ],
+        [
+          "linux/kernel_bpf_token.c.ll",
+          "bpf_token_capable"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "__scalar32_min_max_lsh",
+      "limit": 49,
+      "ir_hash": "ff7b15532f92517d",
+      "callees": [
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum32_from_urange"
+        ],
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum32_umax"
+        ],
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum32_umin"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "atomic_ptr_type_ok",
+      "limit": 32,
+      "ir_hash": "ba9ed229b34c2c2a",
+      "callees": [
+        [
+          "linux/arch_x86_net_bpf_jit_comp.c.ll",
+          "bpf_jit_supports_insn"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "bpf_allow_tail_call_in_subprogs",
+      "limit": 13,
+      "ir_hash": "a8393afb57146975",
+      "callees": [
+        [
+          "linux/arch_x86_net_bpf_jit_comp.c.ll",
+          "bpf_jit_supports_subprog_tailcalls"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "bpf_map_is_rdonly",
+      "limit": 19,
+      "ir_hash": "71235b1998978015",
+      "callees": [
+        [
+          "linux/kernel_bpf_syscall.c.ll",
+          "bpf_map_write_active"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "bpf_trim_pkt_range",
+      "limit": 67,
+      "ir_hash": "05f87ffdbf8bf628",
+      "callees": [
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_smax"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "bpf_verifier_inlines_helper_call",
+      "limit": 15,
+      "ir_hash": "e16636116c648b83",
+      "callees": [
+        [
+          "linux/arch_x86_net_bpf_jit_comp.c.ll",
+          "bpf_jit_supports_percpu_insn"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "infeasible_state_ends",
+      "limit": 34,
+      "ir_hash": "f3ca3fb66988993b",
+      "callees": [
+        [
+          "linux/kernel_bpf_fixups.c.ll",
+          "bpf_insn_is_cond_jump"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "offset_is_far",
+      "limit": 43,
+      "ir_hash": "c13d569d3b970d73",
+      "callees": [
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_smax"
+        ],
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_smin"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "range_bounds_violation",
+      "limit": 23,
+      "ir_hash": "9f4c6f7448dc8087",
+      "callees": [
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum32_is_empty"
+        ],
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_is_empty"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "retval_range_within",
+      "limit": 53,
+      "ir_hash": "03e0072154bd5668",
+      "callees": [
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum32_smax"
+        ],
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum32_smin"
+        ],
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_smax"
+        ],
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_smin"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "scalar_step_scale",
+      "limit": 69,
+      "ir_hash": "a6ed6729b3d8908a",
+      "callees": [
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_smax"
+        ],
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_smin"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "scalars_fit_in_bits",
+      "limit": 108,
+      "ir_hash": "a03670bd20fa253f",
+      "callees": [
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_smax"
+        ],
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_smin"
+        ],
+        [
+          "linux/kernel_bpf_cnum.c.ll",
+          "cnum64_umax"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "stuck_frame_calls",
+      "limit": 138,
+      "ir_hash": "28f4e54244ef46f6",
+      "callees": [
+        [
+          "linux/kernel_bpf_verifier.c.ll",
+          "frame_cannot_unwind"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_capability.c.ll",
+      "name": "capable_wrt_inode_uidgid",
+      "limit": 21,
+      "ir_hash": "31bc80e315587441",
+      "callees": [
+        [
+          "linux/fs_mnt_idmapping.c.ll",
+          "make_vfsgid"
+        ],
+        [
+          "linux/fs_mnt_idmapping.c.ll",
+          "make_vfsuid"
+        ],
+        [
+          "linux/kernel_capability.c.ll",
+          "privileged_wrt_inode_uidgid"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_capability.c.ll",
+      "name": "privileged_wrt_inode_uidgid",
+      "limit": 18,
+      "ir_hash": "855ca87a7426fbdb",
+      "callees": [
+        [
+          "linux/fs_mnt_idmapping.c.ll",
+          "make_vfsgid"
+        ],
+        [
+          "linux/fs_mnt_idmapping.c.ll",
+          "make_vfsuid"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_cpu.c.ll",
+      "name": "parallel_bringup_parse_param",
+      "limit": 21,
+      "ir_hash": "a9e1425277463104",
+      "callees": [
+        [
+          "linux/lib_kstrtox.c.ll",
+          "kstrtobool"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_dma_mapping.c.ll",
+      "name": "dma_can_mmap",
+      "limit": 4,
+      "ir_hash": "10a48113ce37687b",
+      "callees": [
+        [
+          "linux/kernel_dma_direct.c.ll",
+          "dma_direct_can_mmap"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_events_core.c.ll",
+      "name": "perf_addr_filter_vma_adjust",
+      "limit": 59,
+      "ir_hash": "7888585fc2412a0c",
+      "callees": [
+        [
+          "linux/fs_file_table.c.ll",
+          "backing_file_user_path"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_events_core.c.ll",
+      "name": "perf_misc_flags",
+      "limit": 14,
+      "ir_hash": "44383f627db002cb",
+      "callees": [
+        [
+          "linux/arch_x86_events_core.c.ll",
+          "perf_arch_misc_flags"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_events_core.c.ll",
+      "name": "perf_prepare_header",
+      "limit": 32,
+      "ir_hash": "ee107d7df7aeeb51",
+      "callees": [
+        [
+          "linux/arch_x86_events_core.c.ll",
+          "perf_arch_misc_flags"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_extable.c.ll",
+      "name": "core_kernel_text",
+      "limit": 25,
+      "ir_hash": "97d0f46647647d51",
+      "callees": [
+        [
+          "linux/arch_x86_entry_vsyscall_vsyscall_64.c.ll",
+          "in_gate_area_no_mm"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_extable.c.ll",
+      "name": "func_ptr_is_kernel_text",
+      "limit": 29,
+      "ir_hash": "9bca2729bd614917",
+      "callees": [
+        [
+          "linux/arch_x86_entry_vsyscall_vsyscall_64.c.ll",
+          "in_gate_area_no_mm"
+        ],
+        [
+          "linux/kernel_extable.c.ll",
+          "core_kernel_text"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_fork.c.ll",
+      "name": "sighand_ctor",
+      "limit": 11,
+      "ir_hash": "ecad699b18b4662f",
+      "callees": [
+        [
+          "linux/kernel_sched_build_utility.c.ll",
+          "__init_waitqueue_head"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_params.c.ll",
+      "name": "param_set_bool",
+      "limit": 25,
+      "ir_hash": "5481172c818f6c60",
+      "callees": [
+        [
+          "linux/lib_kstrtox.c.ll",
+          "kstrtobool"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_power_qos.c.ll",
+      "name": "freq_constraints_init",
+      "limit": 60,
+      "ir_hash": "057c3131d933c658",
+      "callees": [
+        [
+          "linux/kernel_locking_rwsem.c.ll",
+          "__init_rwsem"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_printk_printk.c.ll",
+      "name": "printk_timed_ratelimit",
+      "limit": 20,
+      "ir_hash": "c0809f81798e7645",
+      "callees": [
+        [
+          "linux/kernel_time_time.c.ll",
+          "__msecs_to_jiffies"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_rcu_tree.c.ll",
+      "name": "rcu_exp_jiffies_till_stall_check",
+      "limit": 34,
+      "ir_hash": "def6b93e8dda7a18",
+      "callees": [
+        [
+          "linux/kernel_time_time.c.ll",
+          "__msecs_to_jiffies"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_rcu_update.c.ll",
+      "name": "rcu_tasks_is_holdout",
+      "limit": 43,
+      "ir_hash": "ccc65ff4ef77ab83",
+      "callees": [
+        [
+          "linux/kernel_rcu_tree.c.ll",
+          "rcu_cpu_online"
+        ],
+        [
+          "linux/kernel_sched_build_policy.c.ll",
+          "idle_task"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_rcu_update.c.ll",
+      "name": "rcu_tasks_trace_batches_completed",
+      "limit": 8,
+      "ir_hash": "173f9e9f3a97ae66",
+      "callees": [
+        [
+          "linux/kernel_rcu_srcutree.c.ll",
+          "srcu_batches_completed"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_reboot.c.ll",
+      "name": "kernel_can_power_off",
+      "limit": 11,
+      "ir_hash": "da1b6988b07e45a7",
+      "callees": [
+        [
+          "linux/kernel_notifier.c.ll",
+          "atomic_notifier_call_chain_is_empty"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_sched_build_policy.c.ll",
+      "name": "__setparam_dl",
+      "limit": 49,
+      "ir_hash": "f497443fd930982b",
+      "callees": [
+        [
+          "linux/kernel_sched_core.c.ll",
+          "to_ratio"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_sched_build_policy.c.ll",
+      "name": "dl_scaled_delta_exec",
+      "limit": 36,
+      "ir_hash": "3c6a9108964e10f6",
+      "callees": [
+        [
+          "linux/arch_x86_kernel_cpu_aperfmperf.c.ll",
+          "arch_scale_cpu_capacity"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_sched_build_policy.c.ll",
+      "name": "init_dl_bw",
+      "limit": 27,
+      "ir_hash": "42ff31b6118239fc",
+      "callees": [
+        [
+          "linux/kernel_sched_core.c.ll",
+          "to_ratio"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_sched_build_policy.c.ll",
+      "name": "init_dl_rq_bw_ratio",
+      "limit": 48,
+      "ir_hash": "ea0ac8d067d1dc78",
+      "callees": [
+        [
+          "linux/kernel_sched_core.c.ll",
+          "to_ratio"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_sched_build_policy.c.ll",
+      "name": "yield_task_rt",
+      "limit": 44,
+      "ir_hash": "169ba642adc609be",
+      "callees": [
+        [
+          "linux/kernel_sched_build_policy.c.ll",
+          "requeue_task_rt"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_sched_build_utility.c.ll",
+      "name": "sugov_update_next_freq",
+      "limit": 25,
+      "ir_hash": "0f4de8a2326f138f",
+      "callees": [
+        [
+          "linux/drivers_cpufreq_cpufreq.c.ll",
+          "cpufreq_driver_test_flags"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_sched_build_utility.c.ll",
+      "name": "tl_cls_mask",
+      "limit": 9,
+      "ir_hash": "dad32cbb5931c26a",
+      "callees": [
+        [
+          "linux/arch_x86_kernel_smpboot.c.ll",
+          "cpu_clustergroup_mask"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_sched_build_utility.c.ll",
+      "name": "tl_mc_mask",
+      "limit": 9,
+      "ir_hash": "b137a95d2a4fca5c",
+      "callees": [
+        [
+          "linux/arch_x86_kernel_smpboot.c.ll",
+          "cpu_coregroup_mask"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_sched_core.c.ll",
+      "name": "cpus_equal_capacity",
+      "limit": 41,
+      "ir_hash": "b8b8cfe066bb6a6c",
+      "callees": [
+        [
+          "linux/arch_x86_kernel_cpu_aperfmperf.c.ll",
+          "arch_scale_cpu_capacity"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_sched_core.c.ll",
+      "name": "in_sched_functions",
+      "limit": 14,
+      "ir_hash": "4b9b318cbdeefa6b",
+      "callees": [
+        [
+          "linux/kernel_locking_spinlock.c.ll",
+          "in_lock_functions"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_sched_core.c.ll",
+      "name": "sched_cpu_starting",
+      "limit": 17,
+      "ir_hash": "42352d5532c7d7a8",
+      "callees": [
+        [
+          "linux/kernel_sched_fair.c.ll",
+          "update_max_interval"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_sched_fair.c.ll",
+      "name": "account_llc_enqueue",
+      "limit": 50,
+      "ir_hash": "812eed23e2da0eef",
+      "callees": [
+        [
+          "linux/kernel_sched_core.c.ll",
+          "task_llc"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_sched_fair.c.ll",
+      "name": "effective_cpu_util",
+      "limit": 56,
+      "ir_hash": "85e60475bbfb2119",
+      "callees": [
+        [
+          "linux/arch_x86_kernel_cpu_aperfmperf.c.ll",
+          "arch_scale_cpu_capacity"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_sched_fair.c.ll",
+      "name": "entity_eligible",
+      "limit": 47,
+      "ir_hash": "177121184edaf4b5",
+      "callees": [
+        [
+          "linux/kernel_sched_fair.c.ll",
+          "vruntime_eligible"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_sched_fair.c.ll",
+      "name": "place_entity",
+      "limit": 156,
+      "ir_hash": "c87586b0e7bd156f",
+      "callees": [
+        [
+          "linux/kernel_sched_fair.c.ll",
+          "avg_vruntime"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_sched_fair.c.ll",
+      "name": "post_init_entity_util_avg",
+      "limit": 58,
+      "ir_hash": "3ba62a94bdef017b",
+      "callees": [
+        [
+          "linux/arch_x86_kernel_cpu_aperfmperf.c.ll",
+          "arch_scale_cpu_capacity"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_sched_fair.c.ll",
+      "name": "update_deadline",
+      "limit": 82,
+      "ir_hash": "039837b5ac5e5e63",
+      "callees": [
+        [
+          "linux/kernel_sched_fair.c.ll",
+          "avg_vruntime"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_sched_fair.c.ll",
+      "name": "update_protect_slice",
+      "limit": 128,
+      "ir_hash": "5ccbd8316f9ba1a8",
+      "callees": [
+        [
+          "linux/kernel_sched_fair.c.ll",
+          "avg_vruntime"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_smp.c.ll",
+      "name": "nosmp",
+      "limit": 9,
+      "ir_hash": "48612597297666b5",
+      "callees": [
+        [
+          "linux/arch_x86_kernel_apic_io_apic.c.ll",
+          "disable_ioapic_support"
+        ],
+        [
+          "linux/arch_x86_kernel_smpboot.c.ll",
+          "arch_disable_smp_support"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_stacktrace.c.ll",
+      "name": "stack_trace_consume_entry_nosched",
+      "limit": 40,
+      "ir_hash": "37c42892b9f938f9",
+      "callees": [
+        [
+          "linux/kernel_locking_spinlock.c.ll",
+          "in_lock_functions"
+        ],
+        [
+          "linux/kernel_sched_core.c.ll",
+          "in_sched_functions"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_time_alarmtimer.c.ll",
+      "name": "alarm_forward",
+      "limit": 30,
+      "ir_hash": "91bcd72754aeb41c",
+      "callees": [
+        [
+          "linux/kernel_time_hrtimer.c.ll",
+          "ktime_add_safe"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_time_jiffies.c.ll",
+      "name": "sysctl_jiffies_to_clock_t",
+      "limit": 6,
+      "ir_hash": "b4f2c2c2518de32b",
+      "callees": [
+        [
+          "linux/kernel_time_time.c.ll",
+          "jiffies_to_clock_t"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_time_tick-common.c.ll",
+      "name": "tick_init",
+      "limit": 7,
+      "ir_hash": "94d6a0fe3229a10b",
+      "callees": [
+        [
+          "linux/kernel_time_tick-broadcast.c.ll",
+          "tick_broadcast_init"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_time_timekeeping.c.ll",
+      "name": "do_timer",
+      "limit": 47,
+      "ir_hash": "e1fe1e5b52030773",
+      "callees": [
+        [
+          "linux/kernel_sched_build_utility.c.ll",
+          "calc_global_load"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_workqueue.c.ll",
+      "name": "cpus_share_cache_shard",
+      "limit": 31,
+      "ir_hash": "43a70bcd5e264aec",
+      "callees": [
+        [
+          "linux/kernel_sched_core.c.ll",
+          "cpus_share_cache"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/kernel_workqueue.c.ll",
+      "name": "wq_worker_last_func",
+      "limit": 12,
+      "ir_hash": "f43b546174c33f33",
+      "callees": [
+        [
+          "linux/kernel_kthread.c.ll",
+          "kthread_data"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/lib_devres.c.ll",
+      "name": "devm_ioport_map_release",
+      "limit": 5,
+      "ir_hash": "8f72abe1e8ca4868",
+      "callees": [
+        [
+          "linux/lib_iomap.c.ll",
+          "ioport_unmap"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/lib_stackdepot.c.ll",
+      "name": "disable_stack_depot",
+      "limit": 21,
+      "ir_hash": "b826dcce7d55c298",
+      "callees": [
+        [
+          "linux/lib_kstrtox.c.ll",
+          "kstrtobool"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/lib_vsprintf.c.ll",
+      "name": "put_dec",
+      "limit": 140,
+      "ir_hash": "2ec413f941f3cab0",
+      "callees": [
+        [
+          "linux/lib_vsprintf.c.ll",
+          "put_dec_full8"
+        ],
+        [
+          "linux/lib_vsprintf.c.ll",
+          "put_dec_trunc8"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/lib_zstd_common_entropy_common.c.ll",
+      "name": "FSE_getErrorName",
+      "limit": 12,
+      "ir_hash": "d3506f25f51af886",
+      "callees": [
+        [
+          "linux/lib_zstd_common_error_private.c.ll",
+          "ERR_getErrorString"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/lib_zstd_common_entropy_common.c.ll",
+      "name": "HUF_getErrorName",
+      "limit": 12,
+      "ir_hash": "d3506f25f51af886",
+      "callees": [
+        [
+          "linux/lib_zstd_common_error_private.c.ll",
+          "ERR_getErrorString"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/lib_zstd_common_zstd_common.c.ll",
+      "name": "ZSTD_getErrorName",
+      "limit": 12,
+      "ir_hash": "d3506f25f51af886",
+      "callees": [
+        [
+          "linux/lib_zstd_common_error_private.c.ll",
+          "ERR_getErrorString"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/lib_zstd_common_zstd_common.c.ll",
+      "name": "ZSTD_getErrorString",
+      "limit": 8,
+      "ir_hash": "35147c14a27e5712",
+      "callees": [
+        [
+          "linux/lib_zstd_common_error_private.c.ll",
+          "ERR_getErrorString"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/lib_zstd_decompress_zstd_decompress.c.ll",
+      "name": "ZSTD_frameHeaderSize",
+      "limit": 33,
+      "ir_hash": "bca2d085e45c6613",
+      "callees": [
+        [
+          "linux/lib_zstd_decompress_zstd_decompress.c.ll",
+          "ZSTD_frameHeaderSize_internal"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/lib_zstd_decompress_zstd_decompress.c.ll",
+      "name": "ZSTD_insertBlock",
+      "limit": 26,
+      "ir_hash": "53a5501ac6948a00",
+      "callees": [
+        [
+          "linux/lib_zstd_decompress_zstd_decompress_block.c.ll",
+          "ZSTD_checkContinuity"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/lib_zstd_decompress_zstd_decompress.c.ll",
+      "name": "ZSTD_sizeof_DCtx",
+      "limit": 27,
+      "ir_hash": "e27b6049e45ba2a5",
+      "callees": [
+        [
+          "linux/lib_zstd_decompress_zstd_ddict.c.ll",
+          "ZSTD_sizeof_DDict"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/lib_zstd_decompress_zstd_decompress.c.ll",
+      "name": "ZSTD_sizeof_DStream",
+      "limit": 27,
+      "ir_hash": "e27b6049e45ba2a5",
+      "callees": [
+        [
+          "linux/lib_zstd_decompress_zstd_ddict.c.ll",
+          "ZSTD_sizeof_DDict"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/lib_zstd_zstd_decompress_module.c.ll",
+      "name": "zstd_dctx_workspace_bound",
+      "limit": 4,
+      "ir_hash": "4fe8e04ece35248a",
+      "callees": [
+        [
+          "linux/lib_zstd_decompress_zstd_decompress.c.ll",
+          "ZSTD_estimateDCtxSize"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/lib_zstd_zstd_decompress_module.c.ll",
+      "name": "zstd_dstream_workspace_bound",
+      "limit": 9,
+      "ir_hash": "2cc271ff1bbb0e6b",
+      "callees": [
+        [
+          "linux/lib_zstd_decompress_zstd_decompress.c.ll",
+          "ZSTD_estimateDStreamSize"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/lib_zstd_zstd_decompress_module.c.ll",
+      "name": "zstd_get_error_code",
+      "limit": 8,
+      "ir_hash": "2b3bcd48e6022dd7",
+      "callees": [
+        [
+          "linux/lib_zstd_common_zstd_common.c.ll",
+          "ZSTD_getErrorCode"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/lib_zstd_zstd_decompress_module.c.ll",
+      "name": "zstd_get_error_name",
+      "limit": 15,
+      "ir_hash": "f3adc366b2ea5964",
+      "callees": [
+        [
+          "linux/lib_zstd_common_error_private.c.ll",
+          "ERR_getErrorString"
+        ],
+        [
+          "linux/lib_zstd_common_zstd_common.c.ll",
+          "ZSTD_getErrorName"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/lib_zstd_zstd_decompress_module.c.ll",
+      "name": "zstd_is_error",
+      "limit": 6,
+      "ir_hash": "7e6a903532ab4fd5",
+      "callees": [
+        [
+          "linux/lib_zstd_common_zstd_common.c.ll",
+          "ZSTD_isError"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_gup.c.ll",
+      "name": "file_is_memfd_compatible",
+      "limit": 13,
+      "ir_hash": "ece9fc00ec7508fe",
+      "callees": [
+        [
+          "linux/mm_shmem.c.ll",
+          "shmem_file"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_gup.c.ll",
+      "name": "gup_fast_folio_allowed",
+      "limit": 25,
+      "ir_hash": "48bdfc95b7876986",
+      "callees": [
+        [
+          "linux/mm_shmem.c.ll",
+          "shmem_mapping"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_memfd.c.ll",
+      "name": "memfd_check_seals_mmap",
+      "limit": 35,
+      "ir_hash": "0d88c58aebf3dd78",
+      "callees": [
+        [
+          "linux/mm_shmem.c.ll",
+          "shmem_file"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_memfd.c.ll",
+      "name": "memfd_get_seals",
+      "limit": 22,
+      "ir_hash": "26aec02fbe9a6f85",
+      "callees": [
+        [
+          "linux/mm_shmem.c.ll",
+          "shmem_file"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_memory.c.ll",
+      "name": "simple_ioremap_prepare",
+      "limit": 85,
+      "ir_hash": "79b36123465a063e",
+      "callees": [
+        [
+          "linux/mm_memory.c.ll",
+          "remap_pfn_range_prepare"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_memory.c.ll",
+      "name": "validate_page_before_insert",
+      "limit": 50,
+      "ir_hash": "02854c3054bb2561",
+      "callees": [
+        [
+          "linux/mm_memory.c.ll",
+          "vm_mixed_zeropage_allowed"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_mm_init.c.ll",
+      "name": "early_check_pages",
+      "limit": 21,
+      "ir_hash": "2cb35ef13feaa1a5",
+      "callees": [
+        [
+          "linux/lib_kstrtox.c.ll",
+          "kstrtobool"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_mm_init.c.ll",
+      "name": "early_init_on_alloc",
+      "limit": 21,
+      "ir_hash": "8efaeef47f1b770c",
+      "callees": [
+        [
+          "linux/lib_kstrtox.c.ll",
+          "kstrtobool"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_mm_init.c.ll",
+      "name": "early_init_on_free",
+      "limit": 21,
+      "ir_hash": "495b7e67f33276d5",
+      "callees": [
+        [
+          "linux/lib_kstrtox.c.ll",
+          "kstrtobool"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_mm_init.c.ll",
+      "name": "zone_spanned_pages_in_node",
+      "limit": 46,
+      "ir_hash": "f295963d6f16ec3e",
+      "callees": [
+        [
+          "linux/mm_mm_init.c.ll",
+          "adjust_zone_range_for_zone_movable"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_readahead.c.ll",
+      "name": "file_ra_state_init",
+      "limit": 20,
+      "ir_hash": "9381c0bd9d0ba032",
+      "callees": [
+        [
+          "linux/mm_backing-dev.c.ll",
+          "inode_to_bdi"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_rmap.c.ll",
+      "name": "page_address_in_vma",
+      "limit": 57,
+      "ir_hash": "4b1a9c6442025eaf",
+      "callees": [
+        [
+          "linux/mm_util.c.ll",
+          "folio_anon_vma"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_slab_common.c.ll",
+      "name": "slab_next",
+      "limit": 10,
+      "ir_hash": "b9dfe1b83f3b562a",
+      "callees": [
+        [
+          "linux/fs_seq_file.c.ll",
+          "seq_list_next"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_slub.c.ll",
+      "name": "early_slab_tiny",
+      "limit": 21,
+      "ir_hash": "d9d130159d25ef47",
+      "callees": [
+        [
+          "linux/lib_kstrtox.c.ll",
+          "kstrtobool"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_util.c.ll",
+      "name": "init_user_buckets",
+      "limit": 5,
+      "ir_hash": "9aba1fe2b3da6d2a",
+      "callees": [
+        [
+          "linux/mm_slab_common.c.ll",
+          "kmem_buckets_create"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_util.c.ll",
+      "name": "mmap_action_prepare",
+      "limit": 99,
+      "ir_hash": "f97a7d2c49a34caf",
+      "callees": [
+        [
+          "linux/mm_memory.c.ll",
+          "map_discontig_kernel_pages_prepare"
+        ],
+        [
+          "linux/mm_memory.c.ll",
+          "map_kernel_pages_prepare"
+        ],
+        [
+          "linux/mm_memory.c.ll",
+          "remap_pfn_range_prepare"
+        ],
+        [
+          "linux/mm_memory.c.ll",
+          "simple_ioremap_prepare"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_vma.c.ll",
+      "name": "can_vma_merge_left",
+      "limit": 114,
+      "ir_hash": "869f85bb96c400ff",
+      "callees": [
+        [
+          "linux/mm_vma.c.ll",
+          "is_mergeable_anon_vma"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_vma.c.ll",
+      "name": "can_vma_merge_right",
+      "limit": 125,
+      "ir_hash": "ba8beb0c84fab2f0",
+      "callees": [
+        [
+          "linux/mm_vma.c.ll",
+          "is_mergeable_anon_vma"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_vma.c.ll",
+      "name": "mmap_hook_validate",
+      "limit": 33,
+      "ir_hash": "63a6f5951b14ac6a",
+      "callees": [
+        [
+          "linux/mm_vma.c.ll",
+          "mmap_validate"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_vma.c.ll",
+      "name": "mmap_prepare_validate",
+      "limit": 49,
+      "ir_hash": "090302e7a2c984a1",
+      "callees": [
+        [
+          "linux/mm_vma.c.ll",
+          "mmap_validate"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_vma.c.ll",
+      "name": "vma_fs_can_writeback",
+      "limit": 32,
+      "ir_hash": "cea58cd82551208f",
+      "callees": [
+        [
+          "linux/mm_backing-dev.c.ll",
+          "inode_to_bdi"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_vma.c.ll",
+      "name": "vma_needs_dirty_tracking",
+      "limit": 54,
+      "ir_hash": "a37a43105ef47382",
+      "callees": [
+        [
+          "linux/mm_backing-dev.c.ll",
+          "inode_to_bdi"
+        ],
+        [
+          "linux/mm_vma.c.ll",
+          "vma_fs_can_writeback"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_vma.c.ll",
+      "name": "vma_wants_writenotify",
+      "limit": 73,
+      "ir_hash": "1a164913c023987c",
+      "callees": [
+        [
+          "linux/arch_x86_mm_pgprot.c.ll",
+          "vm_get_page_prot"
+        ],
+        [
+          "linux/mm_backing-dev.c.ll",
+          "inode_to_bdi"
+        ],
+        [
+          "linux/mm_vma.c.ll",
+          "vma_fs_can_writeback"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    },
+    {
+      "unit": "linux/mm_vmstat.c.ll",
+      "name": "frag_next",
+      "limit": 7,
+      "ir_hash": "5fa1999705f7914a",
+      "callees": [
+        [
+          "linux/mm_mmzone.c.ll",
+          "next_online_pgdat"
+        ]
+      ],
+      "rootAsCaller": [],
+      "rootAsCallee": [],
+      "descendantsAsCaller": [],
+      "descendantsAsCallee": []
+    }
+  ]
+}

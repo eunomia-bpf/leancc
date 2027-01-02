@@ -1,0 +1,301 @@
+[
+  {
+    "unit": "linux/lib_string.c.ll",
+    "name": "strchrnul",
+    "args": [
+      18446744073709551616,
+      0
+    ],
+    "expected": 18446744073709551618,
+    "blockBudget": 5,
+    "theoremCount": 2,
+    "general": true,
+    "ssa_sha256": "7850896b6db192e014fbfcb5f17625c03630661784ac74a05fe455c52aa40a00",
+    "lean": "import Solver.Certificate.InductiveBound\nimport Solver.Llvm.ReducedProduct\nopen Klean.Llvm Solver.EndToEnd\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\n\nopen Klean.Llvm.Effect Solver.Certificate.InductiveBound.Sentinel\ndef buf (xs : List UInt8) : Data :=\n  { bytes := xs, init := List.replicate xs.length true, poison := List.replicate xs.length false }\ndef state (sentinel : UInt8) : Rt :=\n  { mem := \u27e84, [(3, buf [65,66,0,68,69,70,71,72]), (1, buf [65,66,sentinel,68,69,70,71,72]), (2, buf [0,0,0,0,0,0,0,0])]\u27e9,\n    privateBlocks := [1,2,3] }\ndef layout (b : UInt8) := terminated (state b).mem (state b).privateBlocks (ptrOf 1 0) 2\ndef fn_strchrnul : Fn := { name := \"strchrnul\", params := [(\"0\", Ty.ptr), (\"1\", (Ty.i 32))], ret := Ty.ptr, blocks := [{ label := \"entry\", body := [{ result := some \"3\", body := Instr.trunc 32 8 (Val.reg \"1\") }], term := Term.br \"4\" }, { label := \"4\", body := [{ result := some \"5\", body := Instr.phi Ty.ptr [((Val.reg \"0\"), \"entry\"), ((Val.reg \"10\"), \"4\")] }, { result := some \"6\", body := Instr.load (Ty.i 8) (Val.reg \"5\") 0 }, { result := some \"7\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"6\") (Val.int 8 (0)) }, { result := some \"8\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"6\") (Val.reg \"3\") }, { result := some \"9\", body := Instr.binop (BinOp.or) { nsw := false, nuw := false, exact := false } 1 (Val.reg \"7\") (Val.reg \"8\") }, { result := some \"10\", body := Instr.gep (Ty.i 8) (Val.reg \"5\") [{ ty := (Ty.i 64), value := (Val.int 64 (1)) }] }], term := Term.cbr (Val.reg \"9\") \"11\" \"4\" }, { label := \"11\", body := [], term := Term.ret (some ((Val.reg \"5\"))) }] }\n\ntheorem cert_0 (r : Rt) (x n : Nat) (ok : terminated r.mem r.privateBlocks x n = true) :\n    runLocal fn_strchrnul (n+3) (entryState fn_strchrnul [x,0] r) \"entry\" =\n      some (.word (endPtr x n)) :=\n  complete (s := \u27e8\u27e8\"4\",\"11\",\"0\",\"5\",\"6\",\"7\",\"10\"\u27e9,\"1\",\"3\",\"8\",\"9\"\u27e9)\n    rfl rfl rfl rfl (by decide) n ok\n\ntheorem cert_1 : layout 0 = true \u2227 layout 88 = false \u2227\n    runLocal fn_strchrnul 5 (entryState fn_strchrnul [ptrOf 1 0,0] (state 0)) \"entry\" =\n      some (.word (ptrOf 1 2)) \u2227\n    runLocal fn_strchrnul 5 (entryState fn_strchrnul [ptrOf 1 0,0] (state 88)) \"entry\" = none :=\n  by decide +kernel\n",
+    "mutation": {
+      "block": 1,
+      "offset": 2,
+      "before": 0,
+      "after": 88
+    },
+    "replay": "passed",
+    "mutationRejected": true
+  },
+  {
+    "unit": "linux/lib_string.c.ll",
+    "name": "strchr",
+    "args": [
+      18446744073709551616,
+      0
+    ],
+    "expected": 18446744073709551618,
+    "blockBudget": 6,
+    "theoremCount": 1,
+    "general": false,
+    "ssa_sha256": "ca9e721ca2ee3baf2125041960849c2f4df39a866d86654e08f85e6ef3f24dbd",
+    "lean": "import Solver.Certificate.InductiveBound\nimport Solver.Llvm.ReducedProduct\nopen Klean.Llvm Solver.EndToEnd\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\n\nopen Klean.Llvm.Effect Solver.Certificate.InductiveBound.Sentinel\ndef buf (xs : List UInt8) : Data :=\n  { bytes := xs, init := List.replicate xs.length true, poison := List.replicate xs.length false }\ndef state (sentinel : UInt8) : Rt :=\n  { mem := \u27e84, [(3, buf [65,66,0,68,69,70,71,72]), (1, buf [65,66,sentinel,68,69,70,71,72]), (2, buf [0,0,0,0,0,0,0,0])]\u27e9,\n    privateBlocks := [1,2,3] }\ndef layout (b : UInt8) := terminated (state b).mem (state b).privateBlocks (ptrOf 1 0) 2\ndef fn_strchr : Fn := { name := \"strchr\", params := [(\"0\", Ty.ptr), (\"1\", (Ty.i 32))], ret := Ty.ptr, blocks := [{ label := \"entry\", body := [{ result := some \"3\", body := Instr.trunc 32 8 (Val.reg \"1\") }, { result := some \"4\", body := Instr.load (Ty.i 8) (Val.reg \"0\") 0 }, { result := some \"5\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"4\") (Val.reg \"3\") }], term := Term.cbr (Val.reg \"5\") \"14\" \"6\" }, { label := \"6\", body := [{ result := some \"7\", body := Instr.phi (Ty.i 8) [((Val.reg \"12\"), \"10\"), ((Val.reg \"4\"), \"entry\")] }, { result := some \"8\", body := Instr.phi Ty.ptr [((Val.reg \"11\"), \"10\"), ((Val.reg \"0\"), \"entry\")] }, { result := some \"9\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"7\") (Val.int 8 (0)) }], term := Term.cbr (Val.reg \"9\") \"14\" \"10\" }, { label := \"10\", body := [{ result := some \"11\", body := Instr.gep (Ty.i 8) (Val.reg \"8\") [{ ty := (Ty.i 64), value := (Val.int 64 (1)) }] }, { result := some \"12\", body := Instr.load (Ty.i 8) (Val.reg \"11\") 0 }, { result := some \"13\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"12\") (Val.reg \"3\") }], term := Term.cbr (Val.reg \"13\") \"14\" \"6\" }, { label := \"14\", body := [{ result := some \"15\", body := Instr.phi Ty.ptr [((Val.reg \"0\"), \"entry\"), ((Val.reg \"11\"), \"10\"), (Val.null, \"6\")] }], term := Term.ret (some ((Val.reg \"15\"))) }] }\n\ndef observed (b : UInt8) := (runLocalFrame fn_strchr 6 (entryState fn_strchr [18446744073709551616, 0] (state b))).map Prod.snd\ntheorem cert_0 : layout 0 = true \u2227 observed 0 = some (Scalar.word 18446744073709551618) \u2227\n    layout 88 = false \u2227 observed 88 \u2260 some (Scalar.word 18446744073709551618) := by decide +kernel\n",
+    "mutation": {
+      "block": 1,
+      "offset": 2,
+      "before": 0,
+      "after": 88
+    },
+    "replay": "passed",
+    "mutationRejected": true
+  },
+  {
+    "unit": "linux/lib_string.c.ll",
+    "name": "strrchr",
+    "args": [
+      18446744073709551616,
+      0
+    ],
+    "expected": 18446744073709551618,
+    "blockBudget": 5,
+    "theoremCount": 1,
+    "general": false,
+    "ssa_sha256": "04690a7f906d40bcac278e93da6b30ba456cfe90db0ba831aa32ac889b6db2b7",
+    "lean": "import Solver.Certificate.InductiveBound\nimport Solver.Llvm.ReducedProduct\nopen Klean.Llvm Solver.EndToEnd\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\n\nopen Klean.Llvm.Effect Solver.Certificate.InductiveBound.Sentinel\ndef buf (xs : List UInt8) : Data :=\n  { bytes := xs, init := List.replicate xs.length true, poison := List.replicate xs.length false }\ndef state (sentinel : UInt8) : Rt :=\n  { mem := \u27e84, [(3, buf [65,66,0,68,69,70,71,72]), (1, buf [65,66,sentinel,68,69,70,71,72]), (2, buf [0,0,0,0,0,0,0,0])]\u27e9,\n    privateBlocks := [1,2,3] }\ndef layout (b : UInt8) := terminated (state b).mem (state b).privateBlocks (ptrOf 1 0) 2\ndef fn_strrchr : Fn := { name := \"strrchr\", params := [(\"0\", Ty.ptr), (\"1\", (Ty.i 32))], ret := Ty.ptr, blocks := [{ label := \"entry\", body := [{ result := some \"3\", body := Instr.trunc 32 8 (Val.reg \"1\") }], term := Term.br \"4\" }, { label := \"4\", body := [{ result := some \"5\", body := Instr.phi Ty.ptr [((Val.reg \"0\"), \"entry\"), ((Val.reg \"10\"), \"4\")] }, { result := some \"6\", body := Instr.phi Ty.ptr [(Val.null, \"entry\"), ((Val.reg \"9\"), \"4\")] }, { result := some \"7\", body := Instr.load (Ty.i 8) (Val.reg \"5\") 0 }, { result := some \"8\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"7\") (Val.reg \"3\") }, { result := some \"9\", body := Instr.select (Val.reg \"8\") Ty.ptr (Val.reg \"5\") (Val.reg \"6\") }, { result := some \"10\", body := Instr.gep (Ty.i 8) (Val.reg \"5\") [{ ty := (Ty.i 64), value := (Val.int 64 (1)) }] }, { result := some \"11\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"7\") (Val.int 8 (0)) }], term := Term.cbr (Val.reg \"11\") \"12\" \"4\" }, { label := \"12\", body := [], term := Term.ret (some ((Val.reg \"9\"))) }] }\n\ndef observed (b : UInt8) := (runLocalFrame fn_strrchr 5 (entryState fn_strrchr [18446744073709551616, 0] (state b))).map Prod.snd\ntheorem cert_0 : layout 0 = true \u2227 observed 0 = some (Scalar.word 18446744073709551618) \u2227\n    layout 88 = false \u2227 observed 88 \u2260 some (Scalar.word 18446744073709551618) := by decide +kernel\n",
+    "mutation": {
+      "block": 1,
+      "offset": 2,
+      "before": 0,
+      "after": 88
+    },
+    "replay": "passed",
+    "mutationRejected": true
+  },
+  {
+    "unit": "linux/lib_string.c.ll",
+    "name": "strnchr",
+    "args": [
+      18446744073709551616,
+      5,
+      0
+    ],
+    "expected": 18446744073709551618,
+    "blockBudget": 10,
+    "theoremCount": 1,
+    "general": false,
+    "ssa_sha256": "be508ff82fd6ca2baeeaab5db54a02c1d5495bb5c9b15db6492316743776c21f",
+    "lean": "import Solver.Certificate.InductiveBound\nimport Solver.Llvm.ReducedProduct\nopen Klean.Llvm Solver.EndToEnd\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\n\nopen Klean.Llvm.Effect Solver.Certificate.InductiveBound.Sentinel\ndef buf (xs : List UInt8) : Data :=\n  { bytes := xs, init := List.replicate xs.length true, poison := List.replicate xs.length false }\ndef state (sentinel : UInt8) : Rt :=\n  { mem := \u27e84, [(3, buf [65,66,0,68,69,70,71,72]), (1, buf [65,66,sentinel,68,69,70,71,72]), (2, buf [0,0,0,0,0,0,0,0])]\u27e9,\n    privateBlocks := [1,2,3] }\ndef layout (b : UInt8) := terminated (state b).mem (state b).privateBlocks (ptrOf 1 0) 2\ndef fn_strnchr : Fn := { name := \"strnchr\", params := [(\"0\", Ty.ptr), (\"1\", (Ty.i 64)), (\"2\", (Ty.i 32))], ret := Ty.ptr, blocks := [{ label := \"entry\", body := [{ result := some \"4\", body := Instr.trunc 32 8 (Val.reg \"2\") }], term := Term.br \"5\" }, { label := \"5\", body := [{ result := some \"6\", body := Instr.phi Ty.ptr [((Val.reg \"0\"), \"entry\"), ((Val.reg \"14\"), \"13\")] }, { result := some \"7\", body := Instr.phi (Ty.i 64) [((Val.reg \"1\"), \"entry\"), ((Val.reg \"8\"), \"13\")] }, { result := some \"8\", body := Instr.binop (BinOp.add) { nsw := false, nuw := false, exact := false } 64 (Val.reg \"7\") (Val.int 64 (-1)) }, { result := some \"9\", body := Instr.icmp (IcmpPred.eq) 64 (Val.reg \"7\") (Val.int 64 (0)) }], term := Term.cbr (Val.reg \"9\") \"16\" \"10\" }, { label := \"10\", body := [{ result := some \"11\", body := Instr.load (Ty.i 8) (Val.reg \"6\") 0 }, { result := some \"12\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"11\") (Val.reg \"4\") }], term := Term.cbr (Val.reg \"12\") \"16\" \"13\" }, { label := \"13\", body := [{ result := some \"14\", body := Instr.gep (Ty.i 8) (Val.reg \"6\") [{ ty := (Ty.i 64), value := (Val.int 64 (1)) }] }, { result := some \"15\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"11\") (Val.int 8 (0)) }], term := Term.cbr (Val.reg \"15\") \"16\" \"5\" }, { label := \"16\", body := [{ result := some \"17\", body := Instr.phi Ty.ptr [((Val.reg \"6\"), \"10\"), (Val.null, \"13\"), (Val.null, \"5\")] }], term := Term.ret (some ((Val.reg \"17\"))) }] }\n\ndef observed (b : UInt8) := (runLocalFrame fn_strnchr 10 (entryState fn_strnchr [18446744073709551616, 5, 0] (state b))).map Prod.snd\ntheorem cert_0 : layout 0 = true \u2227 observed 0 = some (Scalar.word 18446744073709551618) \u2227\n    layout 88 = false \u2227 observed 88 \u2260 some (Scalar.word 18446744073709551618) := by decide +kernel\n",
+    "mutation": {
+      "block": 1,
+      "offset": 2,
+      "before": 0,
+      "after": 88
+    },
+    "replay": "passed",
+    "mutationRejected": true
+  },
+  {
+    "unit": "linux/lib_string.c.ll",
+    "name": "strnchrnul",
+    "args": [
+      18446744073709551616,
+      5,
+      0
+    ],
+    "expected": 18446744073709551618,
+    "blockBudget": 10,
+    "theoremCount": 1,
+    "general": false,
+    "ssa_sha256": "e33ea1a2ffb4492c02819975476ab26cfd8a25287bedbf7783d543c671e0b385",
+    "lean": "import Solver.Certificate.InductiveBound\nimport Solver.Llvm.ReducedProduct\nopen Klean.Llvm Solver.EndToEnd\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\n\nopen Klean.Llvm.Effect Solver.Certificate.InductiveBound.Sentinel\ndef buf (xs : List UInt8) : Data :=\n  { bytes := xs, init := List.replicate xs.length true, poison := List.replicate xs.length false }\ndef state (sentinel : UInt8) : Rt :=\n  { mem := \u27e84, [(3, buf [65,66,0,68,69,70,71,72]), (1, buf [65,66,sentinel,68,69,70,71,72]), (2, buf [0,0,0,0,0,0,0,0])]\u27e9,\n    privateBlocks := [1,2,3] }\ndef layout (b : UInt8) := terminated (state b).mem (state b).privateBlocks (ptrOf 1 0) 2\ndef fn_strnchrnul : Fn := { name := \"strnchrnul\", params := [(\"0\", Ty.ptr), (\"1\", (Ty.i 64)), (\"2\", (Ty.i 32))], ret := Ty.ptr, blocks := [{ label := \"entry\", body := [{ result := some \"4\", body := Instr.icmp (IcmpPred.eq) 64 (Val.reg \"1\") (Val.int 64 (0)) }], term := Term.cbr (Val.reg \"4\") \"19\" \"5\" }, { label := \"5\", body := [{ result := some \"6\", body := Instr.trunc 32 8 (Val.reg \"2\") }, { result := some \"7\", body := Instr.gep (Ty.i 8) (Val.reg \"0\") [{ ty := (Ty.i 64), value := (Val.reg \"1\") }] }], term := Term.br \"8\" }, { label := \"8\", body := [{ result := some \"9\", body := Instr.phi (Ty.i 64) [((Val.reg \"1\"), \"5\"), ((Val.reg \"16\"), \"15\")] }, { result := some \"10\", body := Instr.phi Ty.ptr [((Val.reg \"0\"), \"5\"), ((Val.reg \"17\"), \"15\")] }, { result := some \"11\", body := Instr.load (Ty.i 8) (Val.reg \"10\") 0 }, { result := some \"12\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"11\") (Val.int 8 (0)) }, { result := some \"13\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"11\") (Val.reg \"6\") }, { result := some \"14\", body := Instr.binop (BinOp.or) { nsw := false, nuw := false, exact := false } 1 (Val.reg \"12\") (Val.reg \"13\") }], term := Term.cbr (Val.reg \"14\") \"19\" \"15\" }, { label := \"15\", body := [{ result := some \"16\", body := Instr.binop (BinOp.add) { nsw := false, nuw := false, exact := false } 64 (Val.reg \"9\") (Val.int 64 (-1)) }, { result := some \"17\", body := Instr.gep (Ty.i 8) (Val.reg \"10\") [{ ty := (Ty.i 64), value := (Val.int 64 (1)) }] }, { result := some \"18\", body := Instr.icmp (IcmpPred.eq) 64 (Val.reg \"16\") (Val.int 64 (0)) }], term := Term.cbr (Val.reg \"18\") \"19\" \"8\" }, { label := \"19\", body := [{ result := some \"20\", body := Instr.phi Ty.ptr [((Val.reg \"0\"), \"entry\"), ((Val.reg \"10\"), \"8\"), ((Val.reg \"7\"), \"15\")] }], term := Term.ret (some ((Val.reg \"20\"))) }] }\n\ndef observed (b : UInt8) := (runLocalFrame fn_strnchrnul 10 (entryState fn_strnchrnul [18446744073709551616, 5, 0] (state b))).map Prod.snd\ntheorem cert_0 : layout 0 = true \u2227 observed 0 = some (Scalar.word 18446744073709551618) \u2227\n    layout 88 = false \u2227 observed 88 \u2260 some (Scalar.word 18446744073709551618) := by decide +kernel\n",
+    "mutation": {
+      "block": 1,
+      "offset": 2,
+      "before": 0,
+      "after": 88
+    },
+    "replay": "passed",
+    "mutationRejected": true
+  },
+  {
+    "unit": "linux/lib_string.c.ll",
+    "name": "memchr",
+    "args": [
+      18446744073709551616,
+      0,
+      5
+    ],
+    "expected": 18446744073709551618,
+    "blockBudget": 10,
+    "theoremCount": 1,
+    "general": false,
+    "ssa_sha256": "a680c94f55162af9c7ccabdfce08a35bed1238c0693e7455fb5afb96d4a736b1",
+    "lean": "import Solver.Certificate.InductiveBound\nimport Solver.Llvm.ReducedProduct\nopen Klean.Llvm Solver.EndToEnd\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\n\nopen Klean.Llvm.Effect Solver.Certificate.InductiveBound.Sentinel\ndef buf (xs : List UInt8) : Data :=\n  { bytes := xs, init := List.replicate xs.length true, poison := List.replicate xs.length false }\ndef state (sentinel : UInt8) : Rt :=\n  { mem := \u27e84, [(3, buf [65,66,0,68,69,70,71,72]), (1, buf [65,66,sentinel,68,69,70,71,72]), (2, buf [0,0,0,0,0,0,0,0])]\u27e9,\n    privateBlocks := [1,2,3] }\ndef layout (b : UInt8) := terminated (state b).mem (state b).privateBlocks (ptrOf 1 0) 2\ndef fn_memchr : Fn := { name := \"memchr\", params := [(\"0\", Ty.ptr), (\"1\", (Ty.i 32)), (\"2\", (Ty.i 64))], ret := Ty.ptr, blocks := [{ label := \"entry\", body := [{ result := some \"4\", body := Instr.trunc 32 8 (Val.reg \"1\") }], term := Term.br \"5\" }, { label := \"5\", body := [{ result := some \"6\", body := Instr.phi (Ty.i 64) [((Val.reg \"2\"), \"entry\"), ((Val.reg \"10\"), \"9\")] }, { result := some \"7\", body := Instr.phi Ty.ptr [((Val.reg \"0\"), \"entry\"), ((Val.reg \"11\"), \"9\")] }, { result := some \"8\", body := Instr.icmp (IcmpPred.eq) 64 (Val.reg \"6\") (Val.int 64 (0)) }], term := Term.cbr (Val.reg \"8\") \"14\" \"9\" }, { label := \"9\", body := [{ result := some \"10\", body := Instr.binop (BinOp.add) { nsw := false, nuw := false, exact := false } 64 (Val.reg \"6\") (Val.int 64 (-1)) }, { result := some \"11\", body := Instr.gep (Ty.i 8) (Val.reg \"7\") [{ ty := (Ty.i 64), value := (Val.int 64 (1)) }] }, { result := some \"12\", body := Instr.load (Ty.i 8) (Val.reg \"7\") 0 }, { result := some \"13\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"12\") (Val.reg \"4\") }], term := Term.cbr (Val.reg \"13\") \"14\" \"5\" }, { label := \"14\", body := [{ result := some \"15\", body := Instr.phi Ty.ptr [((Val.reg \"7\"), \"9\"), (Val.null, \"5\")] }], term := Term.ret (some ((Val.reg \"15\"))) }] }\n\ndef observed (b : UInt8) := (runLocalFrame fn_memchr 10 (entryState fn_memchr [18446744073709551616, 0, 5] (state b))).map Prod.snd\ntheorem cert_0 : layout 0 = true \u2227 observed 0 = some (Scalar.word 18446744073709551618) \u2227\n    layout 88 = false \u2227 observed 88 \u2260 some (Scalar.word 18446744073709551618) := by decide +kernel\n",
+    "mutation": {
+      "block": 1,
+      "offset": 2,
+      "before": 0,
+      "after": 88
+    },
+    "replay": "passed",
+    "mutationRejected": true
+  },
+  {
+    "unit": "linux/lib_string.c.ll",
+    "name": "memscan",
+    "args": [
+      18446744073709551616,
+      0,
+      5
+    ],
+    "expected": 18446744073709551618,
+    "blockBudget": 10,
+    "theoremCount": 1,
+    "general": false,
+    "ssa_sha256": "1f1783810eeb23a434d6681d257fe465a627118bfb3b41bce9fe64fc3cc3505a",
+    "lean": "import Solver.Certificate.InductiveBound\nimport Solver.Llvm.ReducedProduct\nopen Klean.Llvm Solver.EndToEnd\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\n\nopen Klean.Llvm.Effect Solver.Certificate.InductiveBound.Sentinel\ndef buf (xs : List UInt8) : Data :=\n  { bytes := xs, init := List.replicate xs.length true, poison := List.replicate xs.length false }\ndef state (sentinel : UInt8) : Rt :=\n  { mem := \u27e84, [(3, buf [65,66,0,68,69,70,71,72]), (1, buf [65,66,sentinel,68,69,70,71,72]), (2, buf [0,0,0,0,0,0,0,0])]\u27e9,\n    privateBlocks := [1,2,3] }\ndef layout (b : UInt8) := terminated (state b).mem (state b).privateBlocks (ptrOf 1 0) 2\ndef fn_memscan : Fn := { name := \"memscan\", params := [(\"0\", Ty.ptr), (\"1\", (Ty.i 32)), (\"2\", (Ty.i 64))], ret := Ty.ptr, blocks := [{ label := \"entry\", body := [{ result := some \"4\", body := Instr.icmp (IcmpPred.eq) 64 (Val.reg \"2\") (Val.int 64 (0)) }], term := Term.cbr (Val.reg \"4\") \"17\" \"5\" }, { label := \"5\", body := [{ result := some \"6\", body := Instr.trunc 32 8 (Val.reg \"1\") }, { result := some \"7\", body := Instr.gep (Ty.i 8) (Val.reg \"0\") [{ ty := (Ty.i 64), value := (Val.reg \"2\") }] }], term := Term.br \"8\" }, { label := \"8\", body := [{ result := some \"9\", body := Instr.phi Ty.ptr [((Val.reg \"0\"), \"5\"), ((Val.reg \"14\"), \"13\")] }, { result := some \"10\", body := Instr.phi (Ty.i 64) [((Val.reg \"2\"), \"5\"), ((Val.reg \"15\"), \"13\")] }, { result := some \"11\", body := Instr.load (Ty.i 8) (Val.reg \"9\") 0 }, { result := some \"12\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"11\") (Val.reg \"6\") }], term := Term.cbr (Val.reg \"12\") \"17\" \"13\" }, { label := \"13\", body := [{ result := some \"14\", body := Instr.gep (Ty.i 8) (Val.reg \"9\") [{ ty := (Ty.i 64), value := (Val.int 64 (1)) }] }, { result := some \"15\", body := Instr.binop (BinOp.add) { nsw := false, nuw := false, exact := false } 64 (Val.reg \"10\") (Val.int 64 (-1)) }, { result := some \"16\", body := Instr.icmp (IcmpPred.eq) 64 (Val.reg \"15\") (Val.int 64 (0)) }], term := Term.cbr (Val.reg \"16\") \"17\" \"8\" }, { label := \"17\", body := [{ result := some \"18\", body := Instr.phi Ty.ptr [((Val.reg \"0\"), \"entry\"), ((Val.reg \"7\"), \"13\"), ((Val.reg \"9\"), \"8\")] }], term := Term.ret (some ((Val.reg \"18\"))) }] }\n\ndef observed (b : UInt8) := (runLocalFrame fn_memscan 10 (entryState fn_memscan [18446744073709551616, 0, 5] (state b))).map Prod.snd\ntheorem cert_0 : layout 0 = true \u2227 observed 0 = some (Scalar.word 18446744073709551618) \u2227\n    layout 88 = false \u2227 observed 88 \u2260 some (Scalar.word 18446744073709551618) := by decide +kernel\n",
+    "mutation": {
+      "block": 1,
+      "offset": 2,
+      "before": 0,
+      "after": 88
+    },
+    "replay": "passed",
+    "mutationRejected": true
+  },
+  {
+    "unit": "linux/lib_string.c.ll",
+    "name": "strcpy",
+    "args": [
+      36893488147419103232,
+      18446744073709551616
+    ],
+    "expected": 36893488147419103232,
+    "blockBudget": 5,
+    "theoremCount": 1,
+    "general": false,
+    "ssa_sha256": "25ead8141da1996090cee7e4612f3a53c3027c2cfa6cdfd11ab2ff09e1769106",
+    "lean": "import Solver.Certificate.InductiveBound\nimport Solver.Llvm.ReducedProduct\nopen Klean.Llvm Solver.EndToEnd\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\n\nopen Klean.Llvm.Effect Solver.Certificate.InductiveBound.Sentinel\ndef buf (xs : List UInt8) : Data :=\n  { bytes := xs, init := List.replicate xs.length true, poison := List.replicate xs.length false }\ndef state (sentinel : UInt8) : Rt :=\n  { mem := \u27e84, [(3, buf [65,66,0,68,69,70,71,72]), (1, buf [65,66,sentinel,68,69,70,71,72]), (2, buf [0,0,0,0,0,0,0,0])]\u27e9,\n    privateBlocks := [1,2,3] }\ndef layout (b : UInt8) := terminated (state b).mem (state b).privateBlocks (ptrOf 1 0) 2\ndef fn_strcpy : Fn := { name := \"strcpy\", params := [(\"0\", Ty.ptr), (\"1\", Ty.ptr)], ret := Ty.ptr, blocks := [{ label := \"entry\", body := [], term := Term.br \"3\" }, { label := \"3\", body := [{ result := some \"4\", body := Instr.phi Ty.ptr [((Val.reg \"1\"), \"entry\"), ((Val.reg \"6\"), \"3\")] }, { result := some \"5\", body := Instr.phi Ty.ptr [((Val.reg \"0\"), \"entry\"), ((Val.reg \"8\"), \"3\")] }, { result := some \"6\", body := Instr.gep (Ty.i 8) (Val.reg \"4\") [{ ty := (Ty.i 64), value := (Val.int 64 (1)) }] }, { result := some \"7\", body := Instr.load (Ty.i 8) (Val.reg \"4\") 0 }, { result := some \"8\", body := Instr.gep (Ty.i 8) (Val.reg \"5\") [{ ty := (Ty.i 64), value := (Val.int 64 (1)) }] }, { result := none, body := Instr.store (Ty.i 8) (Val.reg \"5\") (Val.reg \"7\") 0 }, { result := some \"9\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"7\") (Val.int 8 (0)) }], term := Term.cbr (Val.reg \"9\") \"10\" \"3\" }, { label := \"10\", body := [], term := Term.ret (some ((Val.reg \"0\"))) }] }\n\ndef observed (b : UInt8) := (runLocalFrame fn_strcpy 5 (entryState fn_strcpy [36893488147419103232, 18446744073709551616] (state b))).map (fun p => (p.2, p.1.rt.mem.bytesOf 2))\ntheorem cert_0 : layout 0 = true \u2227 observed 0 = some (Scalar.word 36893488147419103232, [65,66,0,0,0,0,0,0]) \u2227\n    layout 88 = false \u2227 observed 88 \u2260 some (Scalar.word 36893488147419103232, [65,66,0,0,0,0,0,0]) := by decide +kernel\n",
+    "mutation": {
+      "block": 1,
+      "offset": 2,
+      "before": 0,
+      "after": 88
+    },
+    "replay": "passed",
+    "mutationRejected": true
+  },
+  {
+    "unit": "linux/lib_string.c.ll",
+    "name": "stpcpy",
+    "args": [
+      36893488147419103232,
+      18446744073709551616
+    ],
+    "expected": 36893488147419103234,
+    "blockBudget": 5,
+    "theoremCount": 1,
+    "general": false,
+    "ssa_sha256": "e7d114628f8de3ccfa121254e6f9ae156443955213f1949056b5b31e6dd22f89",
+    "lean": "import Solver.Certificate.InductiveBound\nimport Solver.Llvm.ReducedProduct\nopen Klean.Llvm Solver.EndToEnd\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\n\nopen Klean.Llvm.Effect Solver.Certificate.InductiveBound.Sentinel\ndef buf (xs : List UInt8) : Data :=\n  { bytes := xs, init := List.replicate xs.length true, poison := List.replicate xs.length false }\ndef state (sentinel : UInt8) : Rt :=\n  { mem := \u27e84, [(3, buf [65,66,0,68,69,70,71,72]), (1, buf [65,66,sentinel,68,69,70,71,72]), (2, buf [0,0,0,0,0,0,0,0])]\u27e9,\n    privateBlocks := [1,2,3] }\ndef layout (b : UInt8) := terminated (state b).mem (state b).privateBlocks (ptrOf 1 0) 2\ndef fn_stpcpy : Fn := { name := \"stpcpy\", params := [(\"0\", Ty.ptr), (\"1\", Ty.ptr)], ret := Ty.ptr, blocks := [{ label := \"entry\", body := [], term := Term.br \"3\" }, { label := \"3\", body := [{ result := some \"4\", body := Instr.phi Ty.ptr [((Val.reg \"0\"), \"entry\"), ((Val.reg \"8\"), \"3\")] }, { result := some \"5\", body := Instr.phi Ty.ptr [((Val.reg \"1\"), \"entry\"), ((Val.reg \"6\"), \"3\")] }, { result := some \"6\", body := Instr.gep (Ty.i 8) (Val.reg \"5\") [{ ty := (Ty.i 64), value := (Val.int 64 (1)) }] }, { result := some \"7\", body := Instr.load (Ty.i 8) (Val.reg \"5\") 0 }, { result := some \"8\", body := Instr.gep (Ty.i 8) (Val.reg \"4\") [{ ty := (Ty.i 64), value := (Val.int 64 (1)) }] }, { result := none, body := Instr.store (Ty.i 8) (Val.reg \"4\") (Val.reg \"7\") 0 }, { result := some \"9\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"7\") (Val.int 8 (0)) }], term := Term.cbr (Val.reg \"9\") \"10\" \"3\" }, { label := \"10\", body := [], term := Term.ret (some ((Val.reg \"4\"))) }] }\n\ndef observed (b : UInt8) := (runLocalFrame fn_stpcpy 5 (entryState fn_stpcpy [36893488147419103232, 18446744073709551616] (state b))).map (fun p => (p.2, p.1.rt.mem.bytesOf 2))\ntheorem cert_0 : layout 0 = true \u2227 observed 0 = some (Scalar.word 36893488147419103234, [65,66,0,0,0,0,0,0]) \u2227\n    layout 88 = false \u2227 observed 88 \u2260 some (Scalar.word 36893488147419103234, [65,66,0,0,0,0,0,0]) := by decide +kernel\n",
+    "mutation": {
+      "block": 1,
+      "offset": 2,
+      "before": 0,
+      "after": 88
+    },
+    "replay": "passed",
+    "mutationRejected": true
+  },
+  {
+    "unit": "linux/lib_string.c.ll",
+    "name": "strcat",
+    "args": [
+      36893488147419103232,
+      18446744073709551616
+    ],
+    "expected": 36893488147419103232,
+    "blockBudget": 6,
+    "theoremCount": 1,
+    "general": false,
+    "ssa_sha256": "24df763d7648899448a3398bce4ffef3836c1c7ea8498f6393c2ae8c501b528b",
+    "lean": "import Solver.Certificate.InductiveBound\nimport Solver.Llvm.ReducedProduct\nopen Klean.Llvm Solver.EndToEnd\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\n\nopen Klean.Llvm.Effect Solver.Certificate.InductiveBound.Sentinel\ndef buf (xs : List UInt8) : Data :=\n  { bytes := xs, init := List.replicate xs.length true, poison := List.replicate xs.length false }\ndef state (sentinel : UInt8) : Rt :=\n  { mem := \u27e84, [(3, buf [65,66,0,68,69,70,71,72]), (1, buf [65,66,sentinel,68,69,70,71,72]), (2, buf [0,0,0,0,0,0,0,0])]\u27e9,\n    privateBlocks := [1,2,3] }\ndef layout (b : UInt8) := terminated (state b).mem (state b).privateBlocks (ptrOf 1 0) 2\ndef fn_strcat : Fn := { name := \"strcat\", params := [(\"0\", Ty.ptr), (\"1\", Ty.ptr)], ret := Ty.ptr, blocks := [{ label := \"entry\", body := [], term := Term.br \"3\" }, { label := \"3\", body := [{ result := some \"4\", body := Instr.phi Ty.ptr [((Val.reg \"0\"), \"entry\"), ((Val.reg \"7\"), \"3\")] }, { result := some \"5\", body := Instr.load (Ty.i 8) (Val.reg \"4\") 0 }, { result := some \"6\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"5\") (Val.int 8 (0)) }, { result := some \"7\", body := Instr.gep (Ty.i 8) (Val.reg \"4\") [{ ty := (Ty.i 64), value := (Val.int 64 (1)) }] }], term := Term.cbr (Val.reg \"6\") \"8\" \"3\" }, { label := \"8\", body := [{ result := some \"9\", body := Instr.phi Ty.ptr [((Val.reg \"11\"), \"8\"), ((Val.reg \"1\"), \"3\")] }, { result := some \"10\", body := Instr.phi Ty.ptr [((Val.reg \"13\"), \"8\"), ((Val.reg \"4\"), \"3\")] }, { result := some \"11\", body := Instr.gep (Ty.i 8) (Val.reg \"9\") [{ ty := (Ty.i 64), value := (Val.int 64 (1)) }] }, { result := some \"12\", body := Instr.load (Ty.i 8) (Val.reg \"9\") 0 }, { result := some \"13\", body := Instr.gep (Ty.i 8) (Val.reg \"10\") [{ ty := (Ty.i 64), value := (Val.int 64 (1)) }] }, { result := none, body := Instr.store (Ty.i 8) (Val.reg \"10\") (Val.reg \"12\") 0 }, { result := some \"14\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"12\") (Val.int 8 (0)) }], term := Term.cbr (Val.reg \"14\") \"15\" \"8\" }, { label := \"15\", body := [], term := Term.ret (some ((Val.reg \"0\"))) }] }\n\ndef observed (b : UInt8) := (runLocalFrame fn_strcat 6 (entryState fn_strcat [36893488147419103232, 18446744073709551616] (state b))).map (fun p => (p.2, p.1.rt.mem.bytesOf 2))\ntheorem cert_0 : layout 0 = true \u2227 observed 0 = some (Scalar.word 36893488147419103232, [65,66,0,0,0,0,0,0]) \u2227\n    layout 88 = false \u2227 observed 88 \u2260 some (Scalar.word 36893488147419103232, [65,66,0,0,0,0,0,0]) := by decide +kernel\n",
+    "mutation": {
+      "block": 1,
+      "offset": 2,
+      "before": 0,
+      "after": 88
+    },
+    "replay": "passed",
+    "mutationRejected": true
+  },
+  {
+    "unit": "linux/lib_string.c.ll",
+    "name": "strcmp",
+    "args": [
+      18446744073709551616,
+      55340232221128654848
+    ],
+    "expected": 0,
+    "blockBudget": 9,
+    "theoremCount": 1,
+    "general": false,
+    "ssa_sha256": "f075029fe66fc2ad57bd77da7ef1c379ca57d3006e1e17bc980e58532ebf6514",
+    "lean": "import Solver.Certificate.InductiveBound\nimport Solver.Llvm.ReducedProduct\nopen Klean.Llvm Solver.EndToEnd\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\n\nopen Klean.Llvm.Effect Solver.Certificate.InductiveBound.Sentinel\ndef buf (xs : List UInt8) : Data :=\n  { bytes := xs, init := List.replicate xs.length true, poison := List.replicate xs.length false }\ndef state (sentinel : UInt8) : Rt :=\n  { mem := \u27e84, [(3, buf [65,66,0,68,69,70,71,72]), (1, buf [65,66,sentinel,68,69,70,71,72]), (2, buf [0,0,0,0,0,0,0,0])]\u27e9,\n    privateBlocks := [1,2,3] }\ndef layout (b : UInt8) := terminated (state b).mem (state b).privateBlocks (ptrOf 1 0) 2\ndef fn_strcmp : Fn := { name := \"strcmp\", params := [(\"0\", Ty.ptr), (\"1\", Ty.ptr)], ret := (Ty.i 32), blocks := [{ label := \"entry\", body := [], term := Term.br \"3\" }, { label := \"3\", body := [{ result := some \"4\", body := Instr.phi Ty.ptr [((Val.reg \"0\"), \"entry\"), ((Val.reg \"14\"), \"12\")] }, { result := some \"5\", body := Instr.phi Ty.ptr [((Val.reg \"1\"), \"entry\"), ((Val.reg \"13\"), \"12\")] }, { result := some \"6\", body := Instr.load (Ty.i 8) (Val.reg \"4\") 0 }, { result := some \"7\", body := Instr.load (Ty.i 8) (Val.reg \"5\") 0 }, { result := some \"8\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"6\") (Val.reg \"7\") }], term := Term.cbr (Val.reg \"8\") \"12\" \"9\" }, { label := \"9\", body := [{ result := some \"10\", body := Instr.icmp (IcmpPred.ult) 8 (Val.reg \"6\") (Val.reg \"7\") }, { result := some \"11\", body := Instr.select (Val.reg \"10\") (Ty.i 32) (Val.int 64 (-1)) (Val.int 64 (1)) }], term := Term.br \"16\" }, { label := \"12\", body := [{ result := some \"13\", body := Instr.gep (Ty.i 8) (Val.reg \"5\") [{ ty := (Ty.i 64), value := (Val.int 64 (1)) }] }, { result := some \"14\", body := Instr.gep (Ty.i 8) (Val.reg \"4\") [{ ty := (Ty.i 64), value := (Val.int 64 (1)) }] }, { result := some \"15\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"6\") (Val.int 8 (0)) }], term := Term.cbr (Val.reg \"15\") \"16\" \"3\" }, { label := \"16\", body := [{ result := some \"17\", body := Instr.phi (Ty.i 32) [((Val.reg \"11\"), \"9\"), ((Val.int 64 (0)), \"12\")] }], term := Term.ret (some ((Val.reg \"17\"))) }] }\n\ndef observed (b : UInt8) := (runLocalFrame fn_strcmp 9 (entryState fn_strcmp [18446744073709551616, 55340232221128654848] (state b))).map Prod.snd\ntheorem cert_0 : layout 0 = true \u2227 observed 0 = some (Scalar.word 0) \u2227\n    layout 88 = false \u2227 observed 88 \u2260 some (Scalar.word 0) := by decide +kernel\n",
+    "mutation": {
+      "block": 1,
+      "offset": 2,
+      "before": 0,
+      "after": 88
+    },
+    "replay": "passed",
+    "mutationRejected": true
+  },
+  {
+    "unit": "linux/lib_string.c.ll",
+    "name": "strncmp",
+    "args": [
+      18446744073709551616,
+      55340232221128654848,
+      5
+    ],
+    "expected": 0,
+    "blockBudget": 9,
+    "theoremCount": 1,
+    "general": false,
+    "ssa_sha256": "eaccddcb6d78b0e359bddc53f0cd998e8b2ca7a0d8e1239d4092f02e6c083b3e",
+    "lean": "import Solver.Certificate.InductiveBound\nimport Solver.Llvm.ReducedProduct\nopen Klean.Llvm Solver.EndToEnd\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\n\nopen Klean.Llvm.Effect Solver.Certificate.InductiveBound.Sentinel\ndef buf (xs : List UInt8) : Data :=\n  { bytes := xs, init := List.replicate xs.length true, poison := List.replicate xs.length false }\ndef state (sentinel : UInt8) : Rt :=\n  { mem := \u27e84, [(3, buf [65,66,0,68,69,70,71,72]), (1, buf [65,66,sentinel,68,69,70,71,72]), (2, buf [0,0,0,0,0,0,0,0])]\u27e9,\n    privateBlocks := [1,2,3] }\ndef layout (b : UInt8) := terminated (state b).mem (state b).privateBlocks (ptrOf 1 0) 2\ndef fn_strncmp : Fn := { name := \"strncmp\", params := [(\"0\", Ty.ptr), (\"1\", Ty.ptr), (\"2\", (Ty.i 64))], ret := (Ty.i 32), blocks := [{ label := \"entry\", body := [{ result := some \"4\", body := Instr.icmp (IcmpPred.eq) 64 (Val.reg \"2\") (Val.int 64 (0)) }], term := Term.cbr (Val.reg \"4\") \"22\" \"5\" }, { label := \"5\", body := [{ result := some \"6\", body := Instr.phi (Ty.i 64) [((Val.reg \"17\"), \"15\"), ((Val.reg \"2\"), \"entry\")] }, { result := some \"7\", body := Instr.phi Ty.ptr [((Val.reg \"18\"), \"15\"), ((Val.reg \"1\"), \"entry\")] }, { result := some \"8\", body := Instr.phi Ty.ptr [((Val.reg \"19\"), \"15\"), ((Val.reg \"0\"), \"entry\")] }, { result := some \"9\", body := Instr.load (Ty.i 8) (Val.reg \"8\") 0 }, { result := some \"10\", body := Instr.load (Ty.i 8) (Val.reg \"7\") 0 }, { result := some \"11\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"9\") (Val.reg \"10\") }], term := Term.cbr (Val.reg \"11\") \"15\" \"12\" }, { label := \"12\", body := [{ result := some \"13\", body := Instr.icmp (IcmpPred.ult) 8 (Val.reg \"9\") (Val.reg \"10\") }, { result := some \"14\", body := Instr.select (Val.reg \"13\") (Ty.i 32) (Val.int 64 (-1)) (Val.int 64 (1)) }], term := Term.br \"22\" }, { label := \"15\", body := [{ result := some \"16\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"9\") (Val.int 8 (0)) }, { result := some \"17\", body := Instr.binop (BinOp.add) { nsw := false, nuw := false, exact := false } 64 (Val.reg \"6\") (Val.int 64 (-1)) }, { result := some \"18\", body := Instr.gep (Ty.i 8) (Val.reg \"7\") [{ ty := (Ty.i 64), value := (Val.int 64 (1)) }] }, { result := some \"19\", body := Instr.gep (Ty.i 8) (Val.reg \"8\") [{ ty := (Ty.i 64), value := (Val.int 64 (1)) }] }, { result := some \"20\", body := Instr.icmp (IcmpPred.eq) 64 (Val.reg \"17\") (Val.int 64 (0)) }, { result := some \"21\", body := Instr.select (Val.reg \"16\") (Ty.i 1) (Val.int 64 1) (Val.reg \"20\") }], term := Term.cbr (Val.reg \"21\") \"22\" \"5\" }, { label := \"22\", body := [{ result := some \"23\", body := Instr.phi (Ty.i 32) [((Val.reg \"14\"), \"12\"), ((Val.int 64 (0)), \"entry\"), ((Val.int 64 (0)), \"15\")] }], term := Term.ret (some ((Val.reg \"23\"))) }] }\n\ndef observed (b : UInt8) := (runLocalFrame fn_strncmp 9 (entryState fn_strncmp [18446744073709551616, 55340232221128654848, 5] (state b))).map Prod.snd\ntheorem cert_0 : layout 0 = true \u2227 observed 0 = some (Scalar.word 0) \u2227\n    layout 88 = false \u2227 observed 88 \u2260 some (Scalar.word 0) := by decide +kernel\n",
+    "mutation": {
+      "block": 1,
+      "offset": 2,
+      "before": 0,
+      "after": 88
+    },
+    "replay": "passed",
+    "mutationRejected": true
+  },
+  {
+    "unit": "linux/lib_string.c.ll",
+    "name": "strlen",
+    "general": true,
+    "exitOnly": true,
+    "theoremCount": 1,
+    "plan": {
+      "head": "2",
+      "exit": "7",
+      "rows": "\u27e8\"2\", \"7\", \"0\", \"3\", \"4\", \"5\", \"6\"\u27e9"
+    },
+    "lean": "import Solver.Certificate.InductiveBound\nimport Solver.Llvm.ReducedProduct\nopen Klean.Llvm Solver.EndToEnd\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\ndef fn_strlen : Fn := { name := \"strlen\", params := [(\"0\", Ty.ptr)], ret := (Ty.i 64), blocks := [{ label := \"entry\", body := [], term := Term.br \"2\" }, { label := \"2\", body := [{ result := some \"3\", body := Instr.phi Ty.ptr [((Val.reg \"0\"), \"entry\"), ((Val.reg \"6\"), \"2\")] }, { result := some \"4\", body := Instr.load (Ty.i 8) (Val.reg \"3\") 0 }, { result := some \"5\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"4\") (Val.int 8 (0)) }, { result := some \"6\", body := Instr.gep (Ty.i 8) (Val.reg \"3\") [{ ty := (Ty.i 64), value := (Val.int 64 (1)) }] }], term := Term.cbr (Val.reg \"5\") \"7\" \"2\" }, { label := \"7\", body := [{ result := some \"8\", body := Instr.ptrtoint 64 (Val.reg \"3\") }, { result := some \"9\", body := Instr.ptrtoint 64 (Val.reg \"0\") }, { result := some \"10\", body := Instr.binop (BinOp.sub) { nsw := false, nuw := false, exact := false } 64 (Val.reg \"8\") (Val.reg \"9\") }], term := Term.ret (some ((Val.reg \"10\"))) }] }\ntheorem cert_0 : Solver.Certificate.InductiveBound.Sentinel.Verified fn_strlen \"2\" \"7\" := Solver.Certificate.InductiveBound.Sentinel.verified (w := \u27e8\"2\", \"7\", \"0\", \"3\", \"4\", \"5\", \"6\"\u27e9) rfl rfl rfl \u27e8by decide, by decide, by decide, by decide\u27e9 (by decide)\n",
+    "replay": "passed",
+    "ssa_sha256": "1091aa493efd59b9355364840c5c2b97bd96702e8b3c365665948d49e14e43c1"
+  },
+  {
+    "unit": "linux/arch_x86_boot_compressed_string.c.ll",
+    "name": "strlen",
+    "general": true,
+    "exitOnly": true,
+    "theoremCount": 1,
+    "plan": {
+      "head": "2",
+      "exit": "7",
+      "rows": "\u27e8\"2\", \"7\", \"0\", \"3\", \"4\", \"5\", \"6\"\u27e9"
+    },
+    "lean": "import Solver.Certificate.InductiveBound\nimport Solver.Llvm.ReducedProduct\nopen Klean.Llvm Solver.EndToEnd\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\ndef fn_strlen : Fn := { name := \"strlen\", params := [(\"0\", Ty.ptr)], ret := (Ty.i 64), blocks := [{ label := \"entry\", body := [], term := Term.br \"2\" }, { label := \"2\", body := [{ result := some \"3\", body := Instr.phi Ty.ptr [((Val.reg \"0\"), \"entry\"), ((Val.reg \"6\"), \"2\")] }, { result := some \"4\", body := Instr.load (Ty.i 8) (Val.reg \"3\") 0 }, { result := some \"5\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"4\") (Val.int 8 (0)) }, { result := some \"6\", body := Instr.gep (Ty.i 8) (Val.reg \"3\") [{ ty := (Ty.i 64), value := (Val.int 64 (1)) }] }], term := Term.cbr (Val.reg \"5\") \"7\" \"2\" }, { label := \"7\", body := [{ result := some \"8\", body := Instr.ptrtoint 64 (Val.reg \"3\") }, { result := some \"9\", body := Instr.ptrtoint 64 (Val.reg \"0\") }, { result := some \"10\", body := Instr.binop (BinOp.sub) { nsw := false, nuw := false, exact := false } 64 (Val.reg \"8\") (Val.reg \"9\") }], term := Term.ret (some ((Val.reg \"10\"))) }] }\ntheorem cert_0 : Solver.Certificate.InductiveBound.Sentinel.Verified fn_strlen \"2\" \"7\" := Solver.Certificate.InductiveBound.Sentinel.verified (w := \u27e8\"2\", \"7\", \"0\", \"3\", \"4\", \"5\", \"6\"\u27e9) rfl rfl rfl \u27e8by decide, by decide, by decide, by decide\u27e9 (by decide)\n",
+    "replay": "passed",
+    "ssa_sha256": "1091aa493efd59b9355364840c5c2b97bd96702e8b3c365665948d49e14e43c1"
+  }
+]

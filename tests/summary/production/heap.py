@@ -86,6 +86,21 @@ def run(ir):
                              ssa_sha256=sha256(body.encode()).hexdigest(), lean=code,
                              mutation=dict(block=1, offset=2, before=0, after=88),
                              replay="passed", mutationRejected=True))
+    # Preserve the two earlier exit-only claims at their original granularity.
+    for unit in (UNIT, "linux/arch_x86_boot_compressed_string.c.ll"):
+        functions = rp.extract.iter_functions((ir / unit).read_text())
+        fn = next(v for v in functions if v["name"] == "strlen")
+        scan = forward.sentinel_plan(fn)
+        body = rp.declaration(fn)
+        ns = "Solver.Certificate.InductiveBound.Sentinel"
+        code = (forward.HEADER + body +
+                f'theorem cert_0 : {ns}.Verified fn_strlen "{scan["head"]}" "{scan["exit"]}" := '
+                f'{ns}.verified (w := {scan["rows"]}) rfl rfl rfl '
+                '⟨by decide, by decide, by decide, by decide⟩ (by decide)\n')
+        rp.cache.run_lean(code, 1, 4096)
+        receipts.append(dict(unit=unit, name="strlen", general=True, exitOnly=True,
+                             theoremCount=1, plan=scan, lean=code, replay="passed",
+                             ssa_sha256=sha256(body.encode()).hexdigest()))
     (HERE / "heap.json").write_text(json.dumps(receipts, indent=2) + "\n")
 
 

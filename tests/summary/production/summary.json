@@ -1,0 +1,119 @@
+{
+  "loopVisits": 0,
+  "inventory": {
+    "busybox": {
+      "files": 148,
+      "extracted": 676,
+      "cyclic": 224
+    },
+    "linux": {
+      "files": 773,
+      "extracted": 16979,
+      "cyclic": 4425
+    },
+    "musl": {
+      "files": 1317,
+      "extracted": 1843,
+      "cyclic": 362
+    }
+  },
+  "bounds": {
+    "all": {
+      "open": 2664,
+      "direct": 1049,
+      "comparable": 1408,
+      "expanded": 2347,
+      "localCycles": 851,
+      "nested": 153,
+      "internal": 359,
+      "returning": 939
+    },
+    "busybox": {
+      "open": 123,
+      "direct": 54,
+      "comparable": 84,
+      "expanded": 101,
+      "localCycles": 45,
+      "nested": 5,
+      "internal": 30,
+      "returning": 17
+    },
+    "linux": {
+      "open": 2330,
+      "internal": 290,
+      "comparable": 1198,
+      "expanded": 2095,
+      "localCycles": 732,
+      "nested": 135,
+      "returning": 897,
+      "direct": 908
+    },
+    "musl": {
+      "open": 211,
+      "internal": 39,
+      "comparable": 126,
+      "expanded": 151,
+      "localCycles": 74,
+      "nested": 13,
+      "direct": 87,
+      "returning": 25
+    }
+  },
+  "priorReplay": 262,
+  "identicalInternal": 261,
+  "byteTransfers": {
+    "direct": 25,
+    "comparable": 40,
+    "expanded": 50,
+    "localCycles": 27,
+    "nested": 42,
+    "internal": 15,
+    "returning": 10
+  },
+  "unlowered": {
+    "direct": 1024,
+    "comparable": 1368,
+    "expanded": 2297,
+    "localCycles": 824,
+    "nested": 111,
+    "internal": 344,
+    "returning": 929
+  },
+  "invariantOnly": {
+    "direct": 417,
+    "comparable": 496,
+    "expanded": 1067,
+    "localCycles": 285,
+    "nested": 0,
+    "internal": 79,
+    "returning": 571
+  },
+  "invariantWithRank": {
+    "direct": 40,
+    "comparable": 44,
+    "expanded": 64,
+    "localCycles": 16,
+    "nested": 2,
+    "returning": 20,
+    "internal": 4
+  },
+  "ranked": {
+    "direct": 632,
+    "comparable": 912,
+    "expanded": 1280,
+    "localCycles": 566,
+    "nested": 153,
+    "internal": 280,
+    "returning": 368
+  },
+  "replayOpen": [],
+  "completion": 12,
+  "generalCompletion": 1,
+  "exitOnly": 2,
+  "pairs": 21,
+  "witnessed": 15,
+  "historicalRoots": 201,
+  "rootMatches": 0,
+  "reuse": 3,
+  "sharedStepRows": 3
+}

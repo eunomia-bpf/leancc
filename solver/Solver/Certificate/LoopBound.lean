@@ -871,5 +871,82 @@ theorem verified {fn leaf : Fn} {limit cost : Nat} (caller : Responding fn limit
   obtain ⟨x, start, init⟩ := caller.2.2 args rt
   exact ⟨x, start, fun _ path => path.bound callee init⟩
 
+
+/- Two possible direct targets. Each invocation picks its checked body by name.
+The caller can alternate between targets arbitrarily, even on a back edge. -/
+namespace Pair
+
+def binds (fn a b : Fn) : Bool :=
+  a.name != b.name && fn.blocks.all fun block => block.body.all fun st =>
+    match st.body with
+    | .call c => localCall c || match c.callee with
+      | .fn name => (name == a.name && returns a st.result c) ||
+                    (name == b.name && returns b st.result c)
+      | _ => false
+    | _ => true
+
+inductive Trace (a b : Fn) : Control → Nat → Prop where
+  | stop (x) : Trace a b x 0
+  | step {x y n} : Local x y → Trace a b y n → Trace a b x (n+1)
+  | push {f k args rt x y m leaf} (addr) : (leaf = a ∨ leaf = b) →
+      next addr f = .vis (.call leaf.name) k → enter leaf args rt = some x →
+      Steps x m y → Trace a b (.running f) (m+1)
+  | pop {f k args rt x v m n res leaf} (addr) : (leaf = a ∨ leaf = b) →
+      next addr f = .vis (.call leaf.name) k → enter leaf args rt = some x →
+      Steps x m (.halted v) →
+      (res = .unit ∨ res = match v with
+        | .word w => EffectResponse.word w.toUInt64
+        | .poison => .poison) →
+      Trace a b (k res) n → Trace a b (.running f) (m+2+n)
+
+private theorem bound {a b : Fn} {x n m u v} (path : Trace a b x n)
+    (left : Entry a u) (right : Entry b v) (h : Within m x) : n ≤ m * (max u v + 2) := by
+  have cost {leaf : Fn} {args rt x y t} (target : leaf = a ∨ leaf = b)
+      (start : enter leaf args rt = some x) (run : Steps x t y) : t ≤ max u v := by
+    rcases target with rfl | rfl
+    · obtain ⟨_, entry, init⟩ := left args rt
+      cases Option.some.inj (start.symm.trans entry)
+      exact Nat.le_trans (run.bound init) (Nat.le_max_left ..)
+    · obtain ⟨_, entry, init⟩ := right args rt
+      cases Option.some.inj (start.symm.trans entry)
+      exact Nat.le_trans (run.bound init) (Nat.le_max_right ..)
+  induction path generalizing m with
+  | stop => exact Nat.zero_le _
+  | step step _ ih =>
+    obtain ⟨_, rfl, rest⟩ := step.drop h
+    rw [Nat.succ_mul]
+    have := ih rest
+    omega
+  | push addr target eq start run =>
+    have := cost target start run
+    cases m with
+    | zero => contradiction
+    | succ m => rw [Nat.succ_mul]; omega
+  | pop addr target eq start run _ _ ih =>
+    have := cost target start run
+    cases m with
+    | zero => contradiction
+    | succ m =>
+      have out := h.1 addr
+      rw [eq] at out
+      have tail := ih (out _)
+      rw [Nat.succ_mul]
+      omega
+
+def Verified (fn a b : Fn) (limit : Nat) :=
+  directBody fn = true ∧ binds fn a b = true ∧ Cutpoint.internalBody a = true ∧
+    Cutpoint.internalBody b = true ∧
+    ∀ args rt, ∃ x, enter fn args rt = some x ∧ ∀ n, Trace a b x n → n ≤ limit
+
+theorem verified {fn a b : Fn} {limit u v : Nat} (caller : Responding fn limit)
+    (names : binds fn a b = true) (ia : Cutpoint.internalBody a = true)
+    (ib : Cutpoint.internalBody b = true) (left : Entry a u) (right : Entry b v) :
+    Verified fn a b (limit * (max u v + 2)) := by
+  refine ⟨caller.1, names, ia, ib, fun args rt => ?_⟩
+  obtain ⟨x, start, init⟩ := caller.2.2 args rt
+  exact ⟨x, start, fun _ path => bound path left right init⟩
+
+end Pair
+
 end Direct
 end Solver.Certificate.LoopBound

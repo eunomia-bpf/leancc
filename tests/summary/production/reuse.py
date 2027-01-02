@@ -71,10 +71,14 @@ def check_unit(path, name):
               patch.object(rp, "store_plan", stores),
               patch.object(ssa, "loop_step_plan", step_plan),
               patch.object(rp.cache, "run_lean", audit)):
-            sweep.replay_ssa(work, None, ROOT / "tests/extractor/preempt.toml",
-                             work / "lock", inventory, {unit: {}})
+            selectors_report, properties = sweep.replay_ssa(
+                work, None, ROOT / "tests/extractor/preempt.toml", work / "lock", inventory, {unit: {}})
+        summary = {"dispatch.selectors": selectors_report,
+                   "ssa.stores": properties["defined_stores"]["reduced_product"],
+                   "ssa.steps": properties["step_bounds"]["loops"]}
+        assert all(v["tiers"]["ClosedForProperty"] == 1 for v in summary.values())
         step = json.loads((work / "loop-step-bounds.jsonl").read_text())
-        assert step["ranking"] in ("ascending", "linear")
+        assert step["ranking"] == "ascending"
         for receipt in ("dispatch", "reduced-stores"):
             assert json.loads((work / (receipt + ".jsonl")).read_text())["cuts"] == rp.certificate(computed[0])
 
@@ -87,22 +91,40 @@ def check_unit(path, name):
     table = []
     for (pred, label), env in sorted(cuts.items()):
         cut = rp.cutpoint(pred, label, env)
-        for key, (_, _, proof) in consumers.items():
-            if key == "ssa.steps" and step["ranking"] == "linear":
-                assert f'⟨"{pred}", "{label}",' in proof
-            else:
-                assert cut in proof
+        for _, _, proof in consumers.values():
+            assert cut in proof
         table.append(dict(pred=pred, label=label, cut=cut,
                           id=sha256(cut.encode()).hexdigest(),
                           intervals={k: vars(v) for k, v in sorted(env.items())}))
     assert any(c["intervals"] for c in table)
+    # Retain only the first back-edge value while retaining the same CFG.
+    # Each checker must independently reject the narrowed environment.
+    bad = dict(cuts)
+    edge, = [k for k in bad if k[0] == k[1]]
+    key, = bad[edge]
+    span = bad[edge][key]
+    bad[edge] = {key: rp.Span(span.lo, span.lo)}
+    before, after = (rp.cutpoint(*edge, env[edge]) for env in (cuts, bad))
+    invalid = rp.certificate(bad)
+    assert invalid == encoded.replace(before, after) and invalid != encoded
+    f = "fn_" + rp.extract.lean_symbol(name)
+    negative = ssa.forward.HEADER + rp.declaration(fn) + "open Klean.Llvm.Reduced\n"
+    negative += (f"theorem cert_0 : check {f} {invalid} = false ∧ "
+                 f"checkPlan {f} (storePlan {invalid}) = false")
+    rejected = ["dispatch.selectors", "ssa.stores"]
+    rows = step["rows"].replace(before, after)
+    assert rows != step["rows"]
+    negative += f" ∧ Solver.Certificate.InductiveBound.check {f} {rows} {step['limit']} = false"
+    rejected.append("ssa.steps")
+    negative += " := by decide +kernel\n"
+    check(negative, 1, 4096)
     return dict(unit="linux/" + unit, name=name, ir_hash=digest, inferences=len(computed),
                 sameProduct=True, sameCutMap=True, identicalSelectorStoreEncoding=True,
                 invariant=sha256(encoded.encode()).hexdigest(), cuts=table,
-                consumers=list(consumers), step=step, replay=replays,
+                consumers=list(consumers), sweep=summary, step=step, replay=replays,
+                mutation=dict(cut=after, rejected=rejected, lean=negative, replay="passed"),
                 residual=dict(selectors="selector definedness", stores="store payload definedness",
-                              steps="singleton interval bands and edge credits" if step["ranking"] == "ascending"
-                              else "interval selects linear fallback; Lean checks labels, rank and edges independently"))
+                              steps="singleton interval bands and edge credits"))
 
 
 if __name__ == "__main__":
@@ -110,5 +132,4 @@ if __name__ == "__main__":
     for unit, name in UNITS.items():
         print(name, flush=True)
         rows.append(check_unit(Path(sys.argv[1]) / "linux" / unit, name))
-    assert sum(r["step"]["ranking"] == "ascending" for r in rows) >= 2
     (HERE / "reuse.json").write_text(json.dumps(rows, indent=2) + "\n")

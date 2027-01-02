@@ -84,6 +84,42 @@ def checkRow (fn : Fn) (rows : Table) (d : Row) : Bool :=
         else bands rows d b key s.lo ks s.hi d.limit
       | _ => false
 
+
+/-- Split a long list of increasing bands without changing the cuts, credit,
+or the continuation passed to each visit. -/
+def segment (rows : Table) (d : Row) (b : Block) (key : String) (hi : Nat) :
+    Nat → Nat → Nat → Bool
+  | 0, _, _ => true
+  | k+1, lo, n =>
+    decide (lo < hi) &&
+    visit rows d b n (restrict d.cut.regs key lo lo)
+      (fun e => subset e (restrict d.cut.regs key (lo+1) hi)) &&
+    segment rows d b key hi k (lo+1) (n - (b.body.length + 1))
+
+theorem joinSegments {rows : Table} {d : Row} {b : Block} {key : String} {hi lo n k j : Nat}
+    (first : segment rows d b key hi k lo n = true)
+    (rest : ascending rows d b key hi j (lo+k) (n - k * (b.body.length+1)) = true) :
+    ascending rows d b key hi (k+j) lo n = true := by
+  induction k generalizing lo n with
+  | zero => simpa using rest
+  | succ k ih =>
+    rw [Nat.succ_add, ascending]
+    rw [segment, Bool.and_eq_true] at first
+    refine Bool.and_eq_true_iff.mpr ⟨first.1, ih first.2 ?_⟩
+    rw [Nat.succ_mul] at rest
+    rw [Nat.sub_sub, show lo+1+k = lo+k.succ by omega, Nat.add_comm (b.body.length + 1)]
+    exact rest
+
+theorem ascendingRow {fn : Fn} {rows : Table} {d : Row} {b : Block}
+    {key : String} {lo hi k : Nat}
+    (found : fn.blocks.find? (·.label == d.cut.label) = some b)
+    (rank : d.rank = some (key, [0,k]))
+    (span : lookup d.cut.regs key = some (some ⟨lo, hi⟩))
+    (ok : ascending rows d b key hi k lo d.limit = true) :
+    checkRow fn rows d = true := by
+  simp only [checkRow, found, Option.any_some, rank, span]
+  exact ok
+
 variable {fn : Fn} {rows : Table} {d : Row} {b : Block} {r : Rt} {n : Nat}
 
 def Covered (fn : Fn) (p l : String) (e : Env) (n : Nat) : Prop :=
@@ -2827,7 +2863,8 @@ private theorem findStep
     have cond : d.get s.both = some flag :=
       (Loop.get_set_ne o (.word (successor x)) bi.1).trans (Loop.get_set_self ..)
     by_cases zero : maskU 8 a = 0 <;>
-      simp [Search.body, finish, evalVal, evalScalar, cond, zero, Scalar.concrete, flag, w]
+      simp [Search.body, finish, controlWord, show maskU 1 0 = 0 from rfl,
+        show maskU 1 1 = 1 from rfl, evalVal, evalScalar, cond, zero, Scalar.concrete, flag, w]
   · exact (Loop.get_set_ne _ _ ni).trans ((Loop.get_set_ne _ _ nb).trans
       ((Loop.get_set_ne _ _ ns).trans nc'))
 

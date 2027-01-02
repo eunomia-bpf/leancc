@@ -125,6 +125,159 @@ One axis then pays for the block and the worst-case reset of every lower
 axis. Every branch, including early exits, must pay for its successor.
 Strong induction on total credit bounds the whole execution.
 
+### Replay of production cyclic functions
+
+[Summary](production/summary.json) · [all cyclic identities and complete tables](production/cycles.jsonl) · [historical internal replays](production/retained.json)
+
+The unit of counting is a pair of IR file and function name. The input
+is the Clang 19.1.7 snapshot of musl 1.2.5, BusyBox 1.37.0 and Linux 7.4
+(2,238 files, 19,498 extracted functions). The search uses zero loop
+visits. Each checked row has one budget. A separate locality proof can
+also contribute to the call-free column. Counts for nested ranks are by
+function, regardless of depth.
+
+| Inventory | Cyclic | Internal | Direct | Comparable | Returning | Expanded | Call-free cycles | Nested |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Published #1489 | 5,011 | 262 | 609 | 871 | 348 | 1,219 | 532 | 115 |
+| musl 1.2.5 | 362 | 39 | 87 | 126 | 25 | 151 | 74 | 13 |
+| BusyBox 1.37.0 | 224 | 30 | 54 | 84 | 17 | 101 | 45 | 5 |
+| Linux 7.4 | 4,425 | 290 | 908 | 1,198 | 897 | 2,095 | 732 | 135 |
+| Total | 5,011 | 359 | 1,049 | 1,408 | 939 | 2,347 | 851 | 153 |
+
+**Coverage boundaries.** The first two columns of proofs cover the
+internal machine and direct callers. Their sum is the comparable
+measurement. The expanded measurement adds callers on the returning
+machine. All three are prefix bounds. They allow a fault and make no
+claim about wall-clock time.
+
+The offset proof carries a conditional invariant through loads, preserved
+registers and phi copies. A concrete pointer reply fits in a word and has
+block number zero. A poison reply cannot supply a demanded word. The SSA
+semantics rejects a change of offset on block zero. Lean rechecks every
+removed transition against the full original body, then uses strong
+induction on edge credit. This can include a fault before the first
+back edge. It says nothing about whether a native pointer would fault.
+
+Of the 2,347 checked cyclic bodies, 1,280 retain a recurrence rank
+(280 internal). In the other 1,067, including 79 internal bodies, the
+inductive offset invariant leaves an acyclic pricing graph. In particular,
+the 775-point arithmetic table for Linux `check_func_args` exceeded the
+replay heap. The offset proof instead verifies a budget of 16 on exactly
+the same emitted function. That receipt has no lexicographic rank.
+
+Fifty selected proofs use a byte-loop lowering of nonvolatile
+`llvm.memcpy` or `llvm.memset`. These include 15 internal and 42
+lexicographic proofs. The other selected declarations account for 344
+internal and 111 lexicographic proofs. The new loops expose byte accesses
+inside the surrounding loop. The theorem covers that emitted SSA. It
+does not prove atomicity or equivalence under interference. Each affected
+row records `byteLoops`. The input IR remains unchanged.
+
+All 262 internal bodies from #1489 replay at their original SSA identities.
+The current extraction retains 261 identical internal receipts. The
+32-bit `arch/x86/boot/string.c` `strncmp` uses a GEP index width now
+rejected at extraction. Its complete earlier declaration and replay
+are in `retained.json` and excluded from the current totals.
+
+**Successful completion.** [Heap certificates](production/heap.json) include
+the entire emitted bodies, predicates, arguments and kernel proofs.
+For Linux `lib/string.c` `strchrnul(x, 0)`, `Sentinel.terminated` requires an
+initialized, private, non-poison byte span with its first zero at displacement
+n. Each increment, including the last, must be defined without offset wrap.
+The needle truncates to zero. Both comparisons are false on each of the n
+nonzero bytes. The first zero takes the exit, which returns the current
+pointer before the increment. `Sentinel.complete` proves a concrete word result
+at that pointer in a budget of n + 3 block visits for every such span.
+
+A witness uses bytes `[65,66,0,68,69,70,71,72]` in block 1. Replacing byte
+2 by 88 falsifies the layout and makes five visits insufficient. Eleven
+more functions in that unit have concrete initialized-memory return proofs
+with a changed-result or failed-run check on the same mutation. These are
+`strchr`, `strrchr`, `strnchr`, `strnchrnul`, `memchr`, `memscan`, `strcpy`,
+`stpcpy`, `strcat`, `strcmp` and `strncmp`. The copy proofs check the output
+bytes too. The two `strlen` proofs remain exit-only. None of these
+conditional results is added to the unconditional counts.
+
+**Executed calls.** [Full certificates](production/pairs.json) contain both
+bodies, every call site, caller and callee tables, return types and the
+complete Lean proofs. A prefix may end in a callee or resume through a
+matched pop. The bound is C × (L + 2), where C is the caller limit and L
+the maximum checked target limit. In `xattr_supports_user_prefix` the bound
+covers both `strncmp` and the additional noncyclic call to `is_bad_inode`.
+Only the cyclic pair counts. Cross-unit candidates require strong definitions
+in the same Linux archive. Binding and return checks run on emitted SSA.
+The historical `ip4_string` has a used pointer result, which the current
+integer return check excludes.
+
+There are 21 universal bounds and 15 concrete call-site witnesses.
+[Trace.lean](production/Trace.lean) checks execution from a specified
+cyclic instruction, callee entry, a real sequence of steps to a returned
+word, transfer of that word to the destination when used, and one more
+caller step. For a discarded result the emitted interface still accepts a
+word. The six other bounds have no concrete return witness here. Call-site
+registers, load replies and callee arguments are supplied explicitly.
+These witnesses establish local execution. They do not prove reachability
+of the supplied register state from caller entry, ABI argument transfer,
+or hardware execution.
+
+The universal prefix bound starts at caller entry. Two additional proofs
+start at entry and apply that bound to the concrete prefix.
+`tty_value_to_baud(8)` takes five steps to the site, then 14 callee steps,
+push, pop and one resumed step for a total of 22. For an eight-byte
+request, `prandom_bytes_state` takes four steps to the site, 38 callee
+steps, push, pop and a resumed step for a total of 45.
+
+The [cross-tab](production/cross-tab.json) joins both endpoints by unit and
+symbol against every one of the 201 historical roots and their reachable
+callees. Pair indices refer to the zero-based order in `pairs.json`.
+The reconstruction uses the implementation of #1196 at `637ce749` on the
+same IR (157 cross-unit roots, maximum limit 156). No new root is a
+historical root. Four distinct cyclic targets occur among the descendants
+of six historical roots.
+
+**Shared invariants.** The [executable test](production/reuse.py) invokes
+the Linux sweep on three production definitions. It checks a single
+inference, Python object identity of the product and edge map across all
+three consumers, and exact cut encodings in every proof. The [trace](production/reuse.json)
+includes each incoming interval, its stable identifier, the returned
+sweep counts, full proof text and per-property residual work. Dispatch
+checks selector operands, stores check payloads, and step bounds check
+edge credit and increasing singleton bands. The latter proof can split a
+large reduction into segments while retaining the original table.
+
+| Linux function | Self-edge register | Interval | Step limit |
+| --- | --- | --- | ---: |
+| `early_ioremap_setup` | `%6` | [1, 7] | 66 |
+| `wait_bit_init` | `%6` | [1, 255] | 2,562 |
+| `xz_crc32_init` | `%40` | [1, 255] | 10,754 |
+
+On each function, replacing the back-edge interval with [1, 1] makes
+all three Lean checks fail. All other cutpoints and the body stay fixed.
+
+**Reproduction.** With both certificate modules built, run
+`python3 tests/summary/production/replay.py` to audit the archived heap,
+call and reuse proofs directly, including their negative tests. The full
+inventory replay below also requires the IR.
+
+Run from the repository root. Use a fresh output directory. IR filenames below each of
+`busybox/`, `linux/` and `musl/` are flattened relative source paths with
+a `.ll` suffix. The build directory contains the Linux compilation database
+and `vmlinux.a`. Historical proposals use the specified commits in memory.
+All Lean checks use the current implementation.
+
+```sh
+export LAKE_JOBS=1 LEAN_NUM_THREADS=1
+p=tests/summary/production
+python3 "$p/cycles.py" "$ir" "$out" --loop-visits 0
+python3 "$p/history.py" internal "$ir" "$build" "$out/prior"
+python3 "$p/cycles.py" "$ir" "$out/prior" --loop-visits 0 --phase check
+python3 "$p/history.py" direct "$ir" "$build" "$out"
+python3 "$p/heap.py" "$ir"
+python3 "$p/pairs.py" "$ir" "$build"
+python3 "$p/reuse.py" "$ir"
+python3 "$p/report.py" "$out" "$out/prior" "$out/201.json" "$out/results.json"
+```
+
 ### Explicit addresses and nested ranks for #1016
 
 Run the zero-visit command below once per Clang 19.1.7 inventory. Count

@@ -1,0 +1,2103 @@
+{
+  "revision": "65fcca876e0cf19f140bc9ab7197896a3bfb33ef",
+  "rows": [
+    {
+      "unit": "busybox/libbb_appletlib.c.ll",
+      "name": "string_array_len",
+      "ssa_sha256": "1ea2c4f90c7c316433d151929ec1f80cd53abe12207de216a484c812bfb971e8",
+      "checked": true,
+      "limit": 166020696663385964569,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_compare_string_array.c.ll",
+      "name": "is_prefixed_with",
+      "ssa_sha256": "bce25fea048ef73fa74bc34e9fcf1ad9499447f55067b08fa4c56360eefe29bb",
+      "checked": true,
+      "limit": 350488137400481480745,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_crc32.c.ll",
+      "name": "crc32_block_endian0",
+      "ssa_sha256": "697c1dca35ded17d143c20cc0888aba98b72bab21d1f94eb232a11d63d0301f4",
+      "checked": true,
+      "limit": 276701161105643274259,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_crc32.c.ll",
+      "name": "crc32_block_endian1",
+      "ssa_sha256": "76aa1ef2e08575648a5f242fbbb217567cb456655d9c367c480989af9e04365e",
+      "checked": true,
+      "limit": 276701161105643274259,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_endofname.c.ll",
+      "name": "endofname",
+      "ssa_sha256": "0810d93145cfca93f70db6ad8ac791a538f69d3a46968fc91af0773d2c25eb02",
+      "checked": true,
+      "limit": 313594649253062377508,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_find_pid_by_name.c.ll",
+      "name": "pidlist_reverse",
+      "ssa_sha256": "a054f67299d0542fade6fc3be94a5b8fc6649de8a8ef55ad2ff61742c45a7ced",
+      "checked": true,
+      "limit": 350488137400481480746,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_hash_md5_sha.c.ll",
+      "name": "md5_process_block64",
+      "ssa_sha256": "28a3738da6b6ae92bf4cbfa4cfc25f84f06bba81eb3034bc1ed08d37380535c4",
+      "checked": true,
+      "limit": 1146756268584,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_hash_md5_sha.c.ll",
+      "name": "sha1_process_block64",
+      "ssa_sha256": "d68ed8ead54ff227f46700a30c385b01f6ca6724fcd28243e628bd73f6ec3678",
+      "checked": true,
+      "limit": 5070602403790609682035258687786,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_hash_md5_sha.c.ll",
+      "name": "sha256_process_block64",
+      "ssa_sha256": "1bc8fcdac9f897ef37093a249e38aef372ad266657fa25cb40d7843d2589578a",
+      "checked": true,
+      "limit": 1549526502191602335950,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_human_readable.c.ll",
+      "name": "smart_ulltoa4",
+      "ssa_sha256": "f0aad1fa706af99c32b827835ed7d415b24be2fb862c042562f07fbb5c7ec1a8",
+      "checked": true,
+      "limit": 76,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_human_readable.c.ll",
+      "name": "smart_ulltoa5",
+      "ssa_sha256": "8d4ead97b086fcf7459f32097aef4c538ac0fad82db59509a282dca5ac22b53e",
+      "checked": true,
+      "limit": 79,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_isqrt.c.ll",
+      "name": "isqrt",
+      "ssa_sha256": "784d86adf6cfba2d84a0c458de0c36ded82bb70d4e6960705c01f5b0d8c40eb4",
+      "checked": true,
+      "limit": 202914184810805067800,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_last_char_is.c.ll",
+      "name": "last_char_is",
+      "ssa_sha256": "bd4d42a075e5db53f32798b1aaffc931171d281a68ab471640a6e8578be0ec40",
+      "checked": true,
+      "limit": 166020696663385964572,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_mode_string.c.ll",
+      "name": "bb_mode_string",
+      "ssa_sha256": "752c453181a791c3003ee4fe724b73ecfa743511c527a2a2b5923cded28206f1",
+      "checked": true,
+      "limit": 1505335088471998689327406121075,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_nuke_str.c.ll",
+      "name": "nuke_str",
+      "ssa_sha256": "ea3b0478662973db7d4ef6987436177ae1636a80d04cf0b2097b8ebf4158ccd0",
+      "checked": true,
+      "limit": 202914184810805067801,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_process_escape_sequence.c.ll",
+      "name": "bb_process_escape_sequence",
+      "ssa_sha256": "e10e8bac0d00764dd79996b9d2b0cd1335c9f92679ab612ca8201a1476a11e9f",
+      "checked": true,
+      "limit": 147573952697050595426,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_safe_strncpy.c.ll",
+      "name": "overlapping_strcpy",
+      "ssa_sha256": "2314ee5c7108f4f465aee0346a53d732d1d34a2f23f764852fa346b31f5caa84",
+      "checked": true,
+      "limit": 313594649253062377509,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_skip_whitespace.c.ll",
+      "name": "skip_non_whitespace",
+      "ssa_sha256": "b8982a045ceb680b806a4f255f779306378cd9e807fc8dc047236bec15880c01",
+      "checked": true,
+      "limit": 239807672958224171036,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_skip_whitespace.c.ll",
+      "name": "skip_whitespace",
+      "ssa_sha256": "dba1268f43be6450c4871c47e97f7b843fd73d7de5f845d396cde3bcb0303bbf",
+      "checked": true,
+      "limit": 184467440737095516182,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_speed_table.c.ll",
+      "name": "tty_baud_to_value",
+      "ssa_sha256": "12075d3d9a0fbb5a5586798d7e8fa8ec14bc2b9ece07a0e80731f1feb98866d5",
+      "checked": true,
+      "limit": 166020696663385964573,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_str_tolower.c.ll",
+      "name": "str_tolower",
+      "ssa_sha256": "37ac5a975286646d032480906a3d402f6e4fdc67acda71ce61337ab0ea535288",
+      "checked": true,
+      "limit": 276701161105643274272,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_uuencode.c.ll",
+      "name": "bb_uuencode",
+      "ssa_sha256": "4ba284411cbb3ff389a62b3626d87a6239e203a762fd5910f2756915131a38fa",
+      "checked": true,
+      "limit": 270582939733,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_xfuncs.c.ll",
+      "name": "bin2hex",
+      "ssa_sha256": "e35436e7d7a00a502a38355baefedbf18b020932d681e3af7934c3ac7d7d3979",
+      "checked": true,
+      "limit": 103079215154,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_xfuncs.c.ll",
+      "name": "hex2bin",
+      "ssa_sha256": "c4d43ef6dbaf213974a0b1efe801a67a20657867205efe30f8aaba179f38a99c",
+      "checked": true,
+      "limit": 219043332196,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/libbb_xfuncs.c.ll",
+      "name": "utoa_to_buf",
+      "ssa_sha256": "38db32b155abd96716c9a18f69a27990c8d541a0339edee65a9c92955fb8c8ff",
+      "checked": true,
+      "limit": 124554051646,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/shell_ash.c.ll",
+      "name": "hashvar",
+      "ssa_sha256": "ac613edd85203a9ba15306935b032025fafce7a77a51a944b2f235839df54771",
+      "checked": true,
+      "limit": 258254417031933722666,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/shell_ash.c.ll",
+      "name": "is_number",
+      "ssa_sha256": "a07dcc9ba4fb19d19cfffea10bef7ef6e946d33d9c4d32fed79f4ccdf7fd4b18",
+      "checked": true,
+      "limit": 239807672958224171038,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/shell_ash.c.ll",
+      "name": "var_end",
+      "ssa_sha256": "a5d1c6e0f1117c3d1aff19f64673d1d55d536a3fd562665cc5133502ab36a394",
+      "checked": true,
+      "limit": 202914184810805067801,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "busybox/shell_shell_common.c.ll",
+      "name": "varcmp",
+      "ssa_sha256": "9c17b45c6f02031cdfd1cfe03753fd34c4fdd86547143583110fd5add224df90",
+      "checked": true,
+      "limit": 350488137400481480754,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_boot_compressed_cmdline.c.ll",
+      "name": "__cmdline_find_option",
+      "ssa_sha256": "625e57fb5ff5bb7b7e3d8453e463887ed4a0d6821a66338145614c27887b80d2",
+      "checked": true,
+      "limit": 903890459611768029242,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_boot_compressed_cmdline.c.ll",
+      "name": "__cmdline_find_option_bool",
+      "ssa_sha256": "87d198f76867f7326f3ee29e67ac90555371316dce45e81bd2b71190d50226fb",
+      "checked": true,
+      "limit": 719423018874672513075,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_boot_compressed_cmdline.c.ll",
+      "name": "cmdline_find_option",
+      "ssa_sha256": "647d80b91328b9705f987ce3ac8714b022eb0445a5b8748a09a396c9f065795e",
+      "checked": true,
+      "limit": 903890459611768029251,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_boot_compressed_cmdline.c.ll",
+      "name": "cmdline_find_option_bool",
+      "ssa_sha256": "cccfdc0ecebe4482580ec6e2fc71258d2cb971b61f5ba81f7c742098da0c1476",
+      "checked": true,
+      "limit": 719423018874672513084,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_boot_compressed_misc.c.ll",
+      "name": "index_update",
+      "ssa_sha256": "da84873ba0dda6eac40b1b897f2b2dcab7f49e920ecf1c619c4470efdd73937b",
+      "checked": true,
+      "limit": 627189298506124755076,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_boot_compressed_misc.c.ll",
+      "name": "xz_crc32",
+      "ssa_sha256": "f8a35e041f12753ad7f7f3e53cd79989d809706ab1d2f0468ef0e7e2c59e8082",
+      "checked": true,
+      "limit": 627189298506124755045,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_boot_compressed_misc.c.ll",
+      "name": "xz_crc32_init",
+      "ssa_sha256": "91d1c48311e1f5529229fbacc2baa3555bb07c5a9f7cad64625cb0ce6d0a8785",
+      "checked": true,
+      "limit": 774763251095801167958,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_boot_compressed_string.c.ll",
+      "name": "memset",
+      "ssa_sha256": "112faaff3cacecf7d711c265ee19917cac7a5666283782ad1a35b7960252f504",
+      "checked": true,
+      "limit": 682529530727253409878,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_boot_compressed_string.c.ll",
+      "name": "simple_strtol",
+      "ssa_sha256": "1cae9ece2b5950ab8d50a9b54dabdb83fa3718b3985bdd17e53f07e9f4c9afd4",
+      "checked": true,
+      "limit": 461168601842738790501,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_boot_compressed_string.c.ll",
+      "name": "simple_strtoull",
+      "ssa_sha256": "76527076e2c1b5a7c806b8974f737f6a13b87b6af8c636bf0939999e20f708b2",
+      "checked": true,
+      "limit": 461168601842738790498,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_boot_compressed_string.c.ll",
+      "name": "strchr",
+      "ssa_sha256": "ef5c510e6e384a10653c9adb27c539f18b4c25248a10df889a6503fa2e099057",
+      "checked": true,
+      "limit": 221360928884514619421,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_boot_compressed_string.c.ll",
+      "name": "strcmp",
+      "ssa_sha256": "5f57f37acdddc0432b361f0c786a6f541c74940df78e41c7987419f373f3804e",
+      "checked": true,
+      "limit": 461168601842738790458,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_boot_compressed_string.c.ll",
+      "name": "strlen",
+      "ssa_sha256": "50e9d10c2b2faf2f8af6f6cecea8e81da65cc941d988e83788165348b45c1bd3",
+      "checked": true,
+      "limit": 166020696663385964567,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_boot_compressed_string.c.ll",
+      "name": "strncmp",
+      "ssa_sha256": "46cb435d5f1911f22cf94149783cfa81e58b0b7b68ab7d84ba5b2c98dcee8934",
+      "checked": true,
+      "limit": 258254417031933722659,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_boot_compressed_string.c.ll",
+      "name": "strnlen",
+      "ssa_sha256": "86cb7efe1c84626dd2ab0a353ffa95ce63b7f14fb95a48112a834bd8c21d2187",
+      "checked": true,
+      "limit": 166020696663385964572,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_boot_string.c.ll",
+      "name": "strncmp",
+      "ssa_sha256": "cf16fa1d25132a7f179198aa6af732accec88071a3eccdc9a527a2dcea379064",
+      "checked": true,
+      "limit": 60129542179,
+      "currentSameInternal": false,
+      "lean": "import Solver.Certificate.InductiveBound\nimport Solver.Llvm.ReducedProduct\nopen Klean.Llvm Solver.EndToEnd\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\nnamespace Input0\ndef fn_strncmp : Fn := { name := \"strncmp\", params := [(\"0\", Ty.ptr), (\"1\", Ty.ptr), (\"2\", (Ty.i 32))], ret := (Ty.i 32), blocks := [{ label := \"entry\", body := [{ result := some \"4\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"2\") (Val.int 32 (0)) }], term := Term.cbr (Val.reg \"4\") \"22\" \"5\" }, { label := \"5\", body := [{ result := some \"6\", body := Instr.phi Ty.ptr [((Val.reg \"17\"), \"15\"), ((Val.reg \"0\"), \"entry\")] }, { result := some \"7\", body := Instr.phi (Ty.i 32) [((Val.reg \"18\"), \"15\"), ((Val.reg \"2\"), \"entry\")] }, { result := some \"8\", body := Instr.phi Ty.ptr [((Val.reg \"19\"), \"15\"), ((Val.reg \"1\"), \"entry\")] }, { result := some \"9\", body := Instr.load (Ty.i 8) (Val.reg \"6\") 0 }, { result := some \"10\", body := Instr.load (Ty.i 8) (Val.reg \"8\") 0 }, { result := some \"11\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"9\") (Val.reg \"10\") }], term := Term.cbr (Val.reg \"11\") \"15\" \"12\" }, { label := \"12\", body := [{ result := some \"13\", body := Instr.icmp (IcmpPred.ult) 8 (Val.reg \"9\") (Val.reg \"10\") }, { result := some \"14\", body := Instr.select (Val.reg \"13\") (Ty.i 32) (Val.int 64 (-1)) (Val.int 64 (1)) }], term := Term.br \"22\" }, { label := \"15\", body := [{ result := some \"16\", body := Instr.icmp (IcmpPred.eq) 8 (Val.reg \"9\") (Val.int 8 (0)) }, { result := some \"17\", body := Instr.gep (Ty.i 8) (Val.reg \"6\") [{ ty := (Ty.i 32), value := (Val.int 32 (1)) }] }, { result := some \"18\", body := Instr.binop (BinOp.add) { nsw := false, nuw := false, exact := false } 32 (Val.reg \"7\") (Val.int 32 (-1)) }, { result := some \"19\", body := Instr.gep (Ty.i 8) (Val.reg \"8\") [{ ty := (Ty.i 32), value := (Val.int 32 (1)) }] }, { result := some \"20\", body := Instr.icmp (IcmpPred.eq) 32 (Val.reg \"18\") (Val.int 32 (0)) }, { result := some \"21\", body := Instr.select (Val.reg \"16\") (Ty.i 1) (Val.int 64 1) (Val.reg \"20\") }], term := Term.cbr (Val.reg \"21\") \"22\" \"5\" }, { label := \"22\", body := [{ result := some \"23\", body := Instr.phi (Ty.i 32) [((Val.reg \"14\"), \"12\"), ((Val.int 64 (0)), \"entry\"), ((Val.int 64 (0)), \"15\")] }], term := Term.ret (some ((Val.reg \"23\"))) }] }\nend Input0\ntheorem cert_0 : Solver.Certificate.LoopBound.Verified Input0.fn_strncmp 60129542179 := Solver.Certificate.InductiveBound.Linear.verified (a := #[⟨\"\", \"entry\", 60129542179, 0, \"\", 0, 0, 0, 1, 2, []⟩, ⟨\"entry\", \"22\", 2, 0, \"\", 0, 0, 0, 0, 0, []⟩, ⟨\"entry\", \"5\", 60129542177, 0, \"\", 0, 0, 0, 3, 4, []⟩, ⟨\"5\", \"15\", 60129542170, 0, \"\", 0, 0, 0, 5, 6, []⟩, ⟨\"5\", \"12\", 5, 0, \"\", 0, 0, 0, 7, 0, []⟩, ⟨\"15\", \"22\", 2, 0, \"\", 0, 0, 0, 0, 0, []⟩, ⟨\"15\", \"5\", 19, 14, \"18\", 32, 1, 2, 8, 4, []⟩, ⟨\"12\", \"22\", 2, 0, \"\", 0, 0, 0, 0, 0, []⟩, ⟨\"5\", \"15\", 12, 14, \"7\", 32, 1, 2, 5, 6, []⟩]) (by decide +kernel)\n",
+      "certificates": 1
+    },
+    {
+      "unit": "linux/arch_x86_events_amd_lbr.c.ll",
+      "name": "amd_pmu_lbr_hw_config",
+      "ssa_sha256": "66353c034e1a54075dbbbb858b1d840cd9f82288b91ef471c59788a09551ca1a",
+      "checked": true,
+      "limit": 424275113695319687276,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_events_intel_pt.c.ll",
+      "name": "pt_event_addr_filters_validate",
+      "ssa_sha256": "38ee6a6c90a11d0b45dac41f0cf843cc50096dbceaba859c73c35152afb4b882",
+      "checked": true,
+      "limit": 103079215158,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_kernel_apic_io_apic.c.ll",
+      "name": "find_irq_entry",
+      "ssa_sha256": "fe0cfb09c8c9e9bf2c06b92a90f369f8b459c7c983254f49d1c42c963cb5f0c6",
+      "checked": true,
+      "limit": 387381625547900583989,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_kernel_apic_io_apic.c.ll",
+      "name": "mp_ioapic_registered",
+      "ssa_sha256": "33e134307fc93449662247e0b717ce2cfe986151aa59e786c95f266db5fbc651",
+      "checked": true,
+      "limit": 147573952589676412951,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_kernel_cpu_microcode_intel.c.ll",
+      "name": "intel_find_matching_signature",
+      "ssa_sha256": "cad0355ef915038d79142923f93673674215e37009a377a19f57c81896350160",
+      "checked": true,
+      "limit": 73014444104,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_kernel_cpu_topology.c.ll",
+      "name": "topology_get_primary_thread",
+      "ssa_sha256": "64c3de164e5ddb07b231b4d5d7b3f4d056037210ea6dd166192a28e7a5e64c58",
+      "checked": true,
+      "limit": 38654705693,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_kernel_cpu_topology_common.c.ll",
+      "name": "topology_set_dom",
+      "ssa_sha256": "b31fa3c800a1879a47af1e1a094b487dab044c1fe70749848302a64a4c5cd7f4",
+      "checked": true,
+      "limit": 295147905179352825901,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_kernel_e820.c.ll",
+      "name": "__e820__mapped_all",
+      "ssa_sha256": "2ed0932b45596d10bfc662c34548b564280bf5988bcd3714a0747b37add23e4e",
+      "checked": true,
+      "limit": 442721857769029238842,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_kernel_e820.c.ll",
+      "name": "_e820__mapped_any",
+      "ssa_sha256": "67d846d47162dcef3df0124324eabb8051c2aabdbf263c248758a3f255b968f4",
+      "checked": true,
+      "limit": 368934881474191032369,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_kernel_e820.c.ll",
+      "name": "e820_search_gap",
+      "ssa_sha256": "e0cd0ce3c3abc67f5fb26fe8695b9b2bab0b2494b2f2e13cba6ea34f0cbc11b6",
+      "checked": true,
+      "limit": 590295810358705651797,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_kernel_irq.c.ll",
+      "name": "arch_irq_stat_cpu",
+      "ssa_sha256": "166a19d1e4d235e3f83ec9810279063e69021d4a603ecfd8ad5bbfeefd28b45b",
+      "checked": true,
+      "limit": 166020696663385964570,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_kernel_mpparse.c.ll",
+      "name": "get_MP_intsrc_index",
+      "ssa_sha256": "0eeff5f0d1f7bdd69e3177d0e6097d61b288648e1d3add0e84d1eec42d2b85e4",
+      "checked": true,
+      "limit": 424275113695319687238,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_lib_cmdline.c.ll",
+      "name": "cmdline_find_option",
+      "ssa_sha256": "858888336b605d9fbf0cff4110865063ba1b4989329f252aa4f442afd1f77b2b",
+      "checked": true,
+      "limit": 180388626510,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_lib_cmdline.c.ll",
+      "name": "cmdline_find_option_bool",
+      "ssa_sha256": "3e4b90ce753e9d46150bec4fd0d488cd91c8464e884ee03c2236303b573726b1",
+      "checked": true,
+      "limit": 163208757296,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_lib_insn-eval.c.ll",
+      "name": "insn_is_nop",
+      "ssa_sha256": "4dc9ea512fc76ca303b0344e10d9d9c58a03f0be297c41e9f3ed726439f4e248",
+      "checked": true,
+      "limit": 350488137400481480846,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_mm_init.c.ll",
+      "name": "pfn_range_is_mapped",
+      "ssa_sha256": "c58317aab1cac7ea69a1b32daedbbd15fb69c006355916e3229ddb79b9226fec",
+      "checked": true,
+      "limit": 258254417031933722660,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/arch_x86_mm_pat_set_memory.c.ll",
+      "name": "populate_pte",
+      "ssa_sha256": "fc02c8aaaa8ddce591714075873e72d54536ecc3fd39fbabc4262d11a0503827",
+      "checked": true,
+      "limit": 111669149777,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/drivers_base_platform.c.ll",
+      "name": "platform_get_mem_or_io",
+      "ssa_sha256": "f66d25e8b745d53e982a6f6c90eab56128b7efc2b96407e19934db62fa1cd604",
+      "checked": true,
+      "limit": 295147905179352825898,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/drivers_base_platform.c.ll",
+      "name": "platform_get_resource",
+      "ssa_sha256": "df4e86f2de748c93dc7a6b4311fecf3fdf02655746eae1fa0238870087c2637e",
+      "checked": true,
+      "limit": 276701161105643274281,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/drivers_hid_hid-core.c.ll",
+      "name": "hid_concatenate_last_usage_page",
+      "ssa_sha256": "2788fa36003e7538a5b498a1430c6a7b3e89364f0859149d2b928c6cdbfa2a48",
+      "checked": true,
+      "limit": 313594649253062377520,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/drivers_input_mouse_alps.c.ll",
+      "name": "alps_decode_packet_v7",
+      "ssa_sha256": "ff9c3a57281da42ae472e3895dd009a9c861513d52eeeabe099384220e535869",
+      "checked": true,
+      "limit": 295147905179352826025,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/drivers_tty_serial_8250_8250_port.c.ll",
+      "name": "serial8250_bytes_to_fcr",
+      "ssa_sha256": "ff3715b0757ba6446daa080729942f97ce8fd033cec05b722bbc89988faa0c14",
+      "checked": true,
+      "limit": 166020696663385964571,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/drivers_tty_serial_serial_core.c.ll",
+      "name": "serial_core_ctrl_find",
+      "ssa_sha256": "eca42a9843cef9fb8438999362b05c50d29bb70efaae0b7b74219bf130731393",
+      "checked": true,
+      "limit": 368934881474191032373,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/drivers_tty_tty_baudrate.c.ll",
+      "name": "tty_termios_encode_baud_rate",
+      "ssa_sha256": "304b51cd1f4635a3730b9e3ddae6a4b8d46c94cfa5c99427eb05a3bf0b32fa50",
+      "checked": true,
+      "limit": 700976274800962961524,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/drivers_tty_vt_consolemap.c.ll",
+      "name": "conv_uni_to_8bit",
+      "ssa_sha256": "80123a900006ad0358d8d16e3edfec64a6d621d58958ae119530231ca8717280",
+      "checked": true,
+      "limit": 276701161105643274276,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/drivers_tty_vt_vt.c.ll",
+      "name": "clear_buffer_attributes",
+      "ssa_sha256": "2784de69f935ef784afacb98d50b1e028c0c7e3cb764f05292da14384105c3db",
+      "checked": true,
+      "limit": 51539607591,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/drivers_video_console_vgacon.c.ll",
+      "name": "vgacon_invert_region",
+      "ssa_sha256": "e79ec20c779c2875a8fd74317932156222508f106d4f0cb44853a343401817af",
+      "checked": true,
+      "limit": 98784247835,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/fs_binfmt_elf.c.ll",
+      "name": "maximum_alignment",
+      "ssa_sha256": "6dd22d5c4488cdf0c59bfa08d507b2f75d611589998826e4603809db87e4a8b5",
+      "checked": true,
+      "limit": 332041393326771929133,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/fs_binfmt_elf.c.ll",
+      "name": "total_mapping_size",
+      "ssa_sha256": "c70580c656a58de9125b94c1ac9072d2d5f33316accbb76dbca8fcd4cc5347a6",
+      "checked": true,
+      "limit": 424275113695319687223,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/fs_pidfs.c.ll",
+      "name": "jhash2",
+      "ssa_sha256": "be7a6e6e5afbf37c3d42082490c6f76339f648c0a5a07b85d72e3c6e7f03c4b8",
+      "checked": true,
+      "limit": 176093659267,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/fs_proc_proc_sysctl.c.ll",
+      "name": "init_header",
+      "ssa_sha256": "1752c09a0c04f26dff34e38a520b5c96034565735fd8c1d4af7fa67e8160f0e2",
+      "checked": true,
+      "limit": 184467440737095516214,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/fs_proc_util.c.ll",
+      "name": "name_to_int",
+      "ssa_sha256": "022149b31469c8958767b979cb6f5baa75b70e160f411b22cdae6362de884eee",
+      "checked": true,
+      "limit": 68719476780,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/fs_readdir.c.ll",
+      "name": "filldir",
+      "ssa_sha256": "cfbedd42e404ab4a25b28aa10241c47de602b8f1ec484d0ac6e4399795cd7061",
+      "checked": true,
+      "limit": 73014444164,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/fs_readdir.c.ll",
+      "name": "filldir64",
+      "ssa_sha256": "39ccc4c0983d5e17a7d2475376f931de9c691c205833aa176f2c5b31e807e7db",
+      "checked": true,
+      "limit": 73014444161,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/fs_readdir.c.ll",
+      "name": "fillonedir",
+      "ssa_sha256": "5bf6542e0901dafe532614ec56cf0380411026b5fb3684ea114487ce47f77af4",
+      "checked": true,
+      "limit": 73014444149,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/fs_seq_file.c.ll",
+      "name": "seq_hlist_start",
+      "ssa_sha256": "a8b8ac98ea2c068ffd6cd803c8b5babf191fac57263167daa9b90de4ca1e02d9",
+      "checked": true,
+      "limit": 147573952589676412946,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/fs_seq_file.c.ll",
+      "name": "seq_hlist_start_head",
+      "ssa_sha256": "f7aa6317c2a056721117ce9f25ec7a3e7374d76765923ad6974bcc3dfe1773f7",
+      "checked": true,
+      "limit": 147573952589676412948,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/fs_seq_file.c.ll",
+      "name": "seq_hlist_start_head_rcu",
+      "ssa_sha256": "e19ba2f69f9f19424b1bb0923e093b518dfad79932956acf238743db7318e28f",
+      "checked": true,
+      "limit": 147573952589676412948,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/fs_seq_file.c.ll",
+      "name": "seq_hlist_start_rcu",
+      "ssa_sha256": "92f1b2c4d5801caf0eec55bf8a1048471152db955096ff8aeef2e4c73730fde6",
+      "checked": true,
+      "limit": 147573952589676412946,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/fs_seq_file.c.ll",
+      "name": "seq_list_start",
+      "ssa_sha256": "2fa527b584653265f36dc2bc2b6e228b6487a1b996986763cba71dbf2f6bad28",
+      "checked": true,
+      "limit": 147573952589676412949,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/fs_seq_file.c.ll",
+      "name": "seq_list_start_head",
+      "ssa_sha256": "b2407f7b50e32be6941403b9d6480fa62d580cc7d5d7e33fbe3021f852cd2831",
+      "checked": true,
+      "limit": 147573952589676412948,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/fs_seq_file.c.ll",
+      "name": "seq_list_start_head_rcu",
+      "ssa_sha256": "493606967eeb997d6bd890e0f46c3d0fca6f7fbab52734fc23a20fd4d8182d8b",
+      "checked": true,
+      "limit": 147573952589676412948,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/fs_seq_file.c.ll",
+      "name": "seq_list_start_rcu",
+      "ssa_sha256": "7c36704857fafc22c4552c1a4ee72b5609cba5c102e98a80e8851a15c6b0de5a",
+      "checked": true,
+      "limit": 147573952589676412949,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/fs_xattr.c.ll",
+      "name": "jhash",
+      "ssa_sha256": "522ebed53b248a0b5684a5e4a223a057d50fedae442bd762f0e343484bec8255",
+      "checked": true,
+      "limit": 176093659341,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/init_initramfs.c.ll",
+      "name": "do_reset",
+      "ssa_sha256": "41fcf952948e1fc335aa774a16170f1c2f93590e4ee184cebfb7a34362fe8362",
+      "checked": true,
+      "limit": 258254417031933722667,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_bloom_filter.c.ll",
+      "name": "jhash",
+      "ssa_sha256": "522ebed53b248a0b5684a5e4a223a057d50fedae442bd762f0e343484bec8255",
+      "checked": true,
+      "limit": 176093659341,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_bpf_insn_array.c.ll",
+      "name": "bpf_insn_array_ready",
+      "ssa_sha256": "ac47f65f6b4392dd9fe4e7b3190068756416e1b202bacac0e9fb471652104029",
+      "checked": true,
+      "limit": 60129542181,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_bpf_insn_array.c.ll",
+      "name": "bpf_insn_array_remap",
+      "ssa_sha256": "ec433f811395826f7cea16da8ddca72e589790c9c15444196d9426917193fa58",
+      "checked": true,
+      "limit": 553402322211286548544,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_bpf_insn_array.c.ll",
+      "name": "bpf_prog_update_insn_ptrs",
+      "ssa_sha256": "9b3523952e59522ad74dfe237be9b06f511efa634d1fe9f9a4baee2e90eb007b",
+      "checked": true,
+      "limit": 627189299201909457097,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_btf.c.ll",
+      "name": "bpf_struct_ops_find",
+      "ssa_sha256": "c406c922ef7f5f6c81202a0c47116edc8b8c644641dd4de38e5523584ba4c83a",
+      "checked": true,
+      "limit": 166020696663385964576,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_btf.c.ll",
+      "name": "bpf_struct_ops_find_value",
+      "ssa_sha256": "e047a3330868d96676dd3c64231ee3507b80907219fa71c0f64f2f87ab2f01dd",
+      "checked": true,
+      "limit": 166020696663385964576,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_btf.c.ll",
+      "name": "hash_cands",
+      "ssa_sha256": "8b766b19e0eee27d3128624e8884d678d0a6ec4c7560e33b6ab4523784fe7bf8",
+      "checked": true,
+      "limit": 176093659343,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_cfg.c.ll",
+      "name": "bpf_call_graph_recursive",
+      "ssa_sha256": "fb6c3e886cf6eaffce033f9ce655eb441bbb967c1f068be73311e1492d7ed816",
+      "checked": true,
+      "limit": 221360928884514619439,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_core.c.ll",
+      "name": "bpf_jit_place_args",
+      "ssa_sha256": "0e410587c5da73db31b6fb2e60dec99f2beee824c643cb28aac67774b4a7d894",
+      "checked": true,
+      "limit": 3743106036130323100236942994299758313667,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_core.c.ll",
+      "name": "bpf_prog_fill_jited_linfo",
+      "ssa_sha256": "ef900b5d2f8bf27860fab3f3b1b3f518a67e3164a6f5650742dd767de626b408",
+      "checked": true,
+      "limit": 313594649253062377544,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_diagnostics.c.ll",
+      "name": "bpf_diag_irq_depth",
+      "ssa_sha256": "7eacd4cc0f65dd14f98718ae9b9aa767cef378570a9b3327105fe306ae14d4f0",
+      "checked": true,
+      "limit": 47244640287,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_diagnostics.c.ll",
+      "name": "diag_context_depth",
+      "ssa_sha256": "a9391a6d8c136d94cdce26c2b86a433d18f47a186d9b878359b1f1f445375ec5",
+      "checked": true,
+      "limit": 47244640291,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_equation.c.ll",
+      "name": "isolate_sym",
+      "ssa_sha256": "c415ad2b2bfa4c1bb735431198a7384bcc35d749ae32eab8490ed6746d60e4f9",
+      "checked": true,
+      "limit": 5444517870735015417314008358500375199904,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_failing_path.c.ll",
+      "name": "bpf_failing_path_hops",
+      "ssa_sha256": "1aa54fb81e9ace07802ed4ebd482737aa2595617a5f447795dbe18a63da6fb41",
+      "checked": true,
+      "limit": 516508834063867445328,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_fixups.c.ll",
+      "name": "bpf_lower_cast_mov",
+      "ssa_sha256": "e545a5f888a2a9a520396b5447573b1488282599535d0f1c9f6fafae594bd917",
+      "checked": true,
+      "limit": 133143986245,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_fixups.c.ll",
+      "name": "bpf_opt_hard_wire_dead_code_branches",
+      "ssa_sha256": "1c547b567a14e186c2920c42ef00ff5f857e011064c16f56d3633a06c1c4354b",
+      "checked": true,
+      "limit": 2416523473655951261888,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_fixups.c.ll",
+      "name": "bpf_remove_fastcall_spills_fills",
+      "ssa_sha256": "8c8f7a834277a319718b7c678eba1a705569e5222549d25f589b3450385032b8",
+      "checked": true,
+      "limit": 3062541302288446172129602158718810587216,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_flow.c.ll",
+      "name": "bpf_flow_note_guards",
+      "ssa_sha256": "1ae34b21e9350e79bc00184b24b2b88a1281da7cd5fdd435886f5349c1c4415d",
+      "checked": true,
+      "limit": 2535301202042878793607305756842,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_flow.c.ll",
+      "name": "flow_header_entry",
+      "ssa_sha256": "a40ebe356402cc5d1b9fa3a6626a44923da2afc801e9fae79f546781af3a5e7d",
+      "checked": true,
+      "limit": 405828369621610135592,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_flow.c.ll",
+      "name": "flow_less",
+      "ssa_sha256": "344dcb66613e346823686638662f28419c9f832c31b3c972e2fc161f52cca41c",
+      "checked": true,
+      "limit": 2535301202135112513975853514969,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_flow.c.ll",
+      "name": "flow_readable_args",
+      "ssa_sha256": "674255e479f6dc475aca5c90a8c1c81e348e4b95fc6ce46b5e0e907b4d3a369f",
+      "checked": true,
+      "limit": 424275113695319687225,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_hashtab.c.ll",
+      "name": "jhash",
+      "ssa_sha256": "522ebed53b248a0b5684a5e4a223a057d50fedae442bd762f0e343484bec8255",
+      "checked": true,
+      "limit": 176093659341,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_hashtab.c.ll",
+      "name": "jhash2",
+      "ssa_sha256": "43fd7b7ae86a2c3088d2f70398bf80f3faae5a0c31bb398ffcc6221bcda3ba65",
+      "checked": true,
+      "limit": 176093659267,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_liveness.c.ll",
+      "name": "arg_padd",
+      "ssa_sha256": "821f2735d047ee4334918319b028e55ee0d098759ad5164fd532dcdc78ea3e13",
+      "checked": true,
+      "limit": 258254417031933722663,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_liveness.c.ll",
+      "name": "arg_track_eq",
+      "ssa_sha256": "0e47f3b3a884abde8b5b21c37c841252ee30f6ba9b9a9684d47c3232efe89715",
+      "checked": true,
+      "limit": 184467440737095516203,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_liveness.c.ll",
+      "name": "half_spis_to_slots",
+      "ssa_sha256": "5fec7a898107dec8ea4a309716a7fe15e15e2a99c373343e8c7d8b0156057361",
+      "checked": true,
+      "limit": 756316507022091616344,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_liveness.c.ll",
+      "name": "has_fp_args",
+      "ssa_sha256": "8a6556c6f8eba35897741d0d8f477e80a3f39c9c853db27bb3df5195bed68fc2",
+      "checked": true,
+      "limit": 368934881474191032367,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_map_iter.c.ll",
+      "name": "bpf_iter_map_check_value_write",
+      "ssa_sha256": "c43587915afeede17607c98dd82825daacce6e3275370ac0f47e31c7101b56e4",
+      "checked": true,
+      "limit": 258254417031933722678,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_mprog.c.ll",
+      "name": "bpf_mprog_pos_after",
+      "ssa_sha256": "66b849b8a3881e232fed99cecb34013548f7532cd0403d0eeb19f4556428cab6",
+      "checked": true,
+      "limit": 276701161105643274286,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_mprog.c.ll",
+      "name": "bpf_mprog_pos_before",
+      "ssa_sha256": "cdb7dc4e0f5325ea1eb2c0dc123de5cb37e3121fae6033c922954e43b5f782bb",
+      "checked": true,
+      "limit": 276701161105643274286,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_pads.c.ll",
+      "name": "bpf_pad_can_be_shared",
+      "ssa_sha256": "b5336d64cfab1d5b39c25f2674c23c2e9fc5b1d81b277b71efbc5097507ed6b5",
+      "checked": true,
+      "limit": 424275113695319687224,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_pads.c.ll",
+      "name": "bpf_pad_entry_insns",
+      "ssa_sha256": "64ffdc6027b74f3ce69a2f4d70a2586223ac8384aeed72118b8ed2ff831499dc",
+      "checked": true,
+      "limit": 2376844877161924070992714399904,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_pads.c.ll",
+      "name": "bpf_pad_must_unwind",
+      "ssa_sha256": "b47ca212bbc7d0334ef00c5ccae936bd76d98b6b761c59e12ac2511af6762be5",
+      "checked": true,
+      "limit": 295147905179352825900,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_pads.c.ll",
+      "name": "clear_insns",
+      "ssa_sha256": "272aafab744586fe9f42a453d927425c38a38c7a6f296b5c734bedd39d020e5f",
+      "checked": true,
+      "limit": 6100568517306149554179929014694,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_pads.c.ll",
+      "name": "common_cands",
+      "ssa_sha256": "08119079af0a86d510d93f94899db4fd59b4ce4fac1f8532524b6824c1329c0f",
+      "checked": true,
+      "limit": 6125082604576892344277651061511330726041,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_pads.c.ll",
+      "name": "ent_is_clobbered",
+      "ssa_sha256": "f504c184d7afcff12b289c3c24e718f32fb36ba4fcda88e3f99b39dffddd7f76",
+      "checked": true,
+      "limit": 184467440737095516202,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_pads.c.ll",
+      "name": "put_before",
+      "ssa_sha256": "825e4a547820a36a1d6997f792dde1cd097e7775f927a03071bf72de697b673b",
+      "checked": true,
+      "limit": 442721857769029238853,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_pads.c.ll",
+      "name": "set_insns",
+      "ssa_sha256": "394315464cfe3f320dbdc24ec0e0badfbd8ef0bea8b28c7936b6999a9ef91dbb",
+      "checked": true,
+      "limit": 304942678197,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_pads.c.ll",
+      "name": "sites_below",
+      "ssa_sha256": "b70279ce6ecdb61f71a54cd82993837bbb2a6f4b3fa9d3beff27fbb72e0b73f6",
+      "checked": true,
+      "limit": 332041393326771929141,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_precision.c.ll",
+      "name": "bpf_frame_mask",
+      "ssa_sha256": "d79eb9ef7e494e8d93ed29fddce23ae5a146b6306bf48b6bad528edd5f806ca5",
+      "checked": true,
+      "limit": 350488137400481480783,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_precision.c.ll",
+      "name": "check_calls_in_frames",
+      "ssa_sha256": "aa4923b08b5a9b3e452ca65c5fc3a4ef001eca8eff633b31db68792b2f31a83f",
+      "checked": true,
+      "limit": 627189298506124755038,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_precision.c.ll",
+      "name": "has_slots",
+      "ssa_sha256": "5686fd51aed0c573df8fc52669f48a71434e7f92adfe9a484c1831d094f175bd",
+      "checked": true,
+      "limit": 120259084351,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_precision.c.ll",
+      "name": "keep_disjoint_apart",
+      "ssa_sha256": "7670679eb8d3895cda14e0ac06c385be1a5b0aeef6b974785d2d2b7a183a8465",
+      "checked": true,
+      "limit": 313594649253062377524,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_stackmap.c.ll",
+      "name": "stack_map_get_next_key",
+      "ssa_sha256": "c271b1987b15a2dccd45070d85b23ce63754e2fe818bca60ed8c960d9c616f3d",
+      "checked": true,
+      "limit": 147573952589676412972,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_states.c.ll",
+      "name": "renumber_id",
+      "ssa_sha256": "a7ca791d5a53e2b5e28211f4f0fadb3e711659ab918afe53c5819080f7d4af22",
+      "checked": true,
+      "limit": 147573952589676412983,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_states.c.ll",
+      "name": "scalar_reg_for_stack",
+      "ssa_sha256": "3a9febcbf84157111c13e589d3cc8ba8c9010cdfa4e757036db4309cbebc4db7",
+      "checked": true,
+      "limit": 258254417031933722672,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_tnum.c.ll",
+      "name": "tnum_sbin",
+      "ssa_sha256": "669fd41b49fac6f8ed480408ca9d5a394ff1c5c9b6ab15f21345d828e82cb57f",
+      "checked": true,
+      "limit": 442721857769029238829,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "account_current_path",
+      "ssa_sha256": "6d267372a5430cf023d0c517b117aa1c65a3cb778d5e4ac435b20013c96c7a25",
+      "checked": true,
+      "limit": 627189298506124755023,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "adjust_btf_func",
+      "ssa_sha256": "7b941b48ae4eef4afe7a390b35ecea27e17c7b255a21c8d8b98f0ee37e915449",
+      "checked": true,
+      "limit": 51539607591,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "bpf_iter_slots_valid_init",
+      "ssa_sha256": "9ea31d18cfe5a86e19ad42ccf8542c7f2b73adc23d9ca8aa9496303db69f7092",
+      "checked": true,
+      "limit": 2722258935367507708832248247950428340320,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "btf_record_has_nmi_unsafe_fields",
+      "ssa_sha256": "a6547299dfe1df343335a87122d9c428f066a38e6e93f3c7deec8dbfc402c574",
+      "checked": true,
+      "limit": 38654705693,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "convert_pseudo_ld_imm64",
+      "ssa_sha256": "8204da31ecd92b65b2171725b269959dacafa25c24fec7637c47c71a023d7da5",
+      "checked": true,
+      "limit": 73014444075,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "find_call_insn",
+      "ssa_sha256": "c4101c3fc43bdf8838b1d9ed9fb5a0e688facb46aacd744d81ae73f8f3667ed2",
+      "checked": true,
+      "limit": 664082786653543858277,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "find_lock_state",
+      "ssa_sha256": "ff7d3003c472496bfa10342954550dbc42c98cd257a85daa7ede0f702c4f34c1",
+      "checked": true,
+      "limit": 77309411373,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "holds_pkt_pointers",
+      "ssa_sha256": "e2b0344f024b1491a2f698a36f5f4fea9dc9b58e6b77ce25c27c1eb2e7a02b2f",
+      "checked": true,
+      "limit": 6575937491746099537384696709503,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "in_rbtree_lock_required_cb",
+      "ssa_sha256": "dace9ed934da0c4fe7d082919363518d9276f22876095b85a15353c8ddb55e34",
+      "checked": true,
+      "limit": 81604378676,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "mark_from_unproven",
+      "ssa_sha256": "f9e08a1e33640cd6971988fb9e3db62178c28e53ec674b8faa2c09d987713dfb",
+      "checked": true,
+      "limit": 368934881474191032387,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "reg_is_referenced",
+      "ssa_sha256": "0a373c89df2f59412b3553ef500e0ec80e8ee7fd17daeebfc7b0c65c06d738e3",
+      "checked": true,
+      "limit": 64424509483,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_bpf_verifier.c.ll",
+      "name": "sanitize_dead_code",
+      "ssa_sha256": "d2ee3f593179b5d2f25431fb7f4c1da396f264a0c1fb647850161b321dea73f7",
+      "checked": true,
+      "limit": 295147905179352825900,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_events_hw_breakpoint.c.ll",
+      "name": "jhash2",
+      "ssa_sha256": "be7a6e6e5afbf37c3d42082490c6f76339f648c0a5a07b85d72e3c6e7f03c4b8",
+      "checked": true,
+      "limit": 176093659267,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_irq_irqdomain.c.ll",
+      "name": "of_phandle_args_to_fwspec",
+      "ssa_sha256": "3ca6f5d28014c27e906c32907c9c7c6216e00b0ed9a46a9b0fb36d44986cb344",
+      "checked": true,
+      "limit": 38654705690,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_params.c.ll",
+      "name": "parameqn",
+      "ssa_sha256": "e9f6561c1cbd60fff6968c234d230fa20db6ba5f1a3e203a38052ae442ec2861",
+      "checked": true,
+      "limit": 258254417031933722656,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_pid.c.ll",
+      "name": "__change_pid",
+      "ssa_sha256": "42c2da9321351fb2c0ebf207e865fc2489459376bd4590febf307eb7c127901f",
+      "checked": true,
+      "limit": 147573952589676412974,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_rcu_rcu_segcblist.c.ll",
+      "name": "rcu_segcblist_extract_done_cbs",
+      "ssa_sha256": "038689492883cd62c7c640852e16d4c7f276e6b03ddc5a30cc0c486ee141b69c",
+      "checked": true,
+      "limit": 202914184810805067825,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_rcu_rcu_segcblist.c.ll",
+      "name": "rcu_segcblist_extract_pend_cbs",
+      "ssa_sha256": "44a3541fc9c0aa4d12498ea12ec47d2e260389f2e84ee6745df51f05707ef3b3",
+      "checked": true,
+      "limit": 239807672958224171059,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_rcu_rcu_segcblist.c.ll",
+      "name": "rcu_segcblist_init",
+      "ssa_sha256": "48f63e26c9119398d61879cf193e60dd9cd4432c6d6b984d541724629b5fecc2",
+      "checked": true,
+      "limit": 147573952589676412955,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_rcu_rcu_segcblist.c.ll",
+      "name": "rcu_segcblist_insert_done_cbs",
+      "ssa_sha256": "379bc2e61e53a9a3460f0e2c059786b50604b650f6d757aefaef4158017e7f43",
+      "checked": true,
+      "limit": 184467440737095516201,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_rcu_rcu_segcblist.c.ll",
+      "name": "rcu_segcblist_n_segment_cbs",
+      "ssa_sha256": "0c6c20d7fb8c03f08c5035b9bc74b82f4b5c879bdbccbd6b23b024a780476b8d",
+      "checked": true,
+      "limit": 147573952589676412947,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_sched_build_utility.c.ll",
+      "name": "calc_load_n",
+      "ssa_sha256": "5dd91805e60a182692c9f77fd64f5976366fbda6c8077f85fc9581863e12e382",
+      "checked": true,
+      "limit": 64424509488,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_sched_build_utility.c.ll",
+      "name": "wait_bit_init",
+      "ssa_sha256": "ba39dcec01f3bf1828ddf939dd609efad2215f64d7d005487eea2dafa095bc43",
+      "checked": true,
+      "limit": 184467440737095516182,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_time_clocksource.c.ll",
+      "name": "clocks_calc_mult_shift",
+      "ssa_sha256": "df9bb392dd3b1e00027d2d975ce3ec5943f7df72bfe810e6fb62e7ade2f77de4",
+      "checked": true,
+      "limit": 295147905179352825909,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/kernel_workqueue.c.ll",
+      "name": "jhash",
+      "ssa_sha256": "3f1ba236cb8408426791522050809400a2cd6b44b21c5df4eb4fc1dd3153ec24",
+      "checked": true,
+      "limit": 176093659341,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_base64.c.ll",
+      "name": "base64_decode",
+      "ssa_sha256": "32b880266e86b90778b92940c9844c86f0cb7313576556fa59bcbd1a3b70ad25",
+      "checked": true,
+      "limit": 210453397666,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_base64.c.ll",
+      "name": "base64_encode",
+      "ssa_sha256": "d9c9516009df30acecc328f6cb84ef59cf958e7bf007c88e963fe6c7c52a625a",
+      "checked": true,
+      "limit": 193273528458,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_bitmap.c.ll",
+      "name": "__bitmap_and",
+      "ssa_sha256": "fcaefbcf4dc0568a1cc5934568f630a191a64305ea2246967fa3f15194176ccb",
+      "checked": true,
+      "limit": 239807672958224171063,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_bitmap.c.ll",
+      "name": "__bitmap_andnot",
+      "ssa_sha256": "52da1e764f6646b838e3c2d0bb21e91e60b39e99aea9a5c4edc8a9ed379a0dd0",
+      "checked": true,
+      "limit": 258254417031933722682,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_bitmap.c.ll",
+      "name": "__bitmap_clear",
+      "ssa_sha256": "7d26cefbbc53064bb0be4f00c5020909e9b99886e19ad84aa7106c96dcf23812",
+      "checked": true,
+      "limit": 42949673011,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_bitmap.c.ll",
+      "name": "__bitmap_complement",
+      "ssa_sha256": "ee2293102a23e0897141bb87fdb2c2d0de4b69bca31d3a8075c7176f47f65ef8",
+      "checked": true,
+      "limit": 166020696663385964569,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_bitmap.c.ll",
+      "name": "__bitmap_equal",
+      "ssa_sha256": "4261e00230638dcd7dcc9f1d29dd5a4eb7e8d8db454bab1f169f02915eae6e02",
+      "checked": true,
+      "limit": 184467440737095516206,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_bitmap.c.ll",
+      "name": "__bitmap_intersects",
+      "ssa_sha256": "f291123e9ff5fa7fc21cd2a649edb382657f730afd3485657a980468735d16ae",
+      "checked": true,
+      "limit": 202914184810805067824,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_bitmap.c.ll",
+      "name": "__bitmap_intersects_and",
+      "ssa_sha256": "8862ddaaa65921f0993d48dc5a270f0d02d361b15b07620725b6ec6741576643",
+      "checked": true,
+      "limit": 258254417031933722681,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_bitmap.c.ll",
+      "name": "__bitmap_or",
+      "ssa_sha256": "17d9a4e26dc27497c4f8d9aecf1e5a982af3113ced8f21129a71e708c1acb1d1",
+      "checked": true,
+      "limit": 202914184810805067805,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_bitmap.c.ll",
+      "name": "__bitmap_or_equal",
+      "ssa_sha256": "e527e87f1a0ccac0bfcc34c01b3e9d68f8275a22a7e485268af6cd9e9791589d",
+      "checked": true,
+      "limit": 239807672958224171062,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_bitmap.c.ll",
+      "name": "__bitmap_replace",
+      "ssa_sha256": "338c24484ba3eafe11f92c24f91103366d38fb9605d06d7f5a24accb95377173",
+      "checked": true,
+      "limit": 295147905179352825895,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_bitmap.c.ll",
+      "name": "__bitmap_set",
+      "ssa_sha256": "5b28003118adf142353a9df73e519defef3fb1a8936923e81f127b6732017130",
+      "checked": true,
+      "limit": 42949673008,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_bitmap.c.ll",
+      "name": "__bitmap_subset",
+      "ssa_sha256": "7d4749cc8037841ff5c774cdba0003d9b275360117dce35eebc14ca96b83e96c",
+      "checked": true,
+      "limit": 221360928884514619443,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_bitmap.c.ll",
+      "name": "__bitmap_xor",
+      "ssa_sha256": "84d18f74f2234ffe8848c6749b514c546771bb81374f9e630258f05982261088",
+      "checked": true,
+      "limit": 202914184810805067805,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_bitmap.c.ll",
+      "name": "bitmap_from_arr32",
+      "ssa_sha256": "3745bde8db51685fdcb2a27907e928eb44b8f4af7717f666fec008b5dd625463",
+      "checked": true,
+      "limit": 368934881474191032382,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_bitmap.c.ll",
+      "name": "bitmap_to_arr32",
+      "ssa_sha256": "a8ef309c7bd9e45b1abfc7e1d6a21ea7f0b9a79e9f70bd98684ca0a7cf4bfd4e",
+      "checked": true,
+      "limit": 350488137400481480762,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_crc_crc32-main.c.ll",
+      "name": "crc32_be",
+      "ssa_sha256": "86bd3ff96d4793632e501d6d8330e87f9228bead999ab84ef2bd50c8a0b109a2",
+      "checked": true,
+      "limit": 295147905179352825892,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_crc_crc32-main.c.ll",
+      "name": "crc32_le",
+      "ssa_sha256": "5467b599682c28a62554522559a53b22ced91ad5fdeef113c62c11d8626edce6",
+      "checked": true,
+      "limit": 295147905179352825892,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_crc_crc32-main.c.ll",
+      "name": "crc32c",
+      "ssa_sha256": "d1fd0b61866ad7971576a4b39df612087d512dbcc5067872a009b2c24852c650",
+      "checked": true,
+      "limit": 295147905179352825892,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_crypto_chacha-block-generic.c.ll",
+      "name": "chacha_permute",
+      "ssa_sha256": "d554df899b85fc60d6e2f5932f9f5ef0897274023d5ca32d8b5dc49332897f6f",
+      "checked": true,
+      "limit": 498216206620,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_crypto_utils.c.ll",
+      "name": "__crypto_xor",
+      "ssa_sha256": "e81c0af092ca6df84097b59aac32b821ffe98f8f931aad3eaf6c26bd72370691",
+      "checked": true,
+      "limit": 180388626542,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_decompress_unlzo.c.ll",
+      "name": "parse_header",
+      "ssa_sha256": "6e731b24198941e9d6f3a2c49de2ed9780ce64d043ca1ce2ea1929784ac8432b",
+      "checked": true,
+      "limit": 202914184810805067836,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_hexdump.c.ll",
+      "name": "bin2hex",
+      "ssa_sha256": "7900b7969457dcce02d6ed609f67913be772a376c791f739dd5025951f22e217",
+      "checked": true,
+      "limit": 387381625547900583982,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_hexdump.c.ll",
+      "name": "hex2bin",
+      "ssa_sha256": "65a367491d3328c79af4b394577b1f5324f7ab3ce267f59c8d357e3bac0d95d8",
+      "checked": true,
+      "limit": 977677435906606235729,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_maple_tree.c.ll",
+      "name": "mas_wr_walk_descend",
+      "ssa_sha256": "d6c05def10c8e0cb6fab905ff01f4108d306a28be09bbabe28d946b1b453f33e",
+      "checked": true,
+      "limit": 147573952589676413042,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_math_int_pow.c.ll",
+      "name": "int_pow",
+      "ssa_sha256": "095c528fce04e56b4fd9cc0106f10d74943fef292aac7f417dc2cba881e49e85",
+      "checked": true,
+      "limit": 47244640282,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_rhashtable.c.ll",
+      "name": "__rht_bucket_nested",
+      "ssa_sha256": "f9ce7778882f2f0b27f062d2c1be702727abd8b2cdcf837a9195268736b97995",
+      "checked": true,
+      "limit": 55834574898,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_rhashtable.c.ll",
+      "name": "jhash",
+      "ssa_sha256": "522ebed53b248a0b5684a5e4a223a057d50fedae442bd762f0e343484bec8255",
+      "checked": true,
+      "limit": 176093659341,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_rhashtable.c.ll",
+      "name": "jhash2",
+      "ssa_sha256": "ad28eebc998185073b09086b33bcaf0ff8f5f35d026ad0b261f2432915bc5c9d",
+      "checked": true,
+      "limit": 176093659267,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_scatterlist.c.ll",
+      "name": "__sg_page_iter_dma_next",
+      "ssa_sha256": "45c1a4b8821538340349e75070ecf540b39d4883e0a3c9c0e0cb9b669b0fbdfc",
+      "checked": true,
+      "limit": 146028888153,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_scatterlist.c.ll",
+      "name": "__sg_page_iter_next",
+      "ssa_sha256": "14d54cc55947dac452904d9329a00d97804f20149be6ead8fc2087bfa74cef57",
+      "checked": true,
+      "limit": 146028888153,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_scatterlist.c.ll",
+      "name": "sg_nents_for_dma",
+      "ssa_sha256": "2f8979dab48c086a2936eb17db609da507355c165f94ad322764e1db837caa39",
+      "checked": true,
+      "limit": 111669149743,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_string.c.ll",
+      "name": "memchr",
+      "ssa_sha256": "5c2d70a7b8f83c0685fdecffd3734b4d0ef6cf3d417089bf847281a4823fa980",
+      "checked": true,
+      "limit": 166020696663385964566,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_string.c.ll",
+      "name": "memchr_inv",
+      "ssa_sha256": "9208474371ff638bf032844555262bbcdfb53dbecbfbdb2544747a97e09ca1b8",
+      "checked": true,
+      "limit": 166020696740695375960,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_string.c.ll",
+      "name": "memcmp",
+      "ssa_sha256": "a4e2e3ce9327eedab02f9d417c11c0be00620c76b3433a6f925e9eb2f3cb7363",
+      "checked": true,
+      "limit": 498062089990157893699,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_string.c.ll",
+      "name": "memscan",
+      "ssa_sha256": "8f46477fe4a1a8b6088840f757f4f0911d10474584fde1220c4a5a48b5aab5db",
+      "checked": true,
+      "limit": 166020696663385964569,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_string.c.ll",
+      "name": "strncasecmp",
+      "ssa_sha256": "34b5d579dcbb38328885b1cc8e1c18e437185628a4ed8f97787dabb2dbb13d1c",
+      "checked": true,
+      "limit": 571849066284996100168,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_string.c.ll",
+      "name": "strnchr",
+      "ssa_sha256": "4794e10d54321be7ee67f0c51acb99337ad1c17dd9b1fd1458094df0d183fd27",
+      "checked": true,
+      "limit": 202914184810805067796,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_string.c.ll",
+      "name": "strnchrnul",
+      "ssa_sha256": "2617ee5ca8e4eaff7e3616739312bde652884897fa018afa2ce5f1ba44ee2e69",
+      "checked": true,
+      "limit": 202914184810805067805,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_string.c.ll",
+      "name": "strncmp",
+      "ssa_sha256": "330a87958cd611d2ee2a108f6af013154ccabf033097839b90f46bb3c4c0764b",
+      "checked": true,
+      "limit": 258254417031933722659,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_string.c.ll",
+      "name": "strnlen",
+      "ssa_sha256": "4de68e2cbdf26eabd71053fcb1c144d8bbe83a19a9fb9a4d2c69e80b1a4bd682",
+      "checked": true,
+      "limit": 166020696663385964571,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_uuid.c.ll",
+      "name": "uuid_is_valid",
+      "ssa_sha256": "da07b813c1fd2b8b9469416d4bde2e546347711a783054ef56934f30d65be7ea",
+      "checked": true,
+      "limit": 387381625547900583973,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_vsprintf.c.ll",
+      "name": "ip6_string",
+      "ssa_sha256": "3aa849bb3fed7db6ace5d546b1438ef401278a0f8788ac3bb3c7a96c1feabfab",
+      "checked": true,
+      "limit": 193273528413,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/lib_xz_xz_dec_lzma2.c.ll",
+      "name": "dict_repeat",
+      "ssa_sha256": "7e460b7b36a721c2eb46f235d289e0cc04239d202728e03f2d2d6c4e6077567a",
+      "checked": true,
+      "limit": 313594649253062377544,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/mm_early_ioremap.c.ll",
+      "name": "check_early_ioremap_leak",
+      "ssa_sha256": "79b22ad50a72334de5875324e6ce69c185072c22e3fe669b3ca1e1d5592abafd",
+      "checked": true,
+      "limit": 184467440737095516184,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/mm_early_ioremap.c.ll",
+      "name": "early_ioremap_setup",
+      "ssa_sha256": "b197a645de2593a803c92439fc455247bb4f1cda9689d0b40233b276a979ab4a",
+      "checked": true,
+      "limit": 147573952589676412946,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/mm_folio.c.ll",
+      "name": "folio_batch_remove_exceptionals",
+      "ssa_sha256": "42f78c8ec3e20c828a1e419c1258da9218513977bf401f65950cda8eb7b9f5f3",
+      "checked": true,
+      "limit": 313594649253062377517,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/mm_folio.c.ll",
+      "name": "folio_batch_unqueue_deferred_split",
+      "ssa_sha256": "6e6f2c747ea87837d9f6e763a62ccd799b9b939399636191a554c4266b59c3dc",
+      "checked": true,
+      "limit": 129127208515966861333,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/mm_memblock.c.ll",
+      "name": "memblock_is_region_reserved",
+      "ssa_sha256": "988dda624bd10fcef0ffb74f9a616510c2b1f2cb8eb8b0bf83d4ed8fb8c8ca7e",
+      "checked": true,
+      "limit": 313594649253062377516,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/mm_memblock.c.ll",
+      "name": "memblock_overlaps_region",
+      "ssa_sha256": "f85bf259ef6f4c0f9e2c3edb2b0c67a391febea0d2df63d87beee154dae0b60b",
+      "checked": true,
+      "limit": 239807672958224171043,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/mm_mm_init.c.ll",
+      "name": "init_currently_empty_zone",
+      "ssa_sha256": "ead29d616c9161575ee51cd7a6d6c8b58bf92b125279d57383774a1092309fd1",
+      "checked": true,
+      "limit": 2722258935367507708518653598697365962829,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/mm_mm_init.c.ll",
+      "name": "pfn_to_zone",
+      "ssa_sha256": "6dfa6974e70d3e4b2222fc0cc3353d34439ed199e40c32231b12eda9a9654d10",
+      "checked": true,
+      "limit": 258254417031933722655,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/mm_mprotect.c.ll",
+      "name": "mprotect_folio_pte_batch",
+      "ssa_sha256": "a121202aa2fcb25a0e0a0c4201d3a028ca8b9941db8fda8d6ea6f9b4904224f3",
+      "checked": true,
+      "limit": 115964117102,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/mm_page_alloc.c.ll",
+      "name": "__prep_compound_page",
+      "ssa_sha256": "02574a59c805e68cd4d317d434c2c8dcb541051a9ba0cc766e406f7f55f0d1db",
+      "checked": true,
+      "limit": 166020696663385964598,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/mm_page_alloc.c.ll",
+      "name": "__zone_watermark_ok_mt",
+      "ssa_sha256": "18a7cb83c4873ef6a57afff0f461e59ba59f947b4425c789ebf356e4fd2d52f1",
+      "checked": true,
+      "limit": 3743106036130323099222372070245732974718,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/mm_page_alloc.c.ll",
+      "name": "build_zonelists",
+      "ssa_sha256": "c0e7cc21893ffa9d70b9df69f9271aafdc5884230309de96888a6d26ca56d3a3",
+      "checked": true,
+      "limit": 461168601842738790441,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/mm_page_alloc.c.ll",
+      "name": "is_free_buddy_page",
+      "ssa_sha256": "8a1e598965545085637467c89ec073b32050b203ec6a10b08b5798b88f3efb45",
+      "checked": true,
+      "limit": 405828369621610135603,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/mm_percpu.c.ll",
+      "name": "pcpu_next_fit_region",
+      "ssa_sha256": "f93e673829a4a09a353e738bf83df3863bc8c6d6d02cc87fc3024af9787285f6",
+      "checked": true,
+      "limit": 223338299537,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/mm_percpu.c.ll",
+      "name": "pcpu_next_md_free_region",
+      "ssa_sha256": "4fc24b921d8430952500457e4be00cd85349aaf1c00068fe148d29c51c09121f",
+      "checked": true,
+      "limit": 167503724628,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "linux/mm_util.c.ll",
+      "name": "folio_pte_batch",
+      "ssa_sha256": "1299e82b912029e0a969d654790ff82c206c74814e691f84f3725bd5f85c737d",
+      "checked": true,
+      "limit": 85899345997,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/ldso_dynlink.c.ll",
+      "name": "decode_dyn",
+      "ssa_sha256": "e9ca90ccec327714b6bf08048c112dc64ad6e483ed61313404aba26edb5c5fc2",
+      "checked": true,
+      "limit": 903890459611768029608,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_crypt_crypt_blowfish.c.ll",
+      "name": "BF_decode",
+      "ssa_sha256": "c93ff600c2ab0aaf02f6e65f38d5a810a4b0ec9775a2510438c4d104e06b3ca7",
+      "checked": true,
+      "limit": 1180591620717411303559,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_crypt_crypt_blowfish.c.ll",
+      "name": "BF_set_key",
+      "ssa_sha256": "3798754dd625d70e747cebb17ef16efd85c5b64363534b8ca243dc98a2b767d0",
+      "checked": true,
+      "limit": 1512633014044183232697,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_crypt_crypt_des.c.ll",
+      "name": "__des_setkey",
+      "ssa_sha256": "8dc7b89acc4c54970905c726fca032eb8fa7a38bbf91a12485bda3b42343711b",
+      "checked": true,
+      "limit": 2066035336255469781332,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_crypt_crypt_des.c.ll",
+      "name": "__do_des",
+      "ssa_sha256": "8a7e24f938c4b95c7a2c4a8c963b8135af0e5ce131ef46b7fc9d7ed0dfc6899d",
+      "checked": true,
+      "limit": 1641760224119223222885,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_crypt_crypt_md5.c.ll",
+      "name": "processblock",
+      "ssa_sha256": "5db1740c88e1c6c1ed20aadc626ec465fad577970af3b56959a48413efe8c481",
+      "checked": true,
+      "limit": 516508834063867445885,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_crypt_crypt_sha256.c.ll",
+      "name": "processblock",
+      "ssa_sha256": "6c266e2090417e121fee9c4cd894678249e71183afefe622e4d2f287e8bada44",
+      "checked": true,
+      "limit": 1789334175149826506986,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_crypt_crypt_sha512.c.ll",
+      "name": "processblock",
+      "ssa_sha256": "fa8824dc25a89d5e84f5abae57425bd54bb723f782faef767e7c020f12e3ee3c",
+      "checked": true,
+      "limit": 2232056032918855745818,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_internal_procfdname.c.ll",
+      "name": "__procfdname",
+      "ssa_sha256": "937cd0c7bc312803e0104ae3fda4175f21d94eaaf134829a3e6ee5c624e15c27",
+      "checked": true,
+      "limit": 77309411396,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_misc_a64l.c.ll",
+      "name": "l64a",
+      "ssa_sha256": "5ad329e840dade5299833f12f5547853fc98816b03a209053d5d24d3dd59dff3",
+      "checked": true,
+      "limit": 72,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_network_dn_expand.c.ll",
+      "name": "__dn_expand",
+      "ssa_sha256": "5b084ad6b8b82b6dbcc4a1b7bb2aebd1ad91a138147e35843ba357c6a5b59585",
+      "checked": true,
+      "limit": 9665835835317985181735275463561,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_stdlib_atoi.c.ll",
+      "name": "atoi",
+      "ssa_sha256": "09c00ebdba981dafa6b5d2df08f98330845d355a94ccfb04e3820d81772a552e",
+      "checked": true,
+      "limit": 516508834063867445322,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_stdlib_atol.c.ll",
+      "name": "atol",
+      "ssa_sha256": "2fa5e1fb76b83ce4e00008d722ceb91ccb07a6df443367c016161b632d3d903c",
+      "checked": true,
+      "limit": 534955578137576996940,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_stdlib_atoll.c.ll",
+      "name": "atoll",
+      "ssa_sha256": "714d25de595936c486312b97565c6ce700586d8958b8b2862b0a7b85db9d3f68",
+      "checked": true,
+      "limit": 534955578137576996940,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_stdlib_wcstod.c.ll",
+      "name": "do_read",
+      "ssa_sha256": "40c830714f598c3a329b23124b4af0458ac72b618b2c2c4d442bb7a13787cdd4",
+      "checked": true,
+      "limit": 276701161105643274302,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_stdlib_wcstol.c.ll",
+      "name": "do_read",
+      "ssa_sha256": "40c830714f598c3a329b23124b4af0458ac72b618b2c2c4d442bb7a13787cdd4",
+      "checked": true,
+      "limit": 276701161105643274302,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_string_memccpy.c.ll",
+      "name": "memccpy",
+      "ssa_sha256": "ad8a5914874f3ee951743fc9bf1f0953467ccc29f1637dd72efcb34f8f4a3fa3",
+      "checked": true,
+      "limit": 516508834063867445443,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_string_memchr.c.ll",
+      "name": "memchr",
+      "ssa_sha256": "b15f710ded202c53a1a20cc163becd4434921632bfac6e237e6c7ba4c9049a7e",
+      "checked": true,
+      "limit": 405828369621610135710,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_string_memcmp.c.ll",
+      "name": "memcmp",
+      "ssa_sha256": "34ff864bb7f7899d7d363edcb31262eec7fca63d321feefaafe9e6e0dfe2b576",
+      "checked": true,
+      "limit": 221360928884514619424,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_string_memmem.c.ll",
+      "name": "fourbyte_memmem",
+      "ssa_sha256": "d99696baf1803a0ca3c04554326f884a89c74bd7e91e5fe367fb88fa1f6c380f",
+      "checked": true,
+      "limit": 239807672958224171081,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_string_memmem.c.ll",
+      "name": "threebyte_memmem",
+      "ssa_sha256": "70ee8ce500ef8ecd6833c46c06ccebe27c0700020d9dba80bc5a63801fe42812",
+      "checked": true,
+      "limit": 239807672958224171073,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_string_memmem.c.ll",
+      "name": "twobyte_memmem",
+      "ssa_sha256": "718c586d5516183491756469098f0462e50c67873729a17a39ce33913e994b28",
+      "checked": true,
+      "limit": 239807672958224171058,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_string_memrchr.c.ll",
+      "name": "__memrchr",
+      "ssa_sha256": "faa313a70b45fcc7a3ec5bc8fff6aecf2e86be85cdff6a91002a889a589b75b0",
+      "checked": true,
+      "limit": 147573952589676412950,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_string_stpcpy.c.ll",
+      "name": "__stpcpy",
+      "ssa_sha256": "ae4aaa291a4d40e3a663f94c029597816742120ae4aaaa42021229fa143cf1ab",
+      "checked": true,
+      "limit": 664082786653543858417,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_string_strcmp.c.ll",
+      "name": "strcmp",
+      "ssa_sha256": "0c7dd0cc1e53e2923d983c0d493eef5d8f7caf887d7c312034f8cb563fd8c931",
+      "checked": true,
+      "limit": 332041393326771929136,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_string_strlen.c.ll",
+      "name": "strlen",
+      "ssa_sha256": "53b61f1760b43aee69a604bd6fe60e131dcee8c59882ca633482b0a184ccc9fa",
+      "checked": true,
+      "limit": 387381625547900584085,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_string_strncmp.c.ll",
+      "name": "strncmp",
+      "ssa_sha256": "d5a7787b9dd7a811cbfb2003fb92f11b04bc7b281d8d506e3d26958824b6e553",
+      "checked": true,
+      "limit": 313594649253062377518,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_string_strstr.c.ll",
+      "name": "fourbyte_strstr",
+      "ssa_sha256": "6ae8b72f2c8f467dcd9777b31d4348af41c952b81b159cecf15bdb4c3e902c38",
+      "checked": true,
+      "limit": 276701161105643274337,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_string_swab.c.ll",
+      "name": "swab",
+      "ssa_sha256": "0c801c81ed79e759539bec3f6d335f65008dcaedaffa0489e3d9059f5916ae01",
+      "checked": true,
+      "limit": 1014570924054025339004,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_string_wcscmp.c.ll",
+      "name": "wcscmp",
+      "ssa_sha256": "e780e91afedb7896a24384431cf9d2376f1a1d943bb6ce88735623d8bedbdd1f",
+      "checked": true,
+      "limit": 368934881474191032375,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_string_wcscpy.c.ll",
+      "name": "wcscpy",
+      "ssa_sha256": "530b62356898f2b38bc4706aa9f2d739fa6fd38640b4d516a8bd7e941052f270",
+      "checked": true,
+      "limit": 295147905179352825890,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_string_wcslen.c.ll",
+      "name": "wcslen",
+      "ssa_sha256": "514177b8caab3b48999a29c572cfa49743414141834f65ed24dd42c76fbbbbd4",
+      "checked": true,
+      "limit": 166020696663385964568,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_string_wcsncmp.c.ll",
+      "name": "wcsncmp",
+      "ssa_sha256": "7905cfee88c89ce8111bd5198c68a722b00257dc7edf1ca7fc5de568f8480c9b",
+      "checked": true,
+      "limit": 295147905179352825897,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_string_wmemchr.c.ll",
+      "name": "wmemchr",
+      "ssa_sha256": "124c7958339ba63fd7b4fd261c3086c2290b250927e87c9a790a3c8452d588f2",
+      "checked": true,
+      "limit": 166020696663385964566,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_string_wmemcmp.c.ll",
+      "name": "wmemcmp",
+      "ssa_sha256": "c41bc2e6b4b48a87cc0b9c5a8bf1f267c92dddb69eff36d86e6eef11a2c44d4a",
+      "checked": true,
+      "limit": 221360928884514619425,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_string_wmemcpy.c.ll",
+      "name": "wmemcpy",
+      "ssa_sha256": "7097cee1a92ffea87e639f3504f21007bd39a81c27543f8d23c9995670499d15",
+      "checked": true,
+      "limit": 737869762948382064738,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_time___secs_to_tm.c.ll",
+      "name": "__secs_to_tm",
+      "ssa_sha256": "0f433141dc4968efba2459647f1203f0bf6805ecc64075051108be1b6ab238ad",
+      "checked": true,
+      "limit": 184467440737095516282,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_time___tz.c.ll",
+      "name": "getname",
+      "ssa_sha256": "f420b2db5b2aab5e02b20cfe799168d89bc83a1aaa3885de850bddc59b3f0660",
+      "checked": true,
+      "limit": 166020696663385964642,
+      "currentSameInternal": true
+    },
+    {
+      "unit": "musl/src_time___tz.c.ll",
+      "name": "getoff",
+      "ssa_sha256": "ee582a102a8aee96a8faa12504fc3826f65a40b91517b4516b0f96916f2d3a38",
+      "checked": true,
+      "limit": 885443715538058477726,
+      "currentSameInternal": true
+    }
+  ]
+}
