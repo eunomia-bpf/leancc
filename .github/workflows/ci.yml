@@ -188,6 +188,7 @@ jobs:
           python3 tests/extractor/test_barrier_admission.py
           python3 tests/extractor/test_loop_step_sweep.py
           python3 tests/extractor/test_step_admission.py
+          python3 tests/extractor/test_has_extram.py
           python3 tests/extractor/test_private_slot_sweep.py
           python3 tests/extractor/test_operand_bundles.py
           python3 tests/extractor/test_vector_ops.py
