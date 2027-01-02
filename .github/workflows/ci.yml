@@ -245,6 +245,7 @@ jobs:
           python3 tests/extractor/test_negative_checked.py
           python3 tests/extractor/test_negative_countdown.py
           python3 tests/extractor/test_negative_unmodelled_terms.py
+          python3 tests/extractor/test_negative_exception_shapes.py
           python3 tests/extractor/test_negative_switch_widths.py
           python3 tests/extractor/test_negative_dangling.py
           python3 tests/extractor/test_negative_loop_bound.py
