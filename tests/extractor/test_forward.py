@@ -400,6 +400,30 @@ exit:
                     body.replace("%next, %body", "%cur, %body")):
             self.assertIsNone(plan(bad))
 
+    def test_pointer_distance_rejects_signed_unit_step(self):
+        # `i1 1` sign-extends to -1, so the Lean stride check rejects the
+        # +1 proposal; wider declared widths keep their positive unit step.
+        body = """
+  %end = getelementptr i8, ptr %p, i64 %n
+  br label %head
+head:
+  %cur = phi ptr [ %p, %entry ], [ %next, %body ]
+  %done = icmp eq ptr %cur, %end
+  br i1 %done, label %exit, label %body
+body:
+  %next = getelementptr i8, ptr %cur, i64 1
+  br label %head
+exit:
+  ret void"""
+
+        def plan(source):
+            return forward.solve(function(source), loop_visits=0).get("StepBound")
+
+        self.assertEqual(plan(body)["ranking"], "pointer-distance")
+        self.assertEqual(plan(body.replace("i64 1", "i2 1"))["ranking"],
+                         "pointer-distance")
+        self.assertIsNone(plan(body.replace("i64 1", "i1 1")))
+
     def test_diamond_and_preupdate_guard(self):
         body = DIAMOND
 

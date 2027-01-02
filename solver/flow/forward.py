@@ -758,7 +758,7 @@ def pointer_bound(blocks):
         for step, inc in enumerate(body):
             if (inc["op"] == "gep" and inc["base"] == cur and inc["result"] == nxt
                     and inc["elem"] == "i8" and len(inc["steps"]) == 1
-                    and inc["steps"][0][1] == "1"):
+                    and extract.nonnegative_index(*inc["steps"][0]) == 1):
                 args = (head, latch, exits, base[1:], stop[1:], cur[1:], nxt[1:], init, step)
                 limit = len(entry) + (len(header) + len(body)) * (2**64 + 1) + len(end)
                 return dict(limit=limit, induction=1, ranking="pointer-distance",

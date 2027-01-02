@@ -407,6 +407,15 @@ def selected_kind(selector, rules):
     return role + selector[2].capitalize() if role else "unknown"
 
 
+def nonnegative_index(ty, text):
+    """The value of a literal GEP index whose sign bit is clear, else None.
+    LLVM sign-extends an index from its declared width, so `i8 255` is -1."""
+    if re.fullmatch(r"i[1-9]\d*", ty) and text.isdigit():
+        if int(text).bit_length() < min(64, int(ty[1:])):
+            return int(text)
+    return None
+
+
 def asm_kind(site):
     """Decode single-instruction templates in the module's target dialect."""
     arch = site["triple"].partition("-")[0]
