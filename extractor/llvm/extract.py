@@ -928,12 +928,21 @@ def parse_one_insn(text, triple="", *, abi=None):
             if body.startswith(f + " "):
                 body = body[len(f) + 1:].strip()
         parts = split_top(body)
-        base = parts[1] if len(parts) > 1 else ""
+        if len(parts) < 3 or not all(p.strip() for p in parts):
+            # A `getelementptr` needs at least one index: refusing an
+            # index-free (or empty-index) spelling keeps the emitted
+            # identity result from standing in for the missing index.
+            return {"result": result, "op": "extram", "raw": s[:200]}
+        base = parts[1]
         base_val = flow_operand(base, abi)
         steps = []
         for p in parts[2:]:
-            v, _ = read_val(p, 0)
+            v, end = read_val(p, 0)
             ty, _ = read_ty(strip_attrs(p.strip()), 0)
+            # A trailing `;` comment is not part of the index; any other
+            # trailing token (or an untyped index) is not an index.
+            if not ty or re.sub(r"^\s*;\s*.*$", "", p[end:], flags=re.S).strip():
+                return {"result": result, "op": "extram", "raw": s[:200]}
             steps.append((ty, v[0]))
         ins = {"result": result, "op": "gep", "elem": parts[0].strip(),
                "base": base_val, "steps": steps}
@@ -952,11 +961,13 @@ def parse_one_insn(text, triple="", *, abi=None):
                 rest = rest[m.end():]
             else:
                 break
-        # type then lhs, rhs
+        # type then lhs, rhs. A third operand is not an operand of the
+        # binary operation: refuse it instead of silently keeping only
+        # the first two, as `ret` and `icmp` refuse surplus operands.
         ty, i = read_ty(rest, 0)
         rest2 = rest[i:].strip()
         parts = split_top(rest2)
-        if len(parts) < 2:
+        if len(parts) != 2 or not all(p.strip() for p in parts):
             return {"result": result, "op": "extram", "raw": s[:200]}
         l, _ = read_val(parts[0], 0)
         r, _ = read_val(parts[1], 0)
@@ -975,6 +986,10 @@ def parse_one_insn(text, triple="", *, abi=None):
         after = rest[i:].strip()
         mto = re.match(r"^(.*)\s+to\s+(.*)$", after)
         if not mto:
+            return {"result": result, "op": "extram", "raw": s[:200]}
+        # A comma after the destination type leaves a second operand
+        # behind; the cast has exactly one source value.
+        if len(split_top(mto.group(2))) != 1 or not mto.group(2).strip():
             return {"result": result, "op": "extram", "raw": s[:200]}
         v = flow_operand(mto.group(1), abi, ty1)
         ty2, k = read_ty(mto.group(2), 0)
@@ -1032,6 +1047,10 @@ def parse_one_insn(text, triple="", *, abi=None):
         return {"result": result, "op": "phi", "ty": ty, "incoming": vals}
     if kw == "freeze":
         rest = s[len("freeze"):].strip()
+        # `freeze` has exactly one typed operand; a trailing operand must
+        # refuse the instruction rather than be dropped by `flow_operand`.
+        if len(split_top(rest)) != 1 or not rest.strip():
+            return {"result": result, "op": "extram", "raw": s[:200]}
         return {"result": result, "op": "freeze", "ty": read_ty(rest, 0)[0],
                 "v": flow_operand(rest, abi)}
     if kw in ("extractvalue", "insertvalue"):
@@ -2509,8 +2528,19 @@ def memory_operands(raw):
     kind, _, body = raw.partition(" ")
     body = re.sub(r"^(?:\s*(?:atomic|volatile)\b)*\s*", "", body)
     parts = [part.strip() for part in split_top(body)]
+    if len(parts) < 2 or not all(parts):
+        return None
+    # The parts after the pointer are only `align N`, `atomic` and the
+    # ordering tail. Any other part is an operand the load/store does not
+    # have: refuse the read instead of silently emitting the first two.
+    # An `atomic` prefix is also accepted after the pointer, as in the
+    # `load atomic i32, ptr %p, align 4` spelling checked by callers.
+    for tail in parts[2:]:
+        if re.fullmatch(r"align [1-9]\d*", tail) or tail == "atomic":
+            continue
+        return None
     # LLVM accepts any whitespace between `ptr` and its operand.
-    ptr_match = re.match(r"ptr\s+(.+)$", parts[1]) if len(parts) >= 2 else None
+    ptr_match = re.match(r"ptr\s+(.+)$", parts[1])
     if ptr_match is None:
         return None
     address = ptr_match.group(1).strip()

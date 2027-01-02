@@ -209,6 +209,7 @@ jobs:
           python3 tests/extractor/test_negative_void.py
           python3 tests/extractor/test_negative_select.py
           python3 tests/extractor/test_negative_freeze_switch.py
+          python3 tests/extractor/test_negative_surplus.py
           python3 tests/extractor/test_forward.py
           lake env lean -DwarningAsError=true tests/llvm/Negative.lean
           lake env lean -DwarningAsError=true tests/llvm/NegativeControl.lean
@@ -225,6 +226,7 @@ jobs:
           lake env lean -DwarningAsError=true tests/llvm/NegativeInsertValue.lean
           lake env lean -DwarningAsError=true tests/llvm/NegativePtrtoint.lean
           lake env lean -DwarningAsError=true tests/llvm/NegativeMemoryAccess.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeSurplus.lean
           lake env lean -DwarningAsError=true tests/resource/NegativeFixed.lean
           lake env lean -DwarningAsError=true tests/resource/NegativeFixedSaved.lean
           lake env lean -DwarningAsError=true tests/resource/NegativeLocks.lean
@@ -236,6 +238,7 @@ jobs:
           lake env lean -DwarningAsError=true tests/resource/NegativeZeroAndRestore.lean
           lake env lean -DwarningAsError=true tests/resource/NegativeRestoreEdges.lean
           lake env lean -DwarningAsError=true tests/resource/NegativeSet.lean
+          lake env lean -DwarningAsError=true tests/resource/NegativeCalls.lean
           python3 tests/extractor/test_negative_ptrtoint.py
           python3 tests/extractor/test_negative_gep.py
           python3 tests/extractor/test_negative_samesign.py
