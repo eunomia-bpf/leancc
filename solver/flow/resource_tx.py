@@ -53,6 +53,12 @@ SSA values which more than one block branches on. Lean checks the copy against
 the original blocks, definitions and branch arms (`checkSplits`), so the premise
 is stated over the original graph. Distinct values are never related.
 
+Activity is classified by one effect rule: a non-call action is inert only when
+it is an `acq 0` or `rel 0` (an identity exchange or zero-weight instance);
+needs, saves, restores, sets and nonzero weights are active, and a caller is
+active when it or a resolved callee is. Activity is not inferred from the final
+delta, so a balanced pair stays active.
+
   python3 solver/flow/resource_tx.py --work-dir ir --pack pack.toml \\
       --out-dir out --json report.json
 """
@@ -96,6 +102,15 @@ def effects_of(rule, resource):
 def primitive(kind, n):
     """Requirement, peak, net change and constant outcomes of one action."""
     return {"acq": (0, n, (n,), ()), "rel": (n, 0, (-n,), ()), "need": (1, 0, (0,), ())}[kind]
+
+
+def active_effect(kind, value):
+    """Whether a non-call action can change or observe the projected counter.
+
+    Only a zero-amount acquire or release is inert: an identity exchange leaves
+    the counter alone. A need, save, restore, set or nonzero weight is active.
+    """
+    return kind not in ("acq", "rel") or value != 0
 
 
 def counters(rules, resource):
@@ -822,7 +837,7 @@ def infer(rows, graph, limit):
                 *(rows[j]["assumptions"] for j in graph[i]), set())
             rows[i]["open"] = bool(rows[i]["assumptions"])
             rows[i]["active"] = any(
-                kind != "call" or rows[j].get("active")
+                active_effect(kind, j) if kind != "call" else rows[j].get("active")
                 for block in rows[i]["blocks"] for kind, j in block["acts"])
         # A member of a cycle is active when any member is.
         active = any(rows[i]["active"] for i in members)
@@ -870,7 +885,8 @@ def infer_net(rows, graph, limit, blocked):
                 del summaries[i]
             continue
         assumed = set().union(*(rows[j]["assumptions"] for i in members for j in [i, *graph[i]]))
-        active = any(kind != "call" or (j not in inside and rows[j]["active"])
+        active = any(active_effect(kind, j) if kind != "call"
+                     else j not in inside and rows[j]["active"]
                      for i in members for block in rows[i]["blocks"] for kind, j in block["acts"])
         for i in members:
             rows[i].update(net=summaries[i][:3], heights=heights[i], open=bool(assumed),

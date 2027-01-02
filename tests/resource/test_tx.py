@@ -11,7 +11,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 PACK = ROOT / "tests/resource/preempt.toml"
 sys.path.insert(0, str(ROOT / "solver" / "flow"))
-from resource_tx import blockers
+from resource_tx import active_effect, blockers, infer_net
 from summary import load_pack
 HEAD = 'target triple = "x86_64-unknown-linux-gnu"\n@__preempt_count = external global i64\n'
 
@@ -494,6 +494,7 @@ out:
         add = "add i64 %old, 2"
         body = (exchange("increase", add) + exchange("decrease", "sub i64 %old, 3")
                 + reset("identity", "%old") + straight("caller", call("increase"))
+                + straight("calls_identity", call("identity"))
                 + exchange("dynamic", "add i64 %old, %v")
                 + exchange("wrong_value", "add i64 %first, 2")
                 + exchange("wrong_flags", add, flag_source="%first")
@@ -506,9 +507,15 @@ out:
         found = {f["name"]: f for f in report["functions"]}
         self.assertEqual({n: (r["req"], r["peak"], r["deltas"]) for n, r in found.items()},
                          {"increase": (0, 2, [2]), "decrease": (3, 0, [-3]),
-                          "identity": (0, 0, [0]), "caller": (0, 2, [2])})
+                          "identity": (0, 0, [0]), "caller": (0, 2, [2]),
+                          "calls_identity": (0, 0, [0])})
         self.assertEqual(found["identity"]["assumptions"], [])
         self.assertEqual(found["caller"]["assumptions"], ["counter-no-wrap"])
+        self.assertEqual(found["calls_identity"]["assumptions"], [])
+        # A zero-delta exchange and its caller are preserving; the caller of a
+        # nonzero exchange stays active.
+        self.assertEqual({n: found[n]["active"] for n in ("identity", "calls_identity", "caller")},
+                         {"identity": False, "calls_identity": False, "caller": True})
         self.assertEqual(report["stats"]["unsummarized"], {"unmodeled counter update": 7})
 
     def test_atomic_flags_and_other_object(self):
@@ -541,6 +548,43 @@ out:
         self.assertEqual({r["name"]: (r["req"], r["deltas"]) for r in report["functions"]},
                          {"a": (512, [-512]), "b": (513, [-513])})
         self.assertEqual(report["stats"]["unsummarized_blockers"][0]["affected"], 1)
+
+    def test_zero_weight_literal_instance_is_inactive(self):
+        def row(name, acts):
+            return {"unit": "args.ll", "name": name,
+                    "blocks": [{"acts": acts, "succ": [], "ret": True}],
+                    "reason": None, "open": False, "assumptions": set(), "local": False}
+
+        # A zero-only specialized instance (acq 0) and its caller are inactive
+        # on the net-only path; a nonzero weight and a set 0 stay active.
+        rows = [row("zero", [("acq", 0)]), row("net_caller", [("call", 0)]),
+                row("nonzero", [("rel", 1)]), row("active_caller", [("call", 2)])]
+        infer_net(rows, {0: [], 1: [0], 2: [], 3: [2]}, 16, set())
+        for i in (0, 1):
+            self.assertEqual(rows[i]["net"], (0, 0, (0,)))
+            self.assertFalse(rows[i]["active"])
+        for i in (2, 3):
+            self.assertTrue(rows[i]["active"], rows[i]["name"])
+        # Saves, restores, constants and requirements stay active.
+        for kind, value in (("need", 0), ("save", 0), ("restore", 0), ("set", 0),
+                            ("acq", 1), ("rel", -1)):
+            self.assertTrue(active_effect(kind, value), kind)
+        self.assertFalse(active_effect("acq", 0))
+        self.assertFalse(active_effect("rel", 0))
+        # A bounded caller of a zero-weight literal specialization (`acq 0` in a
+        # checked exchange) keeps its zero-delta summary and is inactive.
+        identity = reset("identity", "%old")
+        body = (identity + straight("calls_identity", call("identity"))
+                + reset("to_other", "%other") + straight("calls_other", call("to_other")))
+        code, report = self.run_tool("--propose-only", units={"delta.ll": body})
+        self.assertEqual(code, 0)
+        found = {f["name"]: f for f in report["functions"]}
+        self.assertEqual(found["identity"]["deltas"], [0])
+        self.assertEqual(found["calls_identity"]["deltas"], [0])
+        self.assertEqual({n: found[n]["active"] for n in ("identity", "calls_identity")},
+                         {"identity": False, "calls_identity": False})
+        self.assertTrue(found["to_other"]["active"])
+        self.assertTrue(found["calls_other"]["active"])
 
     def test_narrow_restore_bound_is_open(self):
         # `restores` uses the shl/ashr-32 form, so its restore is valid only
