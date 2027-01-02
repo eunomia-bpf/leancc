@@ -26,6 +26,32 @@ def check (f : Fn) (r : Ranks) (limit : Nat) : Bool :=
   ((f.blocks.find? fun a => a.label == "entry").any fun a => cost r a == limit) &&
   f.blocks.all (edges f r)
 
+/-- All that `check` reads: labels, statement counts and successors. -/
+def shape (f : Fn) : List (String × Nat × List String) :=
+  f.blocks.map fun b => (b.label, b.body.length, targets b.term)
+
+private def checkShape (s : List (String × Nat × List String)) (r : Ranks) (limit : Nat) : Bool :=
+  ((s.find? fun a => a.1 == "entry").any fun a => a.2.1 + 1 + credit r a.1 == limit) &&
+  s.all fun b => b.2.2.all fun dest =>
+    ((s.find? fun a => a.1 == dest).any fun a => a.2.1 + 1 + credit r a.1 ≤ credit r b.1)
+
+private theorem check_eq (f : Fn) (r : Ranks) (limit : Nat) :
+    check f r limit = checkShape (shape f) r limit := by
+  simp only [check, checkShape, shape, List.find?_map, List.all_map, Option.any_map]
+  rfl
+
+/-- `P` holds for every function with the blocks of `f`, whatever its
+instructions and operands are. -/
+def ForShape (P : Fn → Prop) (f : Fn) : Prop := ∀ g, shape g = shape f → P g
+
+/-- A rank checked once applies to the whole shape. This states a bound where
+an extracted operand is unread: it assumes only that the block shape is that
+of the source. -/
+theorem forShape {P : Fn → Prop} {f : Fn} {r : Ranks} {limit : Nat}
+    (sound : ∀ g, check g r limit = true → P g) (ok : check f r limit = true) :
+    ForShape P f :=
+  fun g same => sound g (by rw [check_eq, same, ← check_eq]; exact ok)
+
 def remaining (r : Ranks) : Control → Nat
   | .running f => cost r f.block
   | _ => 0

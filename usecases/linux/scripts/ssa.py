@@ -36,9 +36,12 @@ LOOPS = "loop_step_bounds"
 RETURNING_LOOPS = "returning_loop_step_bounds"
 # Functions with `asm goto`, on the machine that also takes its branches.
 GOTOS = "goto_step_bounds"
-# Every row that bounds steps. None is proposed over an unresolved operand.
-STEP_BOUNDS = ("step_bounds", "returning_step_bounds", STEP_TEMPLATES, LOOPS,
-               RETURNING_LOOPS, GOTOS)
+# Rank rows that read only the block shape, so they can be stated for every
+# function of that shape, and the machine theorem each one instantiates.
+SHAPED = {"step_bounds": "Verified", "returning_step_bounds": "VerifiedReturning",
+          GOTOS: "VerifiedBranching"}
+# Every row that bounds steps. Only a shaped one survives an unread operand.
+STEP_BOUNDS = (*SHAPED, STEP_TEMPLATES, LOOPS, RETURNING_LOOPS)
 X86_LIB = cache.ROOT / ".lake/packages/x86lean/.lake/build/lib/lean"
 # Linked inline bindings also import Arm.Exec and CompCert.Cfrontend.Csyntax.
 TEMPLATE_LIBS = (X86_LIB, cache.ROOT / ".lake/packages/lnsym/.lake/build/lib/lean",
@@ -608,8 +611,10 @@ def candidates(work, build, pack, inventory, selectors=None):
         if extract.has_extram(definition):
             continue
         if extract.unresolved(definition):
+            kept = () if extract.unshaped(definition) else SHAPED
             for key in STEP_BOUNDS:
-                proposed.pop(key, None)
+                if key not in kept:
+                    proposed.pop(key, None)
         if "Val.undef" in definition:
             proposed.pop("access_order", None)
             proposed.pop("returning_access_order", None)
@@ -621,7 +626,22 @@ def candidates(work, build, pack, inventory, selectors=None):
             yield row, definition, proposed
 
 
-def certificate(i, name, key, plan):
+def shaped_theorem(key):
+    """The constructor of a ranked row's direct certificates."""
+    verified = SHAPED[key]
+    return verified[0].lower() + verified[1:]
+
+
+def certificate(i, name, key, plan, unread=False):
+    """State one proposal. With unread operands, quantify over the shape."""
+    if unread and key in SHAPED:
+        ranks = ", ".join(f"({json.dumps(k)}, {v})" for k, v in plan["ranks"].items())
+        verified, theorem = SHAPED[key], shaped_theorem(key)
+        bound = f"[{ranks}] {plan['limit']}"
+        return (f"theorem cert_{i} : Solver.EndToEnd.StepBound.ForShape\n"
+                f"    (fun g => Solver.EndToEnd.StepBound.{verified} g {bound}) {name} :=\n"
+                f"  Solver.EndToEnd.StepBound.forShape (r := [{ranks}]) (limit := {plan['limit']})\n"
+                f"    (fun _ => Solver.EndToEnd.StepBound.{theorem}) (by decide +kernel)\n")
     if key == TEMPLATES:
         return (f"theorem cert_{i} : Solver.EndToEnd.ReadOnly.VerifiedTemplates {name} :=\n"
                 "  Solver.EndToEnd.ReadOnly.verifiedTemplates (by decide +kernel)\n")
@@ -631,7 +651,7 @@ def certificate(i, name, key, plan):
         ranks = ", ".join(f"({json.dumps(k)}, {v})" for k, v in plan["ranks"].items())
         return (f"theorem cert_{i} : Solver.EndToEnd.StepBound.VerifiedBranching {name} "
                 f'[{ranks}] {plan["limit"]} :=\n'
-                "  Solver.EndToEnd.StepBound.verifiedBranching (by decide +kernel)\n")
+                f"  Solver.EndToEnd.StepBound.{shaped_theorem(key)} (by decide +kernel)\n")
     if key in (LOOPS, RETURNING_LOOPS):
         return forward.statement(i, name, "StepBound", plan, returns=key == RETURNING_LOOPS)
     if key == "reduced_stores":
@@ -690,11 +710,26 @@ def check(batch, guard=None):
     for i, (row, definition, proposed) in enumerate(batch):
         code.append(f"namespace Input{i}\n{definition}\nend Input{i}\n")
         name = f'Input{i}.fn_{extract.lean_symbol(row["name"])}'
+        unread = extract.unresolved(definition)
         for key, plan in proposed.items():
-            code.append(certificate(count, name, key, plan))
+            code.append(certificate(count, name, key, plan, unread))
             count += 1
     libs = TEMPLATE_LIBS if templates else ()
     return cache.run_locked("".join(code), count, cache.MEMORY_MIB, guard, libs)
+
+
+def published(row, definition, key, plan):
+    """The receipt of one checked proposal.
+
+    A shape statement says nothing about the source unless the block counts and
+    successors are those of the source. Nothing here checks that, so the
+    assumption stays on the receipt and the row is not closed.
+    """
+    receipt = dict(row, residual=[])
+    receipt.update(plan)
+    if key in SHAPED and extract.unresolved(definition):
+        receipt.update(form="block_shape", residual=["sourceShape"])
+    return receipt
 
 
 tiers = rp.tiers
@@ -711,15 +746,16 @@ def replay(work, build, pack, lock, inventory, units, selectors=None):
         inputs = candidates(work, build, pack, inventory["function_hashes"], selectors)
         for batch in cache.shards(inputs, 32):
             check(batch, guard)
-            for row, _, proposed in batch:
+            for row, definition, proposed in batch:
                 for key, plan in proposed.items():
-                    receipt = dict(row, residual=[])
-                    receipt.update(plan)
+                    receipt = published(row, definition, key, plan)
                     scope = units[row["unit"]].setdefault(key, Counter())
                     for counts in (totals[key], scope):
                         counts["checked"] += 1
                         if not receipt["residual"]:
                             counts["closed"] += 1
+                        if receipt.get("form") == "block_shape":
+                            counts["block_shape"] += 1
                     for subset in ("assembly", "nonblank_assembly"):
                         if receipt.get(subset):
                             assembly[key, subset, "checked"] += 1
@@ -766,11 +802,21 @@ def replay(work, build, pack, lock, inventory, units, selectors=None):
             result["step_bounds"][row_key][name] = tiers(
                 inventory["functions_extracted"],
                 {c: assembly[key, subset, c] for c in ("checked", "closed")})
+    # A ranked row's `theorem` describes its direct receipts only, including when
+    # there are none. Shape statements are checked, not closed, and named below.
+    for entry, key in ((result["step_bounds"], "step_bounds"),
+                       (result["step_bounds"]["returning_calls"], "returning_step_bounds")):
+        entry["block_shape"] = dict(theorem="Solver.EndToEnd.StepBound.forShape",
+                                    residual=["sourceShape"],
+                                    checked=totals[key]["block_shape"])
     result["step_bounds"]["asm_goto"] = row(
         "upper bound on own steps, functions with asm goto; each return and "
         "branch counts once, callee and assembly instructions excluded",
-        "Solver.EndToEnd.StepBound.VerifiedBranching",
+        f"Solver.EndToEnd.StepBound.{shaped_theorem(GOTOS)}",
         "Solver.EndToEnd.StepBound.branching", GOTOS)
+    result["step_bounds"]["asm_goto"]["block_shape"] = dict(
+        theorem="Solver.EndToEnd.StepBound.forShape", residual=["sourceShape"],
+        checked=totals[GOTOS]["block_shape"])
     result["read_only"]["read_templates"] = row(
         "no RAM or MMIO writes by own steps and recognized read templates; "
         "callee writes excluded", "Solver.EndToEnd.ReadOnly.verifiedTemplates",

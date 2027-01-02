@@ -193,6 +193,7 @@ run_meta do
     ``Solver.Certificate.RipLea.verified,
     ``Solver.Certificate.RipLea.Verified.step,
     ``Solver.Certificate.RipLea.relocated,
+    ``Solver.EndToEnd.StepBound.forShape,
     ``Solver.EndToEnd.StepBound.verifiedBranching,
     ``Solver.EndToEnd.StepBound.VerifiedBranching.bound,
     ``Solver.EndToEnd.StepBound.branchingErasure,

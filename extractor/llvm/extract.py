@@ -2692,6 +2692,17 @@ UNSIZED = '(Val.reg "<unsized>")'
 VECTOR = '(Val.reg "<vector>")'
 
 
+def unnamed(definition):
+    """`definition` with its names emptied, so that a quoted LLVM name cannot
+    spell a constructor. Markers and the `llvm.` prefix stay."""
+    def blank(match):
+        text = match[0]
+        if text[1:-1] in ("<unsupported>", "<unsized>", "<vector>"):
+            return text
+        return '"llvm."' if text.startswith('"llvm.') else '""'
+    return STRING.sub(blank, definition)
+
+
 def unresolved(definition):
     """True when an emitted function reads an operand the lowering left open.
 
@@ -2699,9 +2710,27 @@ def unresolved(definition):
     steps says nothing about the function. A call that leaves the function
     resumes whatever its operands are, so those are not read.
     """
-    text = EXTERNAL_CALL.sub("", definition)
-    return any(marker in text for marker in (UNSUPPORTED, UNSIZED, VECTOR))
+    text = EXTERNAL_CALL.sub("", unnamed(definition))
+    return (any(marker in text for marker in (UNSUPPORTED, UNSIZED, VECTOR))
+            or UNREAD_STORE.search(text) is not None)
 
+
+def unshaped(definition):
+    """Whether the blocks may not account for one statement per instruction.
+
+    An unread scalar operand or store leaves that count and the successors
+    intact, so a property of the block shape alone still applies.
+    """
+    text = EXTERNAL_CALL.sub("", unnamed(definition))
+    return any(marker in text for marker in (UNSIZED, VECTOR))
+
+
+# A store the lowering could not read: the model has no address to write.
+UNREAD_STORE = re.compile(r"body := Instr\.store [^{}]*? Val\.undef Val\.undef ")
+
+
+# A quoted string of the emitted Lean.
+STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
 
 # Intrinsics may run inside the model, so their operands stay.
 EXTERNAL_CALL = re.compile(r'\{ callee := Callee\.(?!fn "llvm\.)[^\n]*?, ret := ')
