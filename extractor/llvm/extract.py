@@ -620,9 +620,18 @@ def parse_switch(s):
     def word(token):
         if token in ("true", "false"):
             return int(token == "true") if bits == 1 else None
-        # LLVM may print the high bit as a negative decimal. Case.value.toNat
-        # would map every such value to zero in the evaluator.
-        return int(token) % (1 << bits)
+        # A literal outside the signed or unsigned range of the selector
+        # width is not a legal LLVM constant for it, so the whole switch
+        # is rejected instead of wrapping onto a case the selector can
+        # never name. LLVM may print the high bit as a negative decimal,
+        # so both spellings of every in-range value are accepted.
+        value = int(token)
+        if bits == 1:
+            if value not in (0, 1):
+                return None
+        elif not -(1 << (bits - 1)) <= value < 1 << bits:
+            return None
+        return value % (1 << bits)
 
     if not selector.startswith("%"):
         value = word(selector)
