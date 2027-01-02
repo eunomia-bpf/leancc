@@ -149,7 +149,8 @@ def ranked_plan(fn, cfg, previous):
         return previous
 
     calls = [(b, ins) for b, body in blocks.items() for ins in body if ins.get("callee") == fn["name"]]
-    if not calls or any(i.get("indirect") for _, _, i in extract.instructions(fn)):
+    if not calls or len({b for b, _ in calls}) != len(calls) or any(
+            i.get("indirect") for _, _, i in extract.instructions(fn)):
         return None
     for label, body in blocks.items():
         term = body[-1]

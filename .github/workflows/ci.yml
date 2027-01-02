@@ -197,13 +197,23 @@ jobs:
           python3 tests/extractor/test_negative_aggregates.py
           python3 tests/extractor/test_negative_edges.py
           python3 tests/extractor/test_negative_undef_poison.py
+          python3 tests/extractor/test_negative_unmodelled.py
           python3 tests/extractor/test_negative_returns.py
+          python3 tests/extractor/test_negative_step_bound_ranks.py
           python3 tests/extractor/test_negative_calls.py
           python3 tests/extractor/test_forward.py
           lake env lean -DwarningAsError=true tests/llvm/NegativeReturns.lean
           lake env lean -DwarningAsError=true tests/llvm/NegativeCalls.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeBounds.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeAggregates.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativePtrtoint.lean
           lake env lean -DwarningAsError=true tests/resource/NegativeLocks.lean
+          lake env lean -DwarningAsError=true tests/resource/NegativeSetRestore.lean
           lake env lean -DwarningAsError=true tests/resource/NegativeTraces.lean
+          lake env lean -DwarningAsError=true tests/resource/NegativeZeroAndRestore.lean
+          lake env lean -DwarningAsError=true tests/resource/NegativeRestoreEdges.lean
+          lake env lean -DwarningAsError=true tests/resource/NegativeSet.lean
+          python3 tests/extractor/test_negative_ptrtoint.py
       - name: Grace period checks
         run: lake env lean -DwarningAsError=true tests/quiescence/Grace.lean
       - name: Rely-guarantee composition checks

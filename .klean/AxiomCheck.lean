@@ -1346,6 +1346,7 @@ run_meta do
     ``Solver.Certificate.LoopBound.verified_of_within,
     ``Klean.Llvm.Reduced.frame,
     ``Solver.Certificate.LoopBound.block_run,
+    ``Solver.Certificate.InductiveBound.Linear.walk_trace,
     ``Solver.Certificate.InductiveBound.Linear.Walk.distance_lt,
     ``Solver.Certificate.InductiveBound.Linear.Walk.unit_drop,
     ``Solver.Certificate.InductiveBound.Linear.Walk.origin_sound,

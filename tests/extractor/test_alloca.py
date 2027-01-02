@@ -56,6 +56,30 @@ class AllocaTypeTest(unittest.TestCase):
         self.assertIn("Instr.alloca (Ty.agg [(Ty.i 64), (Ty.arr 3 (Ty.i 8))])",
                       K.emit_insn(alias["blocks"][0][1][0]))
 
+    def test_nested_record_stride_follows_the_module_layout(self):
+        types = ("%inner = type { i64 }\n"
+                 "%outer = type { i8, %inner }")
+
+        def emitted(layout, ty="%outer"):
+            fn = module(f"  %p = alloca {ty}", f"{layout}\n{types}")
+            return K.emit_insn(fn["blocks"][0][1][0]), K.canon_insn(fn["blocks"][0][1][0])
+
+        wide = 'target datalayout = "e-p:64:64-i64:64"'
+        narrow = 'target datalayout = "e-p:64:64-i64:32"'
+        for ty in ("%outer", "[2 x %outer]"):
+            with self.subTest(ty=ty):
+                kept, dropped = emitted(wide, ty), emitted(narrow, ty)
+                self.assertIn("Instr.alloca", kept[0])
+                self.assertIn("Instr.extram", dropped[0])
+                self.assertNotIn("Instr.alloca", dropped[0])
+                self.assertNotEqual(kept[1], dropped[1])
+        # No layout, or one that cannot be read, is no evidence of a stride.
+        for layout in ("", 'target datalayout = "e-pbad"'):
+            with self.subTest(layout=layout):
+                self.assertIn("Instr.extram", emitted(layout)[0])
+        # LLVM's default aligns i64 to 32 bits, but a lone one has stride 8.
+        self.assertIn("Instr.alloca", emitted(narrow, "%inner")[0])
+
     def test_unresolvable_types_have_no_result(self):
         # Opaque or forward-declared named types, vectors and floats must not
         # silently become a one-element `Ty.ptr` allocation.

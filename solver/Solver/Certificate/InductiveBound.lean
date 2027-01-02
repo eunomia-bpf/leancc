@@ -933,15 +933,102 @@ theorem demanded_sound {s : Signal} (run : Run r xs t) (seen : Seen t s)
       exact ⟨v, (kept_sound rest keep).trans get⟩
     exact ih seen tail
 
+/-- Only register signals survive an earlier instruction, so comparing
+register names suffices to share repeated demands. -/
+def same (c : Val × Bool) : Signal → Bool
+  | some (.reg k, side) =>
+    match c with
+    | (.reg k', side') => k' == k && side' == side
+    | _ => false
+  | _ => false
+
+private theorem same_sound {c : Val × Bool} {s : Signal} (ok : same c s = true) : s = some c := by
+  unfold same at ok
+  split at ok <;> try contradiction
+  split at ok <;> try contradiction
+  simp only [Bool.and_eq_true, beq_iff_eq] at ok
+  simp [ok.1, ok.2]
+
+/-- The live signals demanded at one prefix, with registers listed once. -/
+def unique : List Signal → List Signal
+  | [] => []
+  | none :: rest => unique rest
+  | some c :: rest =>
+    let tail := unique rest
+    if tail.any (same c) then tail else some c :: tail
+
+private theorem unique_any (p : Signal → Bool) (dead : p none = false) (signals : List Signal) :
+    (unique signals).any p = signals.any p := by
+  induction signals with
+  | nil => rfl
+  | cons s rest ih =>
+    cases s with
+    | none => simp [unique, dead, ih]
+    | some c =>
+      simp only [unique, List.any_cons]
+      split
+      · rename_i found
+        obtain ⟨q, mem, eq⟩ := List.any_eq_true.mp found
+        cases same_sound eq
+        cases hit : p (some c)
+        · simpa using ih
+        · simpa using List.any_eq_true.mpr ⟨_, mem, hit⟩
+      · simp [ih]
+
+/-- Evaluate `traceGuard` for all demanded signals together. Every operand
+moves to the same shorter prefix, so a signal shared by several paths is
+expanded once. The block is reversed to avoid rescanning its prefix. -/
+def walk (z : Point) : List Stmt → List Signal → Bool
+  | [], _ => false
+  | st :: before, signals =>
+    signals.any (window 0 z [st]) || (!signals.isEmpty && st.result != some z.key &&
+      walk z before (unique (signals.flatMap (forced st))))
+
+private theorem walk_any (z : Point) (rs : List Stmt) (signals : List Signal) :
+    walk z rs signals = signals.any (traceGuard z rs.length rs.reverse) := by
+  induction rs generalizing signals with
+  | nil => simp [walk, traceGuard]
+  | cons st before ih =>
+    have step : traceGuard z (st :: before).length (st :: before).reverse = fun s =>
+        window 0 z [st] s || (st.result != some z.key &&
+          (forced st s).any (traceGuard z before.length before.reverse)) := by
+      funext s
+      have dead : traceGuard z before.length before.reverse none = false := by
+        cases before <;> simp [traceGuard]
+      cases s with
+      | none => simp [traceGuard, window, forced, previous, dead]
+      | some c =>
+        have last : window 0 z (before.reverse ++ [st]) (some c) = window 0 z [st] (some c) := by
+          simp [window]
+        simp [traceGuard, last]
+    have dead : traceGuard z before.length before.reverse none = false := by
+      cases before <;> simp [traceGuard]
+    rw [step, walk, ih, unique_any _ dead, List.any_flatMap]
+    have either (w g : Signal → Bool) (l : List Signal) :
+        (l.any w || l.any g) = l.any (fun s => w s || g s) := by
+      induction l with
+      | nil => rfl
+      | cons s rest more => simp [← more, Bool.or_assoc, Bool.or_left_comm]
+    have live (g : Signal → Bool) (l : List Signal) : (!l.isEmpty && l.any g) = l.any g := by
+      cases l <;> rfl
+    cases st.result != some z.key
+    · simp
+    · simp only [Bool.and_true, Bool.true_and, live, either]
+
+/-- The shared walk accepts exactly the guards found by the path search. -/
+theorem walk_trace (z : Point) (xs : List Stmt) (s : Signal) :
+    walk z xs.reverse [s] = traceGuard z xs.length xs s := by
+  simp [walk_any]
+
 def guarded (z : Point) (xs : List Stmt) (s : Signal) :=
-  traceGuard z xs.length xs s || (z.dir.minimum == 0 &&
+  walk z xs.reverse [s] || (z.dir.minimum == 0 &&
     (demanded z.key s xs || (kept z.key xs && (needs s xs).contains z.key)))
 
 theorem guarded_sound {s : Signal} (run : Run r xs t) (seen : Seen t s)
     (ok : guarded z xs s = true) :
     (∃ x, t.get z.key = some (.word x)) ∧ z.dir.minimum ≤ z.value t := by
   unfold guarded at ok
-  rw [Bool.or_eq_true] at ok
+  rw [walk_trace, Bool.or_eq_true] at ok
   rcases ok with ok | demand
   case inr =>
     obtain ⟨zero, need⟩ := Bool.and_eq_true_iff.mp demand

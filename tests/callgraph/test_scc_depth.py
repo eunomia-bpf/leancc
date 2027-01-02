@@ -203,6 +203,39 @@ end:
         # The shared RankProof module carries only the two eligible plans.
         self.assertEqual(replay.scc.render_ranked(rows, ranked).count("theorem ranked"), 2)
 
+    def test_two_self_calls_in_one_block_get_no_ranked_receipt(self):
+        # SccSummary.project records at most one self-call per block, so a
+        # second direct self-call in the same block can never replay. The
+        # fallback must decline the function before selecting a measure;
+        # an otherwise identical single-call function keeps its bound.
+        sys.path.insert(0, str(ROOT / "solver/Solver/CallGraph"))
+        import replay
+
+        def fn(name, call_count):
+            calls = "\n".join(f"  call void @{name}(i32 %m)" for _ in range(call_count))
+            return f"""define void @{name}(i32 %n) {{
+entry:
+  %c = icmp slt i32 %n, 1
+  br i1 %c, label %exit, label %rec
+rec:
+  %m = add i32 %n, -1
+{calls}
+  br label %exit
+exit:
+  ret void
+}}
+"""
+
+        rows, _, bodies, ranked = replay.propose(
+            {"input.ll": fn("twice", 2) + fn("once", 1)}, None)
+        by_name = {rows[i]["name"]: plan for i, plan in ranked.items()}
+        self.assertNotIn("twice", by_name)
+        self.assertIn("once", by_name)
+        self.assertTrue(by_name["once"]["order"])
+        self.assertEqual(by_name["once"]["measure"], "unsigned")
+        # The shared RankProof module carries only the single-call plan.
+        self.assertEqual(replay.scc.render_ranked(rows, ranked).count("theorem ranked"), 1)
+
     def test_nondecreasing_self_call_rejected(self):
         # Forging `first` into a self-call with the same argument makes its
         # component recursive. The replay must still succeed, but no step

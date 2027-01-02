@@ -290,6 +290,28 @@ example : guarded (diamondPlan[9]'(by decide)) (combined .and) (some (.reg "ok",
 example : guarded (diamondPlan[9]'(by decide)) (combined .or) (some (.reg "ok", true)) = false :=
   by decide +kernel
 
+-- Shared operands are expanded once per prefix. A search that follows
+-- every path needs at least 2^64 visits on either rejected block below.
+private def shared (key : String) (links : List Stmt) : List Stmt :=
+  ⟨some "a", .icmp .ne 8 (.reg key) (.int 8 0)⟩ :: (List.replicate 64 links).flatten
+
+private def both (dst lhs rhs : String) : Stmt := ⟨some dst, .binop .and {} 1 (.reg lhs) (.reg rhs)⟩
+private def chain := [both "b" "a" "a", both "a" "b" "b"]
+private def diamonds := [both "b" "a" "a", both "c" "a" "a", both "a" "b" "c"]
+
+example : guarded (diamondPlan[9]'(by decide)) (shared "j" chain) (some (.reg "a", true)) = false :=
+  by decide +kernel
+example : guarded (diamondPlan[9]'(by decide)) (shared "j" diamonds) (some (.reg "a", true)) = false :=
+  by decide +kernel
+example : guarded (diamondPlan[9]'(by decide)) (shared "i" chain) (some (.reg "a", true)) = true :=
+  by decide +kernel
+example : guarded (diamondPlan[9]'(by decide)) (shared "i" diamonds) (some (.reg "a", true)) = true :=
+  by decide +kernel
+-- A later write to the ranked register invalidates the shared comparison.
+example : guarded (diamondPlan[9]'(by decide))
+    (shared "i" diamonds ++ [⟨some "i", .binop .add {} 8 (.reg "i") (.int 8 1)⟩])
+    (some (.reg "a", true)) = false := by decide +kernel
+
 -- A prefix call does not make a cycle external, and it still prevents
 -- the stronger whole-function internal classification.
 private def prefixCall : Fn :=
