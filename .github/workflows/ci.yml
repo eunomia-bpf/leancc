@@ -189,6 +189,7 @@ jobs:
           python3 tests/extractor/test_vector_ops.py
           python3 tests/extractor/test_icmp_samesign.py
           python3 tests/extractor/test_entry_label.py
+          python3 tests/extractor/test_comment_continuation.py
           python3 tests/extractor/test_access_type.py
           python3 tests/extractor/test_alloca.py
           python3 tests/extractor/test_negative.py

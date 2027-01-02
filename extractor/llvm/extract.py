@@ -1016,6 +1016,26 @@ def callee_sets(text):
     return sets
 
 
+def strip_comment(line):
+    """Drop an unquoted `;` comment suffix, keeping quoted `;` verbatim."""
+    inq = False
+    esc = False
+    for i, c in enumerate(line):
+        if inq:
+            if esc:
+                esc = False
+            elif c == "\\":
+                esc = True
+            elif c == '"':
+                inq = False
+            continue
+        if c == '"':
+            inq = True
+        elif c == ";":
+            return line[:i]
+    return line
+
+
 def parse_fn_body(lines, triple="", callees=None, *, abi=None):
     """Split function body lines into labelled blocks of parsed instructions."""
     blocks = []
@@ -1051,13 +1071,19 @@ def parse_fn_body(lines, triple="", callees=None, *, abi=None):
                 if lbl.startswith("%"):
                     lbl = lbl[1:]
                 blocks.append((lbl, []))
-                continue
+                st = st[m.end():].lstrip()
+                if not st or st.startswith((";", "#")):
+                    continue
         buf = st if buf is None else buf + "\n" + st
-        if (("callbr" in buf or "invoke" in buf)
-                and re.match(rf"^(?:%{SYMBOL}\s*=\s*)?(?:callbr|invoke)\s", buf)
-                and not re.search(r"\bto label ", re.sub(QUOTED, "", buf))):
+        # Decide continuation on the comment-free text: a bracket or quote
+        # inside a trailing `;` comment must not join (or split) instructions.
+        # The full buffer is kept for parsing, which reads quoted text itself.
+        bare = "\n".join(strip_comment(part) for part in buf.split("\n"))
+        if (("callbr" in bare or "invoke" in bare)
+                and re.match(rf"^(?:%{SYMBOL}\s*=\s*)?(?:callbr|invoke)\s", bare)
+                and not re.search(r"\bto label ", re.sub(QUOTED, "", bare))):
             continue
-        if balanced(buf):
+        if balanced(bare):
             push_insn(buf)
             buf = None
     if buf is not None:
