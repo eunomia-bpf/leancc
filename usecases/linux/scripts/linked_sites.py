@@ -442,7 +442,8 @@ def scalar_family(site):
         return None
     if (ty in ("i32", "i64") and form == "=r,0" + tail and len(args) == 1
             and re.fullmatch(ty + " " + name, args[0])):
-        m = re.fullmatch(r'(shrl|and) \$\$(0x[0-9a-f]+|[0-9]+),\s*\$\{0:k\}\n1:\n'
+        # A leading zero is octal to the assembler; keep it residual.
+        m = re.fullmatch(r'(shrl|and) \$\$(0x[0-9a-f]+|[1-9][0-9]*),\s*\$\{0:k\}\n1:\n'
                          r'\.pushsection runtime_(shift|mask)_\w+,"a"\n\t'
                          r'\.long 1b - ([14]) - \.\n\.popsection', text)
         if m:
@@ -489,20 +490,26 @@ def check_scalar(work, cases):
                 data = discharge.encode(discharge.Case("x86_64", asm), "llvm-mc")
                 raw.append(list(data))
                 code.append(f"({op}, {len(data)})")
+            decoded, claims, terms = f"({name}.map instr)", [], []
+            if family == "compare":
+                # The receipt's one declaration covers the repeat as well as TEST.
+                raw.append(list(discharge.encode(
+                    discharge.Case("x86_64", "rep cmpsb %es:(%rdi), (%rsi)"), "llvm-mc")))
+                decoded = f"({name}.map instr ++ [repeatCmp])"
+                claims = ["x86 [repeatCmp] compareByte",
+                          "(∀ s : Cpu, s.stopped = false → ∃ n,\n"
+                          f"    let t := run ({name}.map instr ++ List.replicate n repeatCmp) s\n"
+                          "    t.rip = s.rip + 5 ∧ t.stopped = false ∧ t.mem = s.mem)"]
+                terms = ["compare_checked", "compare_finishes"]
+            statement = " ∧\n  ".join([
+                f"({raw} : List (List UInt8)).map decode = {decoded}.map (some ∘ Insn.user)",
+                f"x86 ({name}.map instr) (result {name})", *claims])
+            proofs = ", ".join(["by decide +kernel", "checked _ (by decide +kernel)", *terms])
             print(f"def {name} : Code := [{', '.join(code)}]",
-                  f"theorem {name}Ok : ({raw} : List (List UInt8)).map decode = "
-                  f"({name}.map instr).map (some ∘ Insn.user) ∧ "
-                  f"x86 ({name}.map instr) (result {name}) :=",
-                  f"  ⟨by decide +kernel, checked _ (by decide +kernel)⟩",
+                  f"theorem {name}Ok : {statement} :=",
+                  f"  ⟨{proofs}⟩",
                   f"run_cmd unless Klean.constantOk (← Lean.getEnv) ``{name}Ok do "
                   'throwError "scalar proof failed"', sep="\n", file=out)
-            if family == "compare":
-                data = discharge.encode(discharge.Case("x86_64", "rep cmpsb %es:(%rdi), (%rsi)"), "llvm-mc")
-                if data != bytes([0xf3, 0xa6]) or raw != [[0x48, 0x85, 0xc9]]:
-                    raise ValueError("unexpected comparison encoding")
-                print("run_cmd for n in [``compare_checked, ``compare_finishes] do",
-                      '  unless Klean.constantOk (← Lean.getEnv) n do throwError "comparison proof failed"',
-                      sep="\n", file=out)
     translated.check_proof(work, proof)
     return linked.digest(proof)
 

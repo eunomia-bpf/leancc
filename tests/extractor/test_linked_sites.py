@@ -1,10 +1,13 @@
 """Check the source join and kernel replay against a small linked executable."""
+from collections import Counter
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "usecases/linux/scripts"))
@@ -38,6 +41,104 @@ class LinkedSites(unittest.TestCase):
                 print(json.dumps(dict(**identity, site_sha256="stale", category=category,
                                       instruction=None if barrier else "op",
                                       machine_effect="opMachine")), file=index)
+
+    def scalar_site(self, text):
+        return dict(self.site, text=text, constraints="=r,0,~{dirflag},~{fpsr},~{flags}",
+                    signature="i32", operands=["i32 %x"])
+
+    def shift_or_mask(self, op, value):
+        kind, width = ("shift", 1) if op == "shrl" else ("mask", 4)
+        return self.scalar_site(f'{op} $${value}, ${{0:k}}\n1:\n'
+                                f'.pushsection runtime_{kind}_x,"a"\n\t'
+                                f'.long 1b - {width} - .\n.popsection')
+
+    def comparison(self):
+        return dict(self.site, text="test $3, $3\n\trepe cmpsb", flags=["sideeffect"],
+                    clobbers=["memory", "dirflag", "fpsr", "flags"],
+                    constraints="={@ccnz},={di},={si},={cx},1,2,3,~{memory},"
+                                "~{dirflag},~{fpsr},~{flags}",
+                    signature="{ i8, ptr, ptr, i64 }", operands=["ptr %a", "ptr %b", "i64 %n"])
+
+    def refine(self, sites):
+        """Run the local ledger over sites which all start as assumed contracts."""
+        tcb, n = linked.discharge.TCB, len(sites)
+        with (self.work / "sites.jsonl").open("w") as raw, (self.work / "asm-index.jsonl").open("w") as index:
+            for i, site in enumerate(sites):
+                site = dict(site, index=i)
+                key = json.dumps(site, sort_keys=True, separators=(",", ":")).encode()
+                print(json.dumps(site), file=raw)
+                print(json.dumps(dict(category=tcb, debt="isa", compiler_barrier=False,
+                                      site_sha256=sha256(key).hexdigest())), file=index)
+        assembly = dict(sites=n, counts=Counter({tcb: n}), primary_debt=Counter(isa=n),
+                        tiers=Counter(), after_first_callbr_counts=Counter(),
+                        through_first_callbr_counts=Counter({tcb: n}),
+                        callbr_partition=dict(after_first_debt=Counter(), through_first=Counter(),
+                                              after_first=Counter()))
+        units = {self.site["source"]: dict(assembly=Counter({tcb: n}), debt=Counter(isa=n))}
+        linked.refine_local(self.work, assembly, units)
+        return assembly
+
+    def test_literals_keep_their_assembler_value(self):
+        def encode(text):
+            # Assemble the source spelling itself, without a disassembly round trip.
+            out = subprocess.run(["llvm-mc", "-triple=x86_64", "--show-encoding"], input=text + "\n",
+                                 text=True, capture_output=True, check=True).stdout
+            return out.split("encoding: ")[1].strip()
+
+        for op, token in (("shrl", "16"), ("shrl", "0x10"), ("and", "200"), ("and", "0xc8")):
+            _, [(replayed, _)] = linked.scalar_family(self.shift_or_mask(op, token))
+            source = "andl" if op == "and" else op
+            self.assertEqual(encode(f"{source} ${token}, %eax"), encode(replayed))
+        # Both are octal in the source: eight, and 128 rather than decimal 200.
+        self.assertNotEqual(encode("shrl $010, %eax"), encode("shrl $10, %eax"))
+        octal = [self.shift_or_mask("shrl", "010"), self.shift_or_mask("and", "0200")]
+        self.assertEqual([linked.scalar_family(s) for s in octal], [None, None])
+        assembly = self.refine(octal)
+        self.assertEqual(assembly["scalar_receipts"], [])
+        self.assertEqual(assembly["tiers"]["LocallyCertified"], 0)
+
+    def test_comparison_receipt_covers_the_repeat(self):
+        assembly = self.refine([self.comparison()])
+        [receipt] = assembly["scalar_receipts"]
+        name = receipt["theorem"]
+        proof = self.work / "ScalarReplay.lean"
+        # Use only the declaration the receipt names for the repeat's effect.
+        with proof.open("a") as out:
+            out.write(f"""
+example (s : Cpu) (live : s.stopped = false) (zero : s.regs.get .rcx = 0) :
+    (run [repeatCmp] s).rip = s.rip + 2 ∧ (run [repeatCmp] s).regs.get .rcx = 0 := by
+  rw [({name}.2.2.1 s live).1]
+  exact compare_zero s zero
+example (s : Cpu) (live : s.stopped = false) (more : s.regs.get .rcx ≠ 0)
+    (ne : s.readMem .b (s.regs.get .rsi) ≠ s.readMem .b (s.regs.get .rdi)) :
+    (run [repeatCmp] s).rip = s.rip + 2 ∧
+      (run [repeatCmp] s).regs.get .rcx = s.regs.get .rcx - 1 := by
+  rw [({name}.2.2.1 s live).1]
+  exact compare_mismatch s more ne
+-- All equal: the last count restarts, then the zero-count step falls through.
+example (s : Cpu) (live : s.stopped = false) (last : s.regs.get .rcx = 1)
+    (eq : s.readMem .b (s.regs.get .rsi) = s.readMem .b (s.regs.get .rdi)) :
+    (run [repeatCmp, repeatCmp] s).rip = s.rip + 2 := by
+  obtain ⟨step, running⟩ := {name}.2.2.1 s live
+  obtain ⟨back, count⟩ := compare_match s (by rw [last]; decide) eq
+  rw [show run [repeatCmp, repeatCmp] s = run [repeatCmp] (run [repeatCmp] s) from rfl,
+    step, ({name}.2.2.1 _ (step ▸ running)).1,
+    (compare_zero _ (by rw [count, last]; rfl)).1, back]
+example (s : Cpu) (live : s.stopped = false) : ∃ n,
+    (run (⟨Part.testCount.op, 3⟩ :: List.replicate n repeatCmp) s).rip = s.rip + 5 := by
+  obtain ⟨n, done, _⟩ := {name}.2.2.2 s live
+  exact ⟨n, done⟩
+""")
+        linked.translated.check_proof(self.work, proof)
+
+    def test_comparison_credit_requires_the_repeat_bytes(self):
+        encode = linked.discharge.encode
+        for repeat in (b"", b"\xf3\xa4", b"\xf2\xa6"):
+            def replaced(case, mc):
+                return repeat if case.asm.startswith("rep ") else encode(case, mc)
+            with mock.patch.object(linked.discharge, "encode", replaced), \
+                    self.assertRaises(subprocess.CalledProcessError):
+                self.refine([self.comparison()])
 
     def test_ambiguous_or_branching_sites(self):
         self.assertEqual(len(dict(linked.candidates(self.work))), 1)
