@@ -212,6 +212,10 @@ structure Transfer (st : Stmt) (r t : Rt) : Prop where
   address : addressOK r st.body
   frame : ∀ m, st.result ≠ some m → t.get m = r.get m
   scalar : internal r st.body = true → applyInstr r st.result st.body = some t
+  /-- An external pointer load replies through a single 64-bit word.
+  Poison need not have a concrete value. -/
+  loaded : ∀ k ptr align x, st = ⟨some k, .load .ptr ptr align⟩ →
+    t.get k = some (.word x) → blockOf x = 0
 
 inductive Run : Rt → List Stmt → Rt → Prop where
   | nil (r) : Run r [] r
@@ -257,7 +261,8 @@ theorem block_effects {fn : Fn} {p : String} {term : Term} {body : List Stmt}
         Within (n + rest.length + 1) (.running ⟨fn, ⟨p, rest, term⟩, t⟩) := by
       subst eq
       have move : Transfer ⟨name, .call c⟩ r t :=
-        ⟨trivial, keeps, fun inside => absurd (external.symm.trans inside) Bool.false_ne_true⟩
+        ⟨trivial, keeps, fun inside => absurd (external.symm.trans inside) Bool.false_ne_true,
+          by intro _ _ _ _ eq; cases eq⟩
       have none : scalarCall c = none := by
         cases h : scalarCall c <;> simp_all [Effect.localCall]
       have eq : advance a ⟨name, .call c⟩ = Reduced.advance a ⟨name, .call c⟩ := by
@@ -275,8 +280,10 @@ theorem block_effects {fn : Fn} {p : String} {term : Term} {body : List Stmt}
     · rename_i inside
       split
       · rename_i run
-        exact tail _ ⟨address_internal inside, Reduced.frame inside run, fun _ => run⟩
+        refine tail _ ⟨address_internal inside, Reduced.frame inside run, fun _ => run, ?_⟩
           (advance_sound h inside run) (Reduced.test_sound h run)
+        rintro k ptr align x rfl
+        contradiction
       · exact fun _ => stopped ..
     · rename_i outside
       obtain ⟨name, i⟩ := st
@@ -300,24 +307,35 @@ theorem block_effects {fn : Fn} {p : String} {term : Term} {body : List Stmt}
         split
         case _ pa w hit =>
           have addr := address_external hit
-          have read (v : Scalar) : Transfer ⟨name, .load ty ptr al⟩ r (r.bindResult name v) := by
-            refine ⟨addr, ?_, fun h => (outside h).elim⟩
+          have read (v : Scalar) (fit : ∀ x, v = .word x → blockOf x = 0) : Transfer ⟨name, .load ty ptr al⟩ r (r.bindResult name v) := by
+            refine ⟨addr, ?_, fun h => (outside h).elim, ?_⟩
+            case refine_2 =>
+              rintro k _ _ x eq get
+              cases eq
+              simp only [Rt.bindResult, Loop.get_set_self, Option.some.injEq] at get
+              exact fit x get
             intro m ne
             cases name with
             | none => rfl
             | some k => exact Loop.get_set_ne _ _ (fun eq => ne (congrArg some eq.symm))
-          have loaded (v : Scalar) : Valid (r.bindResult name v) (advance a ⟨name, .load ty ptr al⟩) := by
+          have loaded (v : Scalar) (fit : ∀ x, v = .word x → blockOf x = 0) : Valid (r.bindResult name v) (advance a ⟨name, .load ty ptr al⟩) := by
             have eq : advance a ⟨name, .load ty ptr al⟩ = Reduced.advance a ⟨name, .load ty ptr al⟩ := by
               cases name <;> rfl
             rw [eq]
             refine ⟨Reduced.update (st := ⟨name, .load ty ptr al⟩) (t := r.bindResult name v)
-              h (read v).frame (fun _ _ => trivial), trivial⟩
+              h (read v fit).frame (fun _ _ => trivial), trivial⟩
           intro res
-          cases res <;> first | exact tail _ (read _) (loaded _) trivial | exact stopped ..
+          have resumeLoad (v : Scalar) (fit : ∀ x, v = .word x → blockOf x = 0) :=
+            tail _ (read v fit) (loaded v fit) trivial
+          cases res <;> first | exact stopped .. | apply resumeLoad
+          all_goals
+            intro x eq
+            cases eq <;> apply Nat.div_eq_of_lt
+          all_goals exact Nat.lt_of_le_of_lt (Nat.mod_le _ _) (UInt64.toNat_lt _)
         exact fun _ => stopped ..
       case store ty ptr v al =>
         have write (addr : ∃ a, evalVal r 64 ptr = some a) : Transfer ⟨name, .store ty ptr v al⟩ r r :=
-          ⟨addr, fun _ _ => rfl, fun h => (outside h).elim⟩
+          ⟨addr, fun _ _ => rfl, fun h => (outside h).elim, by intro _ _ _ _ eq; cases eq⟩
         have stored : Valid r (advance a ⟨name, .store ty ptr v al⟩) := by
           have eq : advance a ⟨name, .store ty ptr v al⟩ = Reduced.advance a ⟨name, .store ty ptr v al⟩ := by
             cases name <;> rfl

@@ -1,5 +1,5 @@
 """Share one identity check, SSA emission and audited replay across properties."""
-from collections import Counter
+from collections import Counter, deque
 from contextlib import ExitStack
 from hashlib import sha1, sha256
 import json
@@ -303,10 +303,168 @@ def goto_step_plan(fn):
     return None
 
 
+def ascending_plan(product):
+    """Use the fixed point itself for small increasing self loops.
+
+    An edge with a byte-sized range needs at most 256 singleton bands.
+    Wider ranges retain the symbolic linear proof. Recheck all cutpoints
+    in Lean, including the exit and the weaker step-entry environment.
+    """
+    cuts = product.step_cuts
+    if not cuts or product.cuts is not cuts:
+        return None
+    blocks = product.blocks
+    ranks = {}
+    for label, body in blocks.items():
+        if body[-1]["op"] == "switch":
+            return None
+        if label not in rp.successors(body[-1]):
+            continue
+        env = cuts.get((label, label), {})
+        for phi in body:
+            if phi["op"] != "phi":
+                return None
+            key = rp.incoming(phi, label, product.slot)
+            span = env.get(key)
+            if not span or span.hi is None or not span.lo < span.hi < 256:
+                continue
+            # The singleton proof grows with the entire instruction count.
+            # Large bodies instead retain the constant-size linear witness.
+            if forward.block_cost(body) * (span.hi - span.lo + 1) > 4096:
+                return None
+            if not any(i["op"] == "add" and i["lhs"] == phi["result"] and
+                       i["rhs"] == "1" and i["result"] == key for i in body):
+                continue
+            top = {**env, key: rp.Span(span.hi, span.hi)}
+            if any(dst == label for dst, _ in rp.transfer(body, label, product.slot, top, {})):
+                continue
+            ranks[label] = key[1:], span.hi - span.lo
+            break
+        if label not in ranks:
+            return None
+    if not ranks:
+        return None
+
+    ids = {edge: i for i, edge in enumerate(sorted(cuts))}
+    cfg, costs, links = [], {}, {}
+    for edge in ids:
+        pred, label = edge
+        body = blocks[label]
+        targets = [(label, dst) for dst in rp.successors(body[-1])]
+        if any(t not in ids for t in targets):
+            return None
+        links[edge] = [ids[t] for t in targets]
+        bands = ranks[label][1] if pred == label else 0
+        costs[edge] = forward.block_cost(body) * (1 + bands)
+        cfg.append(("entry" if not pred else edge, costs[edge], set(targets) - {edge}))
+    result = scc_summary.rank_blocks(cfg, [], {})
+    if not result:
+        return None
+    credits, limit = result
+    credit = dict(credits)
+    rows = []
+    for edge in ids:
+        pred, label = edge
+        cut = rp.cutpoint(pred, label, cuts[edge])
+        total = costs[edge] + credit.get("entry" if not pred else edge, 0)
+        yes, no = (links[edge] + [0, 0])[:2]
+        rank = "none"
+        if pred == label:
+            key, bands = ranks[label]
+            rank = f"some ({json.dumps(key)}, [0, {bands}])"
+        rows.append(f"⟨{cut}, {total}, {yes}, {no}, {rank}⟩")
+    return dict(limit=limit, rows="#[" + ", ".join(rows) + "]",
+                ranking="ascending", induction=len(ranks))
+
+
+def offset_plan(fn):
+    """Induct over incoming edges, carrying block-zero facts from pointer loads.
+
+    Only the pricing graph can omit a transfer. Offset.check always receives
+    the original, complete definition and checks why a jump is impossible.
+    """
+    blocks = dict(fn["blocks"])
+    graph = {l: forward.edges(b[-1]) for l, b in blocks.items()}
+    if ("entry" not in blocks or any(b[-1]["op"] not in forward.TERMS or
+            not graph[l] <= blocks.keys() for l, b in blocks.items())):
+        return None
+    edges = {("", "entry"): set()}
+    todo = deque(edges)
+    stopped = {}
+    live = set()
+    while todo:
+        edge = pred, label = todo.popleft()
+        body = blocks[label]
+        words = edges[edge].copy()
+        demanded = forward.demanded_words(body)
+        for pos, ins in enumerate(body[:-1]):
+            op = ins["op"]
+            if op == "phi" and rp.incoming(ins, pred, fn.get("entry_slot")) in edges[edge]:
+                words.add(ins["result"])
+            elif op == "load" and re.match(r"load (?:atomic )?(?:volatile )?ptr,", ins["raw"]):
+                words.add(ins["result"])
+            elif (op == "gep" and ins["base"] in words and ins["result"] in demanded
+                  and ins["elem"] in ("i8", "i16", "i32", "i64", "ptr")
+                  and len(ins["steps"]) == 1 and ins["steps"][0][1].lstrip("-").isdigit()
+                  and int(ins["steps"][0][1])):
+                stopped[edge] = pos
+                break
+        else:
+            stopped.pop(edge, None)
+            live.add(label)
+            for target in graph[label]:
+                successor = label, target
+                if successor not in edges or not edges[successor] <= words:
+                    edges[successor] = words & edges.get(successor, words)
+                    todo.append(successor)
+    if not stopped:
+        return None
+
+    # Keep the block cost, including any implicit switch truncation.
+    pricing = {l: b if l in live else b[:-1] + [{"op": "unreachable"}] *
+               (1 + forward.block_cost(b) - len(b)) for l, b in blocks.items()}
+    residual = {l: graph[l] if l in live else set() for l in blocks}
+    plan = forward.linear_bound(fn, pricing, residual, acyclic=True)
+    if not plan:
+        return None
+
+    # Project away facts that no rejection or subsequent phi needs.
+    wanted = {blocks[l][i]["base"] for (_, l), i in stopped.items()}
+    while True:
+        size = len(wanted)
+        for body in blocks.values():
+            for ins in body:
+                if ins["op"] == "phi" and ins["result"] in wanted:
+                    wanted.update(v for v, _ in ins["incoming"])
+        if len(wanted) == size:
+            break
+    rows = []
+    for edge in sorted(edges):
+        keys = sorted(k[1:] for k in edges[edge] & wanted)
+        index = f"some {stopped[edge]}" if edge in stopped else "none"
+        if keys or edge in stopped:
+            rows.append(f"(({json.dumps(edge[0])}, {json.dumps(edge[1])}), {json.dumps(keys)}, {index})")
+    plan["flow"] = "[" + ", ".join(rows) + "]"
+    plan["blockedEdges"] = len(stopped)
+    return plan
+
+
+def offset_certificate(i, name, plan, *, caller=False):
+    goal, rule = (("VerifiedReturning", "returning") if plan.get("returning") else
+                  ("Responding", "responding") if caller else ("Verified", "verified"))
+    return (f"theorem cert_{i} : Solver.Certificate.LoopBound.{goal} {name} {plan['limit']} := "
+            f"Solver.Certificate.InductiveBound.Linear.Offset.{rule} "
+            f"(a := {plan['rows']}) (facts := {plan['flow']}) "
+            "(by decide +kernel) (by decide +kernel)\n")
+
+
 def _loop_step_plan(fn, product, calls):
     # An acyclic graph yields a (ranks, limit) pair, which step_plan covers.
     plan = forward.solve(fn, calls=calls, product=product, step_only=True).get("StepBound")
-    return plan if isinstance(plan, dict) else None
+    if isinstance(plan, dict):
+        if product and not calls and plan.get("ranking") == "linear":
+            return ascending_plan(product) or plan
+        return plan
 
 
 def returning_loop_step_plan(fn, product=None):

@@ -61,13 +61,27 @@ def bands (rows : Table) (d : Row) (b : Block) (key : String) (lo : Nat) :
     visit rows d b n (restrict d.cut.regs key k hi) (fun e => subset e lower) &&
     bands rows d b key lo ks (k-1) (n - (b.body.length + 1))
 
+/-- Increasing bands on an inferred incoming interval. Check one lower
+endpoint at a time and pass the remaining interval to the back edge. -/
+def ascending (rows : Table) (d : Row) (b : Block) (key : String) (hi : Nat) :
+    Nat → Nat → Nat → Bool
+  | 0, lo, n => visit rows d b n (restrict d.cut.regs key lo hi) (fun _ => false)
+  | k+1, lo, n =>
+    decide (lo < hi) &&
+    visit rows d b n (restrict d.cut.regs key lo lo)
+      (fun e => subset e (restrict d.cut.regs key (lo+1) hi)) &&
+    ascending rows d b key hi k (lo+1) (n - (b.body.length + 1))
+
 def checkRow (fn : Fn) (rows : Table) (d : Row) : Bool :=
   (fn.blocks.find? (·.label == d.cut.label)).any fun b =>
     match d.rank with
     | none => visit rows d b d.limit d.cut.regs (fun _ => false)
     | some (key, ks) =>
       match lookup d.cut.regs key with
-      | some (some s) => bands rows d b key s.lo ks s.hi d.limit
+      | some (some s) =>
+        -- Zero is never a legal descending split.
+        if ks.head? == some 0 then ascending rows d b key s.hi (ks[1]?.getD 0) s.lo d.limit
+        else bands rows d b key s.lo ks s.hi d.limit
       | _ => false
 
 variable {fn : Fn} {rows : Table} {d : Row} {b : Block} {r : Rt} {n : Nat}
@@ -197,6 +211,35 @@ private theorem bands_sound {key : String} {lo hi : Nat} {ks : List Nat} {x : Na
       · have below := narrow l (Nat.le_sub_one_of_lt (Nat.lt_of_not_ge high))
         exact (lower (fun z mem lt => ih z mem (by omega)) bottom below).mono (Nat.sub_le ..)
 
+private theorem ascending_sound {key : String} {lo hi k : Nat}
+    (found : fn.blocks.find? (·.label == d.cut.label) = some b)
+    (ih : ∀ z ∈ rows, z.limit < n → Covered fn z.cut.pred z.cut.label z.cut.regs z.limit)
+    (ok : ascending rows d b key hi k lo n = true) :
+    Covered fn d.cut.pred d.cut.label (restrict d.cut.regs key lo hi) n := by
+  induction k generalizing lo n with
+  | zero => exact visit_sound found ih ok (by simp)
+  | succ k next =>
+    simp only [ascending, Bool.and_eq_true] at ok
+    obtain ⟨⟨_, step⟩, tail⟩ := ok
+    have high := next (fun z mem lt => ih z mem (by omega)) tail
+    intro dst locate r h
+    have v := h key
+    rw [restrict, lookup_put, ite_eq_left rfl] at v
+    obtain ⟨x, get, lower, upper⟩ := v
+    change lo ≤ x at lower
+    have narrow {a b : Nat} (ha : a ≤ x) (hb : x ≤ b) :
+        Holds r (restrict d.cut.regs key a b) := by
+      intro m
+      have value := h m
+      rw [restrict, lookup_put] at value ⊢
+      split <;> rename_i eq
+      · subst m; exact ⟨x, get, ha, hb⟩
+      · rwa [ite_eq_right eq] at value
+    by_cases eq : x = lo
+    · refine visit_sound found ih step ?_ dst locate r (narrow lower (Nat.le_of_eq eq))
+      exact fun _ sub dst hit t ht => high dst hit t (subset_sound ht sub)
+    exact (high dst locate r (narrow (Nat.lt_of_le_of_ne lower (Ne.symm eq)) upper)).mono (Nat.sub_le ..)
+
 theorem rows_sound (all : rows.all (checkRow fn rows) = true) (mem : d ∈ rows) :
     Covered fn d.cut.pred d.cut.label d.cut.regs d.limit := by
   generalize eq : d.limit = budget
@@ -223,7 +266,9 @@ theorem rows_sound (all : rows.all (checkRow fn rows) = true) (mem : d ∈ rows)
         rw [hit] at v
         obtain ⟨x, get, l, u⟩ := v
         cases Option.some.inj (locate.symm.trans found)
-        exact bands_sound found smaller ok (restrict_sound h get l u) get
+        split at ok
+        · exact ascending_sound found smaller ok blk found r (restrict_sound h get l u)
+        · exact bands_sound found smaller ok (restrict_sound h get l u) get
 
 /-- The step contract quantifies over *all* argument lists. Seed the
 first parameter only when an empty list faults on the first instruction. -/
@@ -792,7 +837,7 @@ def registers : Val → List String
 def strictInputs : Instr → List String
   | .gep _ base steps => registers base ++ steps.flatMap (fun step => registers step.value)
   | .binop _ _ _ a b | .icmp _ _ a b => registers a ++ registers b
-  | .trunc _ _ v _ | .zext _ _ v _ | .sext _ _ v | .select v .. => registers v
+  | .trunc _ _ v _ | .zext _ _ v _ | .sext _ _ v | .ptrtoint _ v | .select v .. => registers v
   | _ => []
 
 def addressInputs : Instr → List String
@@ -882,6 +927,13 @@ private theorem operands {i : Instr} {v : Word}
     cases x
     · exact read_reg hx mem
     simp [Rt.bindResult, Loop.get_set_self, Scalar.map] at out
+  · simp only [applyInstr, Option.bind_eq_bind, Option.bind_eq_some_iff,
+      Option.pure_def, Option.some.injEq] at run
+    obtain ⟨x, hx, y, cast, rfl⟩ := run
+    cases x
+    · exact read_reg hx mem
+    cases Option.some.inj cast
+    simp [Rt.bindResult, Loop.get_set_self] at out
   · simp only [applyInstr, Option.bind_eq_bind, Option.bind_eq_some_iff] at run
     obtain ⟨x, hx, eq⟩ := run
     cases x
@@ -1350,8 +1402,8 @@ whenever the selected pointer is concrete. The comparison is on integer
 projections, so it does not depend on the runtime's pointer order. -/
 def selectedRise (d z : Point) (xs : List Stmt) (s : Signal) : Bool :=
   match xs[d.update]?, xs[d.update+1]?, xs[d.update+2]?, xs[d.update+3]? with
-  | some ⟨some lo, .zext 64 64 (.reg src) false⟩,
-    some ⟨some hi, .zext 64 64 (.reg val) false⟩,
+  | some ⟨some lo, .ptrtoint 64 (.reg src)⟩,
+    some ⟨some hi, .ptrtoint 64 (.reg val)⟩,
     some ⟨some flag, .icmp .ult (.int 64) (.reg l) (.reg h)⟩,
     some ⟨some out, .select (.reg c) _ (.reg v) .poison⟩ =>
     decide (d.dir = .up ∨ d.dir = .live) && decide (z.dir = .up) && d.bits == 64 &&
@@ -1399,7 +1451,9 @@ theorem selectedRise_sound {s : Signal} (run : Run (r.arrive d.pred) xs t)
       obtain ⟨a, b, pre, st, post⟩ := atStep run old
       have low := st.scalar rfl
       simp only [applyInstr, evalScalar, copies_sound pre cp, read, Option.bind_eq_bind,
-        Option.bind_some, Option.pure_def, Option.some.injEq] at low
+        Option.bind_some, Option.pure_def, evalPtrtoint] at low
+      split at low <;> try contradiction
+      simp only [Option.bind_some, Option.some.injEq] at low
       subst b
       have getLo := (kept_sound post klo).trans (Loop.get_set_self ..)
       obtain ⟨a, b, pre, st, post⟩ := atStep run sel
@@ -1430,7 +1484,9 @@ theorem selectedRise_sound {s : Signal} (run : Run (r.arrive d.pred) xs t)
       have high := st.scalar rfl
       have valAt := keptAt (st.suffix post new) kval (by omega)
       simp only [applyInstr, evalScalar, valAt, valRead, Option.bind_eq_bind, Option.bind_some,
-        Option.pure_def, Option.some.injEq] at high
+        Option.pure_def, evalPtrtoint] at high
+      split at high <;> try contradiction
+      simp only [Option.bind_some, Option.some.injEq] at high
       subst b
       have getHi := (kept_sound post khi).trans (Loop.get_set_self ..)
       obtain ⟨a, b, pre, st, post⟩ := atStep run cmp
@@ -1438,7 +1494,7 @@ theorem selectedRise_sound {s : Signal} (run : Run (r.arrive d.pred) xs t)
       have lowAt := keptAt (st.suffix post cmp) klo (by omega)
       have highAt := keptAt (st.suffix post cmp) khi (by omega)
       simp only [applyInstr, evalScalar, lowAt, highAt, getLo, getHi, Option.bind_eq_bind,
-        Option.bind_some, Option.pure_def, Option.some.injEq, evalZext, Scalar.map, Bool.false_eq_true, ↓reduceIte] at test
+        Option.bind_some, Option.pure_def, Option.some.injEq] at test
       subst b
       rw [kept_sound post kflag] at flagRead
       simp [Rt.bindResult, Loop.get_set_self, compareInt, maskU] at flagRead
@@ -2033,6 +2089,201 @@ theorem verifiedReturning {limit : Nat} (ok : checkReturning fn a limit = true) 
   obtain ⟨_, entry, within⟩ := tableWithin table
   exact LoopBound.verifiedReturning_of_within inside entry within
 
+namespace Offset
+
+/-! A pointer read from the effect interface fits in a single reply word.
+The invariant is conditional on concreteness: a poison reply remains possible.
+On block zero the evaluator admits only offset-preserving GEPs. We use this
+fact only at a demanded operand, never to infer a successful return. -/
+
+abbrev Facts := List ((String × String) × (List String × Option Nat))
+
+def lookup (facts : Facts) (d : Point) :=
+  (facts.lookup (d.pred, d.label)).getD ([], none)
+
+def Narrow (r : Rt) (key : String) :=
+  ∀ x, r.get key = some (.word x) → blockOf x = 0
+
+def HoldsAt (facts : Facts) (d : Point) (r : Rt) :=
+  ∀ k ∈ (lookup facts d).1, Narrow r k
+
+def loaded (key : String) : List Stmt → Bool
+  | [] => false
+  | st :: rest =>
+    (match st.body with
+    | .load .ptr .. => st.result == some key && kept key rest
+    | _ => false) || loaded key rest
+
+private theorem loaded_sound (run : Run r xs t) (ok : loaded dst xs = true) :
+    Narrow t dst := by
+  induction run with
+  | nil => contradiction
+  | @cons r a t st rest move tail ih =>
+    rw [loaded, Bool.or_eq_true] at ok
+    rcases ok with first | later
+    · split at first <;> try contradiction
+      rename_i ptr align eq
+      obtain ⟨name, keep⟩ := Bool.and_eq_true_iff.mp first
+      intro x get
+      rw [kept_sound tail keep] at get
+      exact move.loaded dst ptr align x (by cases st; simp_all only [beq_iff_eq]) get
+    · exact ih later
+
+def narrow (p : String) (keys : List String) (xs : List Stmt) (key : String) :=
+  loaded key xs || keys.any fun k => copies p k key xs
+
+private theorem narrow_sound {facts : Facts} (run : Run (r.arrive d.pred) xs t)
+    (bound : HoldsAt facts d r) (ok : narrow d.pred (lookup facts d).1 xs dst = true) :
+    Narrow t dst := by
+  simp only [narrow, Bool.or_eq_true, List.any_eq_true] at ok
+  rcases ok with load | ⟨k, mem, cp⟩
+  · exact loaded_sound run load
+  intro x get
+  exact bound k mem x ((copies_sound run cp).symm.trans get)
+
+private theorem fixed {m : Mem} {elem ty : Ty} {x q lit : Nat} {n : Int}
+    (addr : gepOf m elem x r [⟨ty, .int lit n⟩] = some q)
+    (zero : blockOf x = 0) : (n * (allocSize elem : Int)) % 18446744073709551616 = 0 := by
+  obtain ⟨delta, path, eq, valid⟩ := Address.result addr
+  rw [Address.path_element] at path
+  change some (n * (allocSize elem : Int)) = some delta at path
+  have same := (Address.provenance addr).trans zero
+  simp only [Address.accept, gepOf.loop, same, beq_self_eq_true, ↓reduceIte] at valid
+  split at valid <;> try contradiction
+  rename_i off
+  have h := beq_iff_eq.mp off
+  rw [eq, Address.ofsOf_ptrOf _ (Address.mask_lt _ _)] at h
+  change (((ofsOf x : Int) + delta) % 18446744073709551616).toNat = ofsOf x at h
+  have he := Option.some.inj path
+  rw [he]
+  omega
+
+def blocked (facts : Facts) (d : Point) (xs : List Stmt) (s : Signal) :=
+  (lookup facts d).2.any fun (i : Nat) =>
+    match xs[i]? with
+    | some ⟨some _, .gep elem (.reg ptr) [⟨_, .int _ n⟩]⟩ =>
+      decide (n * (allocSize elem : Int) % 18446744073709551616 ≠ 0) &&
+        narrow d.pred (lookup facts d).1 (xs.take i) ptr &&
+        (needs s (xs.drop i)).contains ptr
+    | _ => false
+
+private theorem blocked_sound {facts : Facts} {s : Signal} (run : Run (r.arrive d.pred) xs t)
+    (bound : HoldsAt facts d r) (seen : Seen t s) (ok : blocked facts d xs s = true) : False := by
+  unfold blocked at ok
+  simp only [Option.any_eq_true] at ok
+  obtain ⟨i, _, ok⟩ := ok
+  split at ok <;> try contradiction
+  rename_i key elem ptr ty lit n hit
+  simp only [Bool.and_eq_true, decide_eq_true_eq, List.contains_iff_mem] at ok
+  obtain ⟨a, b, pre, step, post⟩ := atStep run hit
+  obtain ⟨x, get⟩ := needs_sound (step.suffix post hit) seen ok.2
+  have zero := narrow_sound pre bound ok.1.2 _ get
+  obtain ⟨q, addr, _⟩ := gepStep (y := mask ty.bits n) (step.scalar rfl) get rfl
+  exact ok.1.1 (fixed addr zero)
+
+def paysEdge (facts : Facts) (a : Plan) (d : Point) (b : Block)
+    (i : Nat) (l : String) (s : Signal) :=
+  blocked facts d b.body s || a[i]?.any fun z =>
+    z.pred == b.label && z.label == l && lexPays d z b.body s &&
+      (lookup facts z).1.all (narrow d.pred (lookup facts d).1 b.body)
+
+def point (facts : Facts) (fn : Fn) (a : Plan) (d : Point) : Bool :=
+  (fn.blocks.find? (·.label == d.label)).any fun b =>
+    decide (b.body.length < d.base) && successorsOK a.size d (paysEdge facts a d b) b.term
+
+def check (fn : Fn) (a : Plan) (facts : Facts) (limit : Nat) :=
+  a.all (point facts fn a) &&
+    a[0]?.any fun e => e.pred == "" && e.label == "entry" &&
+      e.axes.all (fun a => initialDir a.dir) && decide (e.maximum ≤ limit) &&
+      (lookup facts e).1.isEmpty
+
+private theorem boundAt {facts : Facts}
+    (all : a.all (point facts fn a) = true) (mem : d ∈ a)
+    (found : fn.blocks.find? (·.label == d.label) = some b)
+    (bound : d.valid r) (flow : HoldsAt facts d r) :
+    Within (d.total r) (.running ⟨fn, b, r.arrive d.pred⟩) := by
+  generalize eq : d.total r = budget
+  induction budget using Nat.strongRecOn generalizing d b r with
+  | ind budget ih =>
+    have ok : point facts fn a d = true := by
+      obtain ⟨i, hi, rfl⟩ := Array.mem_iff_getElem.mp mem
+      exact Array.all_eq_true.mp all i hi
+    simp only [point, found, Option.any_some, Bool.and_eq_true, decide_eq_true_eq] at ok
+    obtain ⟨cost, branches⟩ := ok
+    let m := budget - (b.body.length + 1)
+    have total : m + b.body.length + 1 = budget := by
+      unfold m
+      unfold Point.total at eq
+      omega
+    rw [← total]
+    have valid : Valid (r.arrive d.pred) ⟨[], none⟩ := ⟨fun _ => trivial, trivial⟩
+    apply block_effects (g := none) valid trivial
+    · intro t trace _ _ l run target hit
+      obtain ⟨i, s, go, seen⟩ := jump (size := a.size) (d := d)
+        (go := paysEdge facts a d b) branches run
+      rw [paysEdge, Bool.or_eq_true] at go
+      rcases go with impossible | go
+      · exact (blocked_sound trace flow seen impossible).elim
+      cases row : a[i]? with
+      | none => simp [row] at go
+      | some z =>
+        simp only [row, Option.any_some, Bool.and_eq_true, beq_iff_eq] at go
+        obtain ⟨⟨⟨pred, label⟩, pay⟩, out⟩ := go
+        obtain ⟨low, le⟩ := lexPays_sound trace bound seen pay
+        rw [← pred]
+        rw [← label] at hit
+        exact (ih (z.total t) (by omega) (Array.mem_of_getElem? row) hit low
+          (fun _ hk => narrow_sound trace flow (List.all_eq_true.mp out _ hk)) rfl).mono
+          (by unfold m; omega)
+
+private theorem within {facts : Facts} {limit : Nat} (ok : check fn a facts limit = true) :
+    ∃ b, fn.blocks.find? (·.label == "entry") = some b ∧
+      ∀ args rt, Within limit (.running ⟨fn, b, entryState fn args rt⟩) := by
+  simp only [check, Bool.and_eq_true] at ok
+  obtain ⟨all, start⟩ := ok
+  cases row : a[0]? with
+  | none => simp [row] at start
+  | some d =>
+    simp only [row, Option.any_some, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at start
+    obtain ⟨⟨⟨⟨pred, label⟩, low⟩, le⟩, empty⟩ := start
+    have mem := Array.mem_of_getElem? row
+    have valid : point facts fn a d = true := by
+      obtain ⟨hi, heq⟩ := Array.getElem?_eq_some_iff.mp row
+      rw [← heq]
+      exact Array.all_eq_true.mp all 0 hi
+    cases found : fn.blocks.find? (·.label == d.label) with
+    | none => simp [point, found] at valid
+    | some b =>
+      refine ⟨b, label ▸ found, ?_⟩
+      intro args rt
+      have h := boundAt (r := entryState fn args rt) all mem found
+        (fun a ha => initial_sound (d := a.point "") (List.all_eq_true.mp low a ha))
+      have nil : (lookup facts d).1 = [] := List.isEmpty_iff.mp empty
+      specialize h (by simp [HoldsAt, nil])
+      rw [pred] at h
+      exact h.mono (Nat.le_trans (maximum d _) le)
+
+theorem verified {facts : Facts} {limit : Nat}
+    (inside : Cutpoint.internalBody fn = true) (table : check fn a facts limit = true) :
+    LoopBound.Verified fn limit := by
+  obtain ⟨_, entry, within⟩ := within table
+  exact verified_of_within inside entry within
+
+theorem responding {facts : Facts} {limit : Nat}
+    (inside : directBody fn = true) (table : check fn a facts limit = true) :
+    Responding fn limit := by
+  obtain ⟨b, entry, within⟩ := within table
+  exact ⟨inside, caller_of_within entry within,
+    fun args rt => ⟨_, by simp [enter, entry], within args rt⟩⟩
+
+theorem returning {facts : Facts} {limit : Nat}
+    (inside : LoopBound.returningBody fn = true) (table : check fn a facts limit = true) :
+    LoopBound.VerifiedReturning fn limit := by
+  obtain ⟨_, entry, within⟩ := within table
+  exact LoopBound.verifiedReturning_of_within inside entry within
+
+end Offset
+
 namespace Walk
 
 /-- Forward distance on a single allocation's ring of byte offsets.
@@ -2458,6 +2709,187 @@ theorem verified
   refine ⟨t, .step visit path, fun fuel => ?_⟩
   rw [Loop.run_succ, visit]
   exact replay fuel
+
+/-- Two comparisons (NUL or a requested byte) followed by a pointer return.
+For a zero needle both comparisons observe exactly the same byte. -/
+structure Search where
+  scan : Plan
+  arg : String
+  needle : String
+  second : String
+  both : String
+
+def Search.entry (s : Search) : Block :=
+  ⟨"entry", [⟨some s.needle, .trunc 32 8 (.reg s.arg)⟩], .br s.scan.head⟩
+
+def Search.body (s : Search) : Block :=
+  let w := s.scan
+  ⟨w.head, [
+    ⟨some w.cur, .phi .ptr [(.reg w.base, "entry"), (.reg w.inc, w.head)]⟩,
+    ⟨some w.val, .load (.i 8) (.reg w.cur) 0⟩,
+    ⟨some w.test, .icmp .eq 8 (.reg w.val) (.int 8 0)⟩,
+    ⟨some s.second, .icmp .eq 8 (.reg w.val) (.reg s.needle)⟩,
+    ⟨some s.both, .binop .or {} 1 (.reg w.test) (.reg s.second)⟩,
+    ⟨some w.inc, .gep (.i 8) (.reg w.cur) [⟨.i 64, .int 64 1⟩]⟩],
+    .cbr (.reg s.both) w.exit w.head⟩
+
+def Search.fresh (s : Search) : Prop :=
+  let w := s.scan
+  w.head ≠ "entry" ∧ w.base ≠ s.arg ∧
+    [s.needle, w.base, w.cur, w.val, w.test, s.second, s.both, w.inc].Nodup
+
+instance (s : Search) : Decidable s.fresh := by unfold Search.fresh; dsimp; infer_instance
+
+def endPtr (x : Word) : Nat → Word
+  | 0 => x
+  | n+1 => endPtr (successor x) n
+
+variable {s : Search}
+
+private theorem findStep
+    (lookup : fn.blocks.find? (·.label == s.scan.head) = some s.body)
+    (fresh : s.fresh) (input : Incoming s.scan r x)
+    (needle : r.get s.needle = some (.word 0))
+    (h : byte r.mem r.privateBlocks x = some v) :
+    ∃ t, Loop.visit fn s.scan.head r =
+        some (.goto (if v = 0 then s.scan.exit else s.scan.head) t) ∧
+      Incoming s.scan t (successor x) ∧ t.mem = r.mem ∧ t.privateBlocks = r.privateBlocks ∧
+      t.get s.needle = some (.word 0) ∧ t.get s.scan.cur = some (.word x) := by
+  let w := s.scan
+  simp only [Search.fresh, List.nodup_cons, List.mem_cons, List.not_mem_nil,
+    or_false, not_or, List.nodup_nil, and_true] at fresh
+  obtain ⟨ne, _, ⟨_, nc, nv, nt, ns, nb, ni⟩, _, ⟨cv, ct, cs, cb, ci⟩,
+    ⟨vt, _⟩, ⟨ts, _⟩, ⟨sb, _⟩, bi⟩ := fresh
+  obtain ⟨priv, ⟨a, get, clean, rfl⟩, gep⟩ := readByte h
+  let u := { r.set w.cur (.word x) with phiRegs := some r.phiSource.regs }
+  let b := u.set w.val (.word (maskU 8 a))
+  let c := b.set w.test (.word (if maskU 8 a = 0 then 1 else 0))
+  have phi : applyInstr r (some w.cur)
+      (.phi .ptr [(.reg w.base, "entry"), (.reg w.inc, w.head)]) = some u := by
+    rcases input with ⟨p, val⟩ | ⟨p, val⟩ <;>
+      simp [applyInstr, p, Ne.symm ne, evalScalar, val, w, u, Rt.bindResult]
+  have cur : u.get w.cur = some (.word x) := Loop.get_set_self r w.cur (.word x)
+  have localPtr : privatePtr u (.reg w.cur) = true := by
+    simp only [privatePtr, evalVal, evalScalar, cur, Option.bind_some, Scalar.concrete]
+    exact priv
+  have load : applyInstr u (some w.val) (.load (.i 8) (.reg w.cur) 0) = some b := by
+    change u.mem.loadLE (blockOf x) (ofsOf x) (typeSize (.i 8)) = some a at get
+    change u.mem.hasPoison (blockOf x) (ofsOf x) (typeSize (.i 8)) = false at clean
+    simp only [applyInstr, evalVal, evalScalar, cur, Scalar.concrete, Option.bind_eq_bind,
+      Option.bind_some, get, clean, Bool.false_eq_true, ↓reduceIte]
+    rfl
+  have cmp : applyInstr b (some w.test) (.icmp .eq 8 (.reg w.val) (.int 8 0)) = some c := by
+    have value : b.get w.val = some (.word (maskU 8 a)) := Loop.get_set_self ..
+    simp only [applyInstr, evalScalar, value, Option.bind_eq_bind, Option.bind_some]
+    change some (b.set w.test (.word (if (maskU 8 (maskU 8 a) == 0) then 1 else 0))) = _
+    simp [c, maskU]
+    rfl
+  let flag := Scalar.word (if maskU 8 a = 0 then 1 else 0)
+  let e := c.set s.second flag
+  let o := e.set s.both flag
+  let d := o.set w.inc (.word (successor x))
+  have nc' : c.get s.needle = some (.word 0) :=
+    (Loop.get_set_ne _ _ nt).trans ((Loop.get_set_ne _ _ nv).trans
+      ((Loop.get_set_ne _ _ nc).trans needle))
+  have cmp2 : applyInstr c (some s.second) (.icmp .eq 8 (.reg w.val) (.reg s.needle)) = some e := by
+    have value : c.get w.val = some (.word (maskU 8 a)) :=
+      (Loop.get_set_ne _ _ vt).trans (Loop.get_set_self ..)
+    simp only [applyInstr, evalScalar, value, nc', Option.bind_eq_bind, Option.bind_some]
+    change some (c.set s.second (.word (if (maskU 8 (maskU 8 a) == 0) then 1 else 0))) = _
+    simp [e, flag, maskU]
+    rfl
+  have combine : applyInstr e (some s.both) (.binop .or {} 1 (.reg w.test) (.reg s.second)) =
+      some o := by
+    have one : e.get w.test = some flag := (Loop.get_set_ne _ _ ts).trans (Loop.get_set_self ..)
+    have two : e.get s.second = some flag := Loop.get_set_self ..
+    simp only [applyInstr, evalScalar, one, two, Option.bind_eq_bind, Option.bind_some]
+    unfold o flag
+    by_cases h : maskU 8 a = 0 <;> simp only [h, ↓reduceIte] <;> rfl
+  have addr : o.get w.cur = some (.word x) :=
+    (Loop.get_set_ne _ _ cb).trans ((Loop.get_set_ne _ _ cs).trans
+      ((Loop.get_set_ne _ _ ct).trans ((Loop.get_set_ne _ _ cv).trans cur)))
+  have inc : applyInstr o (some w.inc) (.gep (.i 8) (.reg w.cur) [⟨.i 64, .int 64 1⟩]) =
+      some d := by
+    apply advanceByte (q := successor x) (y := mask 64 1) addr rfl
+    exact gep o
+  have run : runInternal r s.body.body = some d := by
+    dsimp only [Search.body]
+    change runInternal r [⟨some w.cur, .phi .ptr [(.reg w.base, "entry"), (.reg w.inc, w.head)]⟩,
+      ⟨some w.val, .load (.i 8) (.reg w.cur) 0⟩, ⟨some w.test, .icmp .eq 8 (.reg w.val) (.int 8 0)⟩,
+      ⟨some s.second, .icmp .eq 8 (.reg w.val) (.reg s.needle)⟩,
+      ⟨some s.both, .binop .or {} 1 (.reg w.test) (.reg s.second)⟩,
+      ⟨some w.inc, .gep (.i 8) (.reg w.cur) [⟨.i 64, .int 64 1⟩]⟩] = _
+    simp only [runInternal, internal, localPtr, guard, phi, load, cmp, cmp2, combine, inc,
+      Option.bind_eq_bind, Option.bind_some, Option.pure_def, ↓reduceIte]
+  refine ⟨d.arrive w.head, ?_, Or.inr ⟨rfl, Loop.get_set_self o w.inc (.word (successor x))⟩,
+    rfl, rfl, ?_, (Loop.get_set_ne _ _ ci).trans addr⟩
+  · rw [Loop.visit_body lookup rfl run]
+    have cond : d.get s.both = some flag :=
+      (Loop.get_set_ne o (.word (successor x)) bi.1).trans (Loop.get_set_self ..)
+    by_cases zero : maskU 8 a = 0 <;>
+      simp [Search.body, finish, evalVal, evalScalar, cond, zero, Scalar.concrete, flag, w]
+  · exact (Loop.get_set_ne _ _ ni).trans ((Loop.get_set_ne _ _ nb).trans
+      ((Loop.get_set_ne _ _ ns).trans nc'))
+
+private theorem findTail {n : Nat}
+    (lookup : fn.blocks.find? (·.label == s.scan.head) = some s.body)
+    (exit : fn.blocks.find? (·.label == s.scan.exit) =
+      some ⟨s.scan.exit, [], .ret (some (.reg s.scan.cur))⟩)
+    (fresh : s.fresh) (input : Incoming s.scan r x)
+    (needle : r.get s.needle = some (.word 0))
+    (layout : terminated r.mem r.privateBlocks x n = true) :
+    runLocal fn (n+2) r s.scan.head = some (.word (endPtr x n)) := by
+  induction n generalizing r x with
+  | zero =>
+    have z := beq_iff_eq.mp (show (byte r.mem r.privateBlocks x == some 0) = true from layout)
+    obtain ⟨t, visit, _, _, _, _, get⟩ := findStep lookup fresh input needle z
+    rw [ite_eq_left rfl] at visit
+    unfold runLocal
+    rw [Loop.run_succ, visit]
+    change runLocal fn 1 t s.scan.exit = _
+    simp [runLocal, runLocalFrame, exit, localTerm, runInternal, finish, evalScalar, get, endPtr, guard]
+  | succ n ih =>
+    simp only [terminated, Bool.and_eq_true, Option.any_eq_true, bne_iff_ne] at layout
+    obtain ⟨⟨v, read, ne⟩, rest⟩ := layout
+    obtain ⟨t, visit, more, mem, priv, keep, _⟩ := findStep lookup fresh input needle read
+    rw [ite_eq_right ne] at visit
+    rw [← mem, ← priv] at rest
+    unfold runLocal
+    rw [Loop.run_succ, visit]
+    exact ih more keep rest
+
+/-- Successful private completion at the first NUL, including the return
+instruction. No assumption about a successful execution is needed. -/
+theorem complete
+    (args : fn.params = [(s.scan.base, .ptr), (s.arg, .i 32)])
+    (entry : fn.blocks.find? (·.label == "entry") = some s.entry)
+    (lookup : fn.blocks.find? (·.label == s.scan.head) = some s.body)
+    (exit : fn.blocks.find? (·.label == s.scan.exit) =
+      some ⟨s.scan.exit, [], .ret (some (.reg s.scan.cur))⟩)
+    (fresh : s.fresh) (n : Nat) (layout : terminated r.mem r.privateBlocks x n = true) :
+    runLocal fn (n+3) (entryState fn [x, 0] r) "entry" = some (.word (endPtr x n)) := by
+  let a := entryState fn [x, 0] r
+  let b := a.set s.needle (.word 0)
+  have base : a.get s.scan.base = some (.word x) := by
+    simp [a, entryState, Rt.arrive, Rt.get, args]
+  have param : a.get s.arg = some (.word 0) := by
+    simp [a, entryState, Rt.arrive, Rt.get, args, fresh.2.1]
+  have visit : Loop.visit fn "entry" a = some (.goto s.scan.head (b.arrive "entry")) := by
+    have run : runInternal a s.entry.body = some b := by
+      simp only [Search.entry, runInternal, internal, guard, applyInstr, evalScalar,
+        param, Option.bind_eq_bind, Option.bind_some, Option.pure_def, ↓reduceIte]
+      rfl
+    rw [Loop.visit_body entry rfl run]
+    rfl
+  have diff : s.scan.base ≠ s.needle := by
+    have h := fresh.2.2
+    simp only [List.nodup_cons, List.mem_cons, not_or] at h
+    exact Ne.symm h.1.1
+  have input : Incoming s.scan (b.arrive "entry") x :=
+    Or.inl ⟨rfl, (Loop.get_set_ne _ _ diff).trans base⟩
+  unfold runLocal
+  rw [Loop.run_succ, visit]
+  exact findTail lookup exit fresh input (Loop.get_set_self ..) layout
 
 end Sentinel
 

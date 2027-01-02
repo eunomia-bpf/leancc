@@ -406,6 +406,11 @@ def check_snapshot(work, original, extract):
                 atomic_loads=counts["load atomic"], atomic_stores=counts["store atomic"])
 
 
+def replay_ssa(work, build, pack, lock, extract, units):
+    """Keep the selector and SSA consumers on the same stream of products."""
+    return dispatch.replay(work, build, pack, lock, extract, units, with_ssa=True)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--build-dir", required=True, type=Path)
@@ -449,7 +454,7 @@ def main():
     verified = machine_replay(work, build, pack, args.lock)
     extract = json.loads((work / "extract.json").read_text())
     framed, frame_report = frames.replay(work, build, pack, extract, args.lock)
-    dispatch_report, properties = dispatch.replay(work, build, pack, args.lock, extract, units, with_ssa=True)
+    dispatch_report, properties = replay_ssa(work, build, pack, args.lock, extract, units)
     call_trees = callees.replay(work, build, pack, args.lock.resolve(), extract)
     bounded_trees = callees.replay_bounds(work, build, pack, args.lock.resolve(), extract)
     linked = shadow = None
