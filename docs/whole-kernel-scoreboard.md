@@ -2,7 +2,7 @@
 
 ## Property-relative coverage
 
-This scoreboard is consolidated at `66703b0a` (PR #1765, the current
+This scoreboard is consolidated at `324db143` (PR #1750, the current
 `origin/main` HEAD), superseding the `d970dd5b` (PR #1441)
 consolidation below. No headline count in this refresh was
 re-measured: every updated row reconciles against the exact merged
@@ -44,8 +44,14 @@ definitions counted by symbol identity (`1b177125`, PR #1697),
 orphaned negative soundness suites wired into CI (`fc7cd26c`,
 PR #1753), Flow barrier admission gated on the checked marker shape
 (`792e93fe`, PR #1749) and `test_has_extram` wired into the Forward
-selector certificates CI step (`66703b0a`, PR #1765). Of these only
-`aee449b2` changes a count cited here: the inline-assembly
+selector certificates CI step (`66703b0a`, PR #1765), block operands
+resolved by LLVM identity before assigning labels (`13b48da5`,
+PR #1745), quoted names with spaces ignored in `Instr.extram`
+detection (`81289533`, PR #1748), a scoreboard provenance refresh
+(`d427886e`, PR #1773) and guarded counter replay extended with the
+unused `CounterTransfer.routed` wrapper removed (`324db143`,
+PR #1750). Of these only `aee449b2` changes a count cited here: the
+inline-assembly
 inventory it moves (21,820 / 17,086 / 14,278, 249 remaining) is
 the row refreshed below. The header revision cited before the
 earlier refresh, bc8d092b, does not resolve in this repository's
@@ -129,8 +135,8 @@ below, which record the producing replays.
 
 ### Provenance refresh
 
-This refresh consolidates `origin/main` at revision `66703b0a`
-(PR #1765) as the provenance index, superseding the `d970dd5b`
+This refresh consolidates `origin/main` at revision `324db143`
+(PR #1750) as the provenance index, superseding the `d970dd5b`
 (PR #1441) index it replaces. Every updated row cites the exact
 merged commit that produced it; the remaining rows retain their
 earlier property-specific measurements and are not re-measured here.
@@ -153,7 +159,7 @@ python3 scripts/check_scoreboard.py --check-git --require-git-ok
 | Inductive SSA loop bounds | `65fcca87` (PR #1489) | 871 / 5,011 combined comparable; 1,219 expanded |
 | Universal SSA-to-binary translation validation | `d116b91b` (PR #1499) | 1,263 strict / 1,351 body universal proofs |
 | 4-layer closed null-write and exit-group handoff | `5602f72f` (PR #1554) | 1 / 1 / 1 / 1 over 1,052 linked ELF instructions |
-| Current `origin/main` HEAD (inline assembly updated at `aee449b2`; no other count changed since `5602f72f`) | `66703b0a` (PR #1765) | `test_has_extram` wired into Forward selector certificates CI; no scoreboard count re-measured since `aee449b2` (PR #1705) |
+| Current `origin/main` HEAD (inline assembly updated at `aee449b2`; no other count changed since `5602f72f`) | `324db143` (PR #1750) | Guarded counter replay extended and unused `CounterTransfer.routed` wrapper removed; no scoreboard count re-measured since `aee449b2` (PR #1705) |
 | Architecture consolidation | `3ffd0eb8` (PR #1466) | `EndToEnd/*.lean` 26, `Linked*.lean` 22 |
 | Console replay: syscall register restore | `6bbaa611` (PR #1213) | `entry_SYSCALL_64` save/restore bound to loaded `vmlinux` bytes |
 | Console replay: RAM-coherent user stores | `3949025c` (PR #1340) | Linux 7.4 `do_syscall_64` fast-path replay |
