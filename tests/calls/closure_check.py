@@ -50,7 +50,7 @@ local = {
     **named("twin", shared="closed"),
     **named("scalars", bounds="closed", bits="closed", same="closed", frozen="closed",
             zero_poison="not_closed", min_poison="not_closed", flag_open="not_closed",
-            frozen_undef="unsupported_instruction", assumes="closed"),
+            frozen_undef="unsupported_instruction", assumes="not_closed"),
     **named("lifetime", marked="closed", bad_marked="unsupported_instruction"),
     **named("bits", low_sum="closed", open_sum="not_closed", join="closed",
             overlap="not_closed", upper="closed", upper_signed="not_closed",
@@ -61,7 +61,7 @@ local = {
 data, status = run()
 assert status == local, status
 coverage = data["coverage"]
-assert coverage["ClosedForProperty"] == coverage["ConditionallyMachineVerified"] == 23, coverage
+assert coverage["ClosedForProperty"] == coverage["ConditionallyMachineVerified"] == 22, coverage
 assert data["closed_over_linked_definitions"] == 0, data
 
 # Linking closes the unit-crossing chains, but only conditionally.
@@ -70,8 +70,8 @@ assert status == {**local,
                   **named("user", uses_twice="closed", outer="closed", uses_via="closed"),
                   **named("collide", collides="link_name_collision")}, status
 coverage = data["coverage"]
-assert coverage["ClosedForProperty"] == 23, coverage
-assert coverage["ConditionallyMachineVerified"] == 26, coverage
+assert coverage["ClosedForProperty"] == 22, coverage
+assert coverage["ConditionallyMachineVerified"] == 25, coverage
 assert {row["name"] for row in data["functions"] if row.get("linked")} == \
     {"uses_twice", "outer", "uses_via"}, data["functions"]
 # Raw controls for #1616: a `ret` consumes exactly one typed operand.

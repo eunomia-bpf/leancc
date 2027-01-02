@@ -186,6 +186,9 @@ def candidate(unit, fn, returns_twice, product: ReducedProduct | None = None):
     if not sep:
         raise ValueError("missing emitted function boundary: " + fn["name"])
     code += "\n"
+    # Dispatch.check rejects every extram, so such a proposal cannot replay.
+    if not reduced and llvm.has_extram(code):
+        return None
     # Checked arithmetic is emitted as an instruction, not as a call.
     # Arbitrary returns cover assembly too. Its result is never a word fact.
     returning = any(i["op"] in ("call", "call_asm") and "checked" not in i

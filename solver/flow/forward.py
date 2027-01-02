@@ -100,9 +100,10 @@ def intrinsic(ins):
         return False
     if lifetime_marker(ins):
         return True
-    # The emitter writes an assumption as a step which changes nothing.
+    # The emitter writes a supported assumption as a pure step which is
+    # undefined unless its condition holds.
     if ins.get("callee") == "llvm.assume":
-        return True
+        return not extract.assume_step(ins).startswith("Instr.extram")
     match = re.fullmatch(r"llvm\.(fshl|fshr|umin|umax|smin|smax|abs|uadd\.sat|usub\.sat|sadd\.sat|ssub\.sat|ctlz|cttz|ctpop|bitreverse|bswap)\.i([1-9][0-9]*)",
                          ins.get("callee") or "")
     return match is not None and (match[1] != "bswap" or int(match[2]) % 16 == 0)

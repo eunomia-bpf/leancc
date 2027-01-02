@@ -32,12 +32,12 @@ def emit_line(line):
 
 
 class NegativeVoidCalls(unittest.TestCase):
-    def test_direct_assume_is_a_noop_step(self):
-        # A direct `llvm.assume` is emitted as an identity `binop`, never as
-        # a call the Lean semantics could step over unconditionally.
+    def test_direct_assume_is_a_condition_step(self):
+        # A direct `llvm.assume` is a `binop` which is undefined unless the
+        # condition holds, never a call the semantics could step over.
         out = emit(parse("  %c = icmp ult i32 %x, 8\n  call void @llvm.assume(i1 %c)\n  ret i32 0"))
         self.assertNotIn('Callee.fn "llvm.assume"', out)
-        self.assertIn("Instr.binop .add {} 32 (Val.int 32 0) (Val.int 32 0)", out)
+        self.assertIn('Instr.binop .udiv {} 1 (Val.int 1 1) (Val.reg "c")', out)
 
     def test_indirect_call_stays_indirect(self):
         # An indirect call must not be rewritten as a direct call: the Lean

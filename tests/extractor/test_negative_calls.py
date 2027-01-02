@@ -30,11 +30,11 @@ def emit(fn):
 
 
 class NegativeAssumeEmission(unittest.TestCase):
-    def test_assume_drops_to_noop_step(self):
-        # A direct `llvm.assume` states a fact; it must not reach Lean as a
-        # call the word evaluator would have to admit or reject.
+    def test_assume_is_a_condition_step(self):
+        # A direct `llvm.assume` must not reach Lean as a call. It is a step
+        # which is undefined unless the condition holds.
         out = emit(parse("  call void @llvm.assume(i1 %c)\n  ret i32 %x"))
-        self.assertIn("Instr.binop .add {} 32 (Val.int 32 0) (Val.int 32 0)", out)
+        self.assertIn('Instr.binop .udiv {} 1 (Val.int 1 1) (Val.reg "c")', out)
         self.assertNotIn("llvm.assume", out)
 
     def test_indirect_assume_stays_a_call(self):
@@ -43,7 +43,7 @@ class NegativeAssumeEmission(unittest.TestCase):
         out = emit(parse("  call void %fp(i1 %c)\n  ret i32 %x",
                          decl="define i32 @f(i32 %x, ptr %p, i1 %c, ptr %fp)"))
         self.assertIn('Callee.indirect (Val.reg "fp")', out)
-        self.assertNotIn("Instr.binop .add {} 32 (Val.int 32 0) (Val.int 32 0)", out)
+        self.assertNotIn("Instr.binop .udiv", out)
 
     def test_assume_with_other_callee_stays_a_call(self):
         out = emit(parse("  call void @llvm.other(i1 %c)\n  ret i32 %x"))
