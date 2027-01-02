@@ -31,11 +31,15 @@ part, so an empty, citation-only, or table-only file cannot pass.
 For a canonical ledger (one located at ``docs/whole-kernel-scoreboard.md``
 in a tree with ``usecases/linux/SUBSYSTEM_REPORT.md``), it also
 requires exactly one recognized inductive SSA loop-bound provenance
-anchor and validates the companion report's supersession notice
-against the ledger's current inline-assembly totals. A non-canonical
-layout is a fixture: the anchor and supersession checks do not apply
-to it, and that exemption is stated in the diagnostic-free path
-rather than silently disabling the checks.
+anchor, validates the companion report's supersession notice
+against the ledger's current inline-assembly totals, and requires
+exactly one ``**Consolidation snapshot:**`` declaration whose
+revision is the one cited by the opening citation, the
+provenance-refresh prose, and the Current ``origin/main`` HEAD
+row. A non-canonical layout is a fixture: the anchor, supersession,
+and snapshot checks do not apply to it, and that exemption is
+stated in the diagnostic-free path rather than silently disabling
+the checks.
 
 The loop-bound counts live on two separate series: the comparable
 series (internal-body plus caller-only receipts) and the expanded
@@ -104,6 +108,19 @@ SERIES_LABEL_FIRST_RE = re.compile(
 INLINE_ASM_LABEL = "Canonical sequential effects"
 HISTORICAL_PRIV_ASM_TCB = 334
 HISTORICAL_INLINE_ASM_CLOSED = "10,732"
+# The single authoritative consolidation revision, declared exactly once
+# as ``**Consolidation snapshot:** `<sha>` (PR #N).`` under the
+# Provenance refresh heading. The opening citation, the refresh prose,
+# and the Current `origin/main` HEAD ledger row must all resolve to it.
+SNAPSHOT_RE = re.compile(
+    r"^\*\*Consolidation snapshot:\*\*\s*`([0-9a-f]{7,12})`\s*\(PR #(\d+)\)\s*\.?\s*$")
+OPENING_CITATION_RE = re.compile(
+    r"This scoreboard is consolidated at\s*`([0-9a-f]{7,12})`\s*\(PR #(\d+),")
+REFRESH_CITATION_RE = re.compile(
+    r"This refresh consolidates\s+`origin/main`\s+at revision\s*`([0-9a-f]{7,12})`\s*"
+    r"\(PR #(\d+)\)")
+CURRENT_HEAD_ROW_RE = re.compile(
+    r"\|\s*Current\s+`origin/main`\s+HEAD\b.*?\|\s*`([0-9a-f]{7,12})`\s*\(PR #(\d+)\)")
 
 
 def _fence_run(line):
@@ -479,6 +496,83 @@ def _inline_asm_current(text):
     return None
 
 
+def check_consolidation_snapshot(text, path):
+    """Canonical ledgers declare exactly one consolidation snapshot.
+
+    The opening citation, the Provenance-refresh prose, and the
+    Current ``origin/main`` HEAD row are display citations of the
+    same revision; they must each resolve to the revision declared
+    in the single ``**Consolidation snapshot:**`` line (same commit
+    and same PR), so a refresh that updates one site and forgets
+    another fails here instead of publishing a contradictory ledger.
+    Historical producing commits for individual measurements are
+    untouched. A missing or duplicated declaration, and a missing,
+    ambiguous, or contradictory display citation, each produce a
+    line-specific diagnostic. Canonical mode is detected by layout:
+    ``<root>/docs/whole-kernel-scoreboard.md`` beside
+    ``<root>/usecases/linux/SUBSYSTEM_REPORT.md``; a fixture in any
+    other layout is exempt from this check.
+    """
+    path = Path(path)
+    if path.parent.name != "docs" or not (
+            path.parent.parent / "usecases" / "linux").is_dir():
+        return []
+    # Citations may wrap across lines, so match the joined prose
+    # stream and map each match back to its starting line.
+    prose = _prose_text(text)
+    offsets, pos = [], 0
+    for line in prose.splitlines():
+        offsets.append(pos)
+        pos += len(line) + 1
+
+    def lineno_of(offset):
+        return next(
+            (i + 1 for i, start in enumerate(offsets)
+             if start <= offset < (offsets[i + 1] if i + 1 < len(offsets)
+                                   else len(prose))),
+            1)
+
+    # The snapshot declaration is a single line; scan prose lines
+    # so a fenced example cannot masquerade as the declaration.
+    snapshot = [(n, m.group(1), m.group(2)) for n, line in prose_lines(text)
+                if (m := SNAPSHOT_RE.match(line))]
+    if not snapshot:
+        return ["no `**Consolidation snapshot:**` declaration: canonical "
+                "ledger requires exactly one consolidation revision "
+                "under the Provenance refresh heading"]
+    if len(snapshot) > 1:
+        declared = ", ".join(f"line {n} (`{sha}`, PR #{pr})"
+                             for n, sha, pr in snapshot)
+        return [f"{len(snapshot)} `**Consolidation snapshot:**` declarations "
+                f"({declared}): canonical ledger requires exactly one"]
+    snap_lineno, snap_sha, snap_pr = snapshot[0]
+    errors = []
+    for name, pattern in (
+            ("opening citation", OPENING_CITATION_RE),
+            ("provenance refresh prose", REFRESH_CITATION_RE),
+            ("Current `origin/main` HEAD row", CURRENT_HEAD_ROW_RE)):
+        matches = [(lineno_of(m.start()), m.group(1), m.group(2))
+                   for m in pattern.finditer(prose)]
+        if not matches:
+            errors.append(f"no {name}: canonical ledger requires it to "
+                          f"cite the snapshot revision `{snap_sha}` "
+                          f"(PR #{snap_pr}) declared at line {snap_lineno}")
+        elif len(matches) > 1:
+            found = ", ".join(f"line {n} (`{sha}`, PR #{pr})"
+                              for n, sha, pr in matches)
+            errors.append(f"{len(matches)} {name} declarations ({found}): "
+                          f"canonical ledger requires exactly one, citing "
+                          f"the snapshot revision `{snap_sha}` "
+                          f"(PR #{snap_pr}) declared at line {snap_lineno}")
+        elif matches[0][1:] != (snap_sha, snap_pr):
+            errors.append(f"line {matches[0][0]}: {name} cites "
+                          f"`{matches[0][1]}` (PR #{matches[0][2]}), "
+                          f"contradicting the consolidation snapshot "
+                          f"`{snap_sha}` (PR #{snap_pr}) declared at "
+                          f"line {snap_lineno}")
+    return errors
+
+
 def check_subsystem_consistency(path):
     """Check SUBSYSTEM_REPORT.md's supersession notice against the ledger.
 
@@ -551,6 +645,7 @@ def check_scoreboard(path, check_git_flag=False, require_git_ok=False,
     errors = row_errors + link_errors + check_loop_bound_series(text)
     if require_ledger:
         errors += check_subsystem_consistency(path)
+        errors += check_consolidation_snapshot(text, path)
         # The anchor is a canonical-ledger requirement: only enforce
         # it for the canonical layout (docs/ beside usecases/linux/),
         # the same layout gate check_subsystem_consistency uses.

@@ -124,11 +124,16 @@ below, which record the producing replays.
 
 ### Provenance refresh
 
+**Consolidation snapshot:** `acd4551c` (PR #1738).
+
 This refresh consolidates `origin/main` at revision `acd4551c`
 (PR #1738) as the provenance index, superseding the `d970dd5b`
 (PR #1441) index it replaces. Every updated row cites the exact
 merged commit that produced it; the remaining rows retain their
 earlier property-specific measurements and are not re-measured here.
+The opening citation, the revision above, and the Current
+`origin/main` HEAD row below must all resolve to the snapshot
+revision declared above; `--require-ledger` enforces that.
 Every abbreviated commit id cited in this file resolves in git history.
 An explicit provenance edge `` `prerequisite` → `producer` `` additionally
 asserts that the prerequisite is a strict ancestor of the producer; the

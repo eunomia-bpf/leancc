@@ -569,9 +569,21 @@ class RequireLedgerCanonical(unittest.TestCase):
             "334 PrivAsmTCB, 10,732 closed, superseded by 300 remaining "
             "PrivAsmTCB and 12,427 closed.\n", encoding="utf-8")
 
+    SNAPSHOT = (
+        "This scoreboard is consolidated at `aaaa111` (PR #100, the current\n"
+        "`origin/main` HEAD).\n\n"
+        "### Provenance refresh\n\n"
+        "**Consolidation snapshot:** `aaaa111` (PR #100).\n\n"
+        "This refresh consolidates `origin/main` at revision `aaaa111`\n"
+        "(PR #100) as the provenance index.\n\n"
+        "| Consolidated area | Commit | Headline result |\n"
+        "| --- | --- | --- |\n"
+        "| Current `origin/main` HEAD | `aaaa111` (PR #100) | ok |\n")
+
     def write_ledger(self, body):
         self.path.write_text(
             "# T\n\n"
+            + self.SNAPSHOT
             + table("| Canonical sequential effects, inline assembly sites "
                     "| 22,069 | 21,769 | 15,818 | 12,427 |\n")
             + "\nCited `abc1234`.\n" + body, encoding="utf-8")
@@ -608,6 +620,106 @@ class RequireLedgerCanonical(unittest.TestCase):
         report = cs.check_scoreboard(
             ROOT / "docs" / "whole-kernel-scoreboard.md", require_ledger=True)
         self.assertTrue(report["ok"], report["errors"])
+
+
+class ConsolidationSnapshot(unittest.TestCase):
+    """All consolidation display citations must match the snapshot."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        (self.root / "docs").mkdir()
+        (self.root / "usecases" / "linux").mkdir(parents=True)
+        self.path = self.root / "docs" / "whole-kernel-scoreboard.md"
+        (self.root / "usecases" / "linux" / "SUBSYSTEM_REPORT.md").write_text(
+            "334 PrivAsmTCB, 10,732 closed, superseded by 300 remaining "
+            "PrivAsmTCB and 12,427 closed.\n", encoding="utf-8")
+
+    def write(self, body):
+        self.path.write_text(
+            "# T\n\n"
+            + RequireLedgerCanonical.SNAPSHOT
+            + table("| Canonical sequential effects, inline assembly sites "
+                    "| 22,069 | 21,769 | 15,818 | 12,427 |\n")
+            + LoopBoundSeries.ANCHOR + "\n" + body, encoding="utf-8")
+        return self.path
+
+    def check(self, body):
+        return cs.check_scoreboard(self.write(body), require_ledger=True)
+
+    def test_consistent_snapshot_passes(self):
+        report = self.check("")
+        self.assertTrue(report["ok"], report["errors"])
+
+    def test_stale_opening_citation_fails_naming_both(self):
+        # The #1742 mutation: only the opening citation reverted.
+        self.write("")
+        text = self.path.read_text(encoding="utf-8").replace(
+            "This scoreboard is consolidated at `aaaa111`",
+            "This scoreboard is consolidated at `bbbb222`", 1)
+        self.path.write_text(text, encoding="utf-8")
+        report = cs.check_scoreboard(self.path, require_ledger=True)
+        self.assertFalse(report["ok"])
+        self.assertTrue(
+            any("line 3" in e and "`bbbb222`" in e and "`aaaa111`" in e
+                and "opening citation" in e for e in report["errors"]),
+            report["errors"])
+
+    def test_stale_refresh_prose_fails(self):
+        text = self.write("").read_text(encoding="utf-8").replace(
+            "at revision `aaaa111`", "at revision `bbbb222`", 1)
+        self.path.write_text(text, encoding="utf-8")
+        report = cs.check_scoreboard(self.path, require_ledger=True)
+        self.assertFalse(report["ok"])
+        self.assertTrue(any("provenance refresh prose" in e
+                            and "`bbbb222`" in e for e in report["errors"]),
+                        report["errors"])
+
+    def test_stale_current_head_row_fails(self):
+        text = self.write("").read_text(encoding="utf-8").replace(
+            "| Current `origin/main` HEAD | `aaaa111`",
+            "| Current `origin/main` HEAD | `bbbb222`", 1)
+        self.path.write_text(text, encoding="utf-8")
+        report = cs.check_scoreboard(self.path, require_ledger=True)
+        self.assertFalse(report["ok"])
+        self.assertTrue(any("Current `origin/main` HEAD row" in e
+                            and "`bbbb222`" in e for e in report["errors"]),
+                        report["errors"])
+
+    def test_missing_snapshot_fails(self):
+        text = self.write("").read_text(encoding="utf-8").replace(
+            "**Consolidation snapshot:** `aaaa111` (PR #100).\n", "", 1)
+        self.path.write_text(text, encoding="utf-8")
+        report = cs.check_scoreboard(self.path, require_ledger=True)
+        self.assertFalse(report["ok"])
+        self.assertTrue(any("Consolidation snapshot" in e
+                            and "exactly one" in e for e in report["errors"]),
+                        report["errors"])
+
+    def test_duplicate_snapshot_fails(self):
+        text = self.write("").read_text(encoding="utf-8").replace(
+            "### Provenance refresh\n",
+            "### Provenance refresh\n\n"
+            "**Consolidation snapshot:** `aaaa111` (PR #100).\n", 1)
+        self.path.write_text(text, encoding="utf-8")
+        report = cs.check_scoreboard(self.path, require_ledger=True)
+        self.assertFalse(report["ok"])
+        self.assertTrue(any("2 `**Consolidation snapshot:**` declarations" in e
+                            for e in report["errors"]), report["errors"])
+
+    def test_snapshot_inside_fence_is_not_a_declaration(self):
+        text = ("```\n**Consolidation snapshot:** `aaaa111` (PR #100).\n```\n"
+                + self.write("").read_text(encoding="utf-8"))
+        self.path.write_text(text, encoding="utf-8")
+        report = cs.check_scoreboard(self.path, require_ledger=True)
+        self.assertTrue(report["ok"], report["errors"])
+
+    def test_non_canonical_layout_is_exempt(self):
+        plain = self.root / "scoreboard.md"
+        plain.write_text("# T\n\nCited `abc1234`.\n", encoding="utf-8")
+        self.assertEqual(cs.check_consolidation_snapshot(
+            plain.read_text(encoding="utf-8"), plain), [])
 
 
 class RequireLedger(unittest.TestCase):
