@@ -228,7 +228,7 @@ jobs:
         run: |
           python3 tests/boot/linked.py
           python3 tests/boot/linked_range_binding.py
-          python3 tests/extractor/test_linked_sites.py
+          PATH="$(dirname "$(realpath "$(command -v clang)")"):$PATH" python3 tests/extractor/test_linked_sites.py
       - name: Linked ranges under interference
         run: lake env lean -DwarningAsError=true tests/boot/interleave.lean
       - name: Linked image entry composition
