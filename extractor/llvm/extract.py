@@ -2693,11 +2693,17 @@ def lean_arg(value, ty):
     return lean_val(value, bits)
 
 
+def asm_return(site):
+    """The return type of an inline-assembly call. It is `void` exactly when
+    the call has no output, whether or not a result name is written."""
+    return strip_attrs(site["signature"])
+
+
 def lean_asm_call(ins):
     site = ins["site"]
     args = [lean_arg(value, read_ty(operand, 0)[0])
             for value, operand in zip(ins["args"], site["operands"])]
-    ty = strip_attrs(site["signature"])
+    ty = asm_return(site)
     if ty.startswith("{") and ty.endswith("}"):
         ret = "some (Ty.agg " + lean_list(lean_ty(t) for t in split_top(ty[1:-1])) + ")"
     else:

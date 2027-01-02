@@ -1,8 +1,10 @@
 """Pointer casts, checked arithmetic and aggregates in SSA certificates."""
 
+from collections import defaultdict
 from hashlib import sha1
 from pathlib import Path
 from io import StringIO
+import json
 import tempfile
 import sys
 import unittest
@@ -100,13 +102,15 @@ far:
                 short = dict(plans[ssa.GOTOS], limit=2)
                 ssa.check([(row, definition, {ssa.GOTOS: short})], guard)
         # An output has no recorded destination register, so it is not resumed.
-        output = parse("""  %v = callbr i32 asm "", "=r,!i"() to label %out [label %one]
+        # Without a written result name LLVM still assigns the next slot.
+        for result in ("%v = ", ""):
+            output = parse(f"""  {result}callbr i32 asm "", "=r,!i"() to label %out [label %one]
 out:
   ret i64 0
 one:
   ret i64 1
 """)
-        self.assertEqual(ssa.returning_plans(output), {})
+            self.assertEqual(ssa.returning_plans(output), {})
     def test_mixed_asm_goto_does_not_stop_replay(self):
         def function(name, body):
             return (f"define void @{name}() {{\nentry:\n{body}"
@@ -130,6 +134,29 @@ one:
                          {"pure": [ssa.GOTOS], "fenced": [ssa.GOTOS]})
         with tempfile.NamedTemporaryFile() as guard:
             ssa.check(batch, guard)
+
+    def test_unnamed_asm_goto_output_gets_no_receipt(self):
+        def function(name, ty, constraints, value):
+            return (f"define {ty} @{name}() {{\nentry:\n"
+                    f'  callbr {ty} asm sideeffect "jmp ${{0:l}}", "{constraints}"()'
+                    " to label %a [label %b]\n"
+                    f"a:\n  ret {value}\nb:\n  ret {value}\n}}\n")
+
+        # The output function comes first, so the control shows iteration continued.
+        source = (HEADER + function("out", "i32", "=r,!i", "i32 0")
+                  + function("pure", "void", "!i", "void"))
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp)
+            (work / "ir").mkdir()
+            (work / "ir/input.ll").write_text(source)
+            inventory = {f'{fn["name"]}@input.ll': sha1(K.canon_fn(fn).encode()).hexdigest()[:16]
+                         for fn in K.parse_ll(source)}
+            pack = ROOT / "tests/extractor/preempt.toml"
+            ssa.replay(work, None, pack, work / "lock",
+                       dict(function_hashes=inventory, functions_extracted=len(inventory)),
+                       defaultdict(dict))
+            receipts = (work / "goto-step-bounds.jsonl").read_text().splitlines()
+        self.assertEqual([json.loads(line)["name"] for line in receipts], ["pure"])
 
     def test_inserted_pair_field_is_admitted(self):
         fn = parse(INSERTED)
