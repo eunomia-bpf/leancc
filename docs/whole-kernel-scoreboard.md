@@ -152,7 +152,7 @@ python3 scripts/check_scoreboard.py --check-git --require-git-ok
 | Recursive SCC termination and Linux indirect calls | `021525bd` (PR #1409) | 12 recursive SCC proofs; 114 / 2,835 indirect calls |
 | Inductive SSA loop bounds | `65fcca87` (PR #1489) | 871 / 5,011 combined comparable; 1,219 expanded |
 | Universal SSA-to-binary translation validation | `d116b91b` (PR #1499) | 1,263 strict / 1,351 body universal proofs |
-| 4-layer closed null-write and exit-group handoff | `5602f72f` (PR #1554) | 1 / 1 / 1 / 1 over 1,052 linked ELF instructions |
+| 4-layer closed null-write and exit-group handoff | `5602f72f` (PR #1554) | 1 / 1 / 1 / 1 over 1,052 linked ELF instructions; PR #1620 extends the run by the exit `call` to 1,053 |
 | Current `origin/main` HEAD (inline assembly updated at `aee449b2`; no other count changed since `5602f72f`) | `66703b0a` (PR #1765) | `test_has_extram` wired into Forward selector certificates CI; no scoreboard count re-measured since `aee449b2` (PR #1705) |
 | Architecture consolidation | `3ffd0eb8` (PR #1466) | `EndToEnd/*.lean` 26, `Linked*.lean` 22 |
 | Console replay: syscall register restore | `6bbaa611` (PR #1213) | `entry_SYSCALL_64` save/restore bound to loaded `vmlinux` bytes |
@@ -294,18 +294,32 @@ count of 7 SCC proofs and 48 / 2,835 indirect calls is superseded.
 
 #### 4-layer closed null-write and exit-group handoff
 
-`5602f72f` (PR #1554) proves the single connected execution from
+`5602f72f` (PR #1554) proves one connected execution over **1,052**
+linked ELF instructions of unmodified BusyBox 1.37.0
+`busybox_unstripped`, musl 1.2.5 `libc.so` and Linux 7.4 `vmlinux`: from
 `echo_main` through `malloc`, a RAM-coherent payload, musl `write`,
 `entry_SYSCALL_64`, `do_syscall_64`, `__x64_sys_write`, `ksys_write`,
-`fdget_pos`, `vfs_write`, the loaded `null_fops.write` (`write_null`),
+`fdget_pos`, `vfs_write`, arrival at `write_null`,
 `arch_exit_to_user_mode_prepare`, `SYSRET`, `echo_main`'s status check
-`0`, `free`, and musl `_Exit(0)` to `__x64_sys_exit_group + 13` at
-`0xffffffff8105336d` in kernel mode with `RDI = 0` immediately before
-`call do_group_exit`. It is one connected execution over **1,052**
-linked ELF instructions of unmodified BusyBox 1.37.0
-`busybox_unstripped`, musl 1.2.5 `libc.so` and Linux 7.4 `vmlinux`,
-using `LinkedWrite.closed` plus the constructive non-vacuity
-`LinkedWrite.nonempty` with ZERO `Dispatch.Returns`:
+`0`, `free`, and musl `_Exit(0)` into `__x64_sys_exit_group`. The
+handoff certificate (PR #1620, issue #1577) extends it by one instruction, **1,053**
+in total: the `call` in `__x64_sys_exit_group` executes and the run stops
+at the address of `do_group_exit` in kernel mode with `RDI = 0`. It uses
+`LinkedWrite.closed` plus the constructive non-vacuity
+`LinkedWrite.nonempty` with ZERO `Dispatch.Returns`.
+
+`LinkedWrite.Handoff.Bound` checks separate facts on the same `vmlinux`:
+the names and extents of `null_fops`, `write_null`,
+`__x64_sys_exit_group` and `do_group_exit`, and that the eight bytes at
+`null_fops + 32` in one selected file-backed `PT_LOAD`, and in initialized
+RAM, encode the checked `write_null` address. That offset 32 is the
+`write` member is a fixture assumption, and the selected segment is not
+shown to be the only one covering those addresses (#1665). The run
+reaches the checked symbol addresses. Two links remain open: that
+dispatch read its target from that slot (#1623), and that the bytes
+executed at the call and reached at `do_group_exit` are those of the ELF
+virtual windows of the named symbols, since instruction fetch uses the
+boot mapping. The run does not cover task teardown:
 
 | Layer | Count |
 | --- | ---: |
@@ -314,8 +328,8 @@ using `LinkedWrite.closed` plus the constructive non-vacuity
 | ConditionallyMachineVerified | 1 |
 | ClosedForProperty | 1 |
 
-`usecases/busybox/ci/test_closed_replay.py` passes 5/5, with 4/4
-genuine non-OOM Lean-kernel tamper rejections. The separate async TTY
+`usecases/busybox/ci/test_closed_replay.py` passes 10/10, with 9/9
+non-OOM tamper rejections. The separate async TTY
 [`usecases/busybox/scripts/console.py`](../usecases/busybox/scripts/console.py)
 row stays honest at Extracted 1, LocallyCertified 1,
 ConditionallyMachineVerified 1, ClosedForProperty 0 (9/9
