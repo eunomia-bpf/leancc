@@ -852,7 +852,9 @@ def statement(i, fn, key, plan, *, returns=False):
     return f"theorem cert_{i} : {ns}.{prop} {fn}{args} := {ns}.{proof} (by decide +kernel)\n"
 
 
-def search(fn, *, loop_visits=0):
+def search(fn, *, loop_visits=0, fallback=None):
+    """`fallback` is an opt-in untrusted Dispatch proposer for cyclic
+    functions that the worklist searches leave open."""
     product = reduced_product.ReducedProduct(fn)
     plans = solve(fn, loop_visits=loop_visits, product=product)
     # A join can lose the predecessor required to interpret a parallel
@@ -860,6 +862,10 @@ def search(fn, *, loop_visits=0):
     if "Dispatch" not in plans and any(
             body and body[-1]["op"] in ("cbr", "switch") for _, body in fn["blocks"]):
         if plan := product.project(selectors=True):
+            plans["Dispatch"] = plan
+    if fallback and "Dispatch" not in plans and cyclic(fn) and any(
+            body and body[-1]["op"] in ("cbr", "switch") for _, body in fn["blocks"]):
+        if plan := fallback(fn):
             plans["Dispatch"] = plan
     return plans
 

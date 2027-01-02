@@ -16,6 +16,29 @@ report and pass `--before earlier.json` to the comparison. Both reports
 must refer to the same files. The comparison checks input hashes, function
 identities and the emitted SSA hashes of closed functions.
 
+## Spacer proposals for cyclic selectors
+
+`solver/flow/spacer.py` is an opt-in Dispatch fallback for cyclic functions
+that the worklist searches leave open (`forward.search(fn, fallback=
+spacer.propose)`). It asks Z3 Spacer 4.15.4 for an invariant, keeps only its
+interval hull and hands that to `Klean.Llvm.Reduced.verified`. Memory and
+call results count as possibly poisoned. To compare both modes on a
+directory of extracted `.ll` files, with that `z3` on `PYTHONPATH`:
+
+```sh
+lake env python3 solver/flow/spacer.py IR_DIRECTORY report.json
+```
+
+On a Linux snapshot of 16,979 functions (inventory `14915c73e4e5`) the
+worklist closed 84 of 4,421 cyclic functions with selectors. Spacer added
+**0** of the 4,337 open ones: 3,690 reach a possibly poisoned selector in
+the abstraction, 616 are unsupported (353 by shape, 112 by live-register
+limit, 151 by type or signed division), 32 candidates did not pass the
+closure test and 19 timed out. It took 273 s of solver time against 14 s
+for the worklist, so it stays off by default. Raising the block and live
+limits to 256 and 64 added no closure either. The gain so far is on the
+fixture in `tests/extractor/test_spacer.py`, where widening loses a bound.
+
 ## Step bounds for cyclic control flow
 
 Run with and without residual path search on the same emitted functions.
