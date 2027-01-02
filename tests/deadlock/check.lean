@@ -1,4 +1,4 @@
-import Solver.EndToEnd.Deadlock
+import Solver.Machine.Interrupt
 
 /-! Lock-order and handler-inversion examples. -/
 namespace DeadlockTest

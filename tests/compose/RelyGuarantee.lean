@@ -1,4 +1,4 @@
-import Solver.EndToEnd.RelyGuarantee
+import Solver.Core.Order
 
 /-! Mutual exclusion for unboundedly many processors. Each one is verified
 alone; no enumeration of interleavings or of processors occurs. -/

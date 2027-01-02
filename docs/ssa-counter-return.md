@@ -186,7 +186,7 @@ its tier counts. The generated proofs import `EnvSpec.Flow` and
 
 ```sh
 export LAKE_JOBS=1 LEAN_NUM_THREADS=1
-lake build Solver.Resource Solver.Certificate.CounterTransfer Solver.EndToEnd.PreemptionClosure Solver.EndToEnd.LinkedCounter Solver.Binary.Decode
+lake build Solver.Resource Solver.Certificate.CounterTransfer Solver.EndToEnd.LinkedInterleave Solver.EndToEnd.LinkedCounter Solver.Binary.Decode
 lake env lean -j1 -DwarningAsError=true tests/resource/guarded_atomic.lean
 lake env lean -j1 tests/resource/preempt_deps.lean
 lake env lean -j1 .klean/AxiomCheck.lean

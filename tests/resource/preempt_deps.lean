@@ -1,6 +1,6 @@
 import Lean
 import Solver.Resource
-import Solver.EndToEnd.PreemptionClosure
+import Solver.EndToEnd.LinkedInterleave
 import Solver.EndToEnd.LinkedCounter
 
 open Lean Solver.Certificate Solver.EndToEnd Solver.Resource
