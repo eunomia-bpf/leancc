@@ -160,8 +160,8 @@ private def checkedWalk (pred : IcmpPred) (fallback : Val) (addr : String) : Fn 
       ⟨some "x", .phi .ptr [(.reg "p", "entry"), (.reg "next", "loop")]⟩,
       ⟨some "byte", .load (.i 8) (.reg addr) 1⟩,
       ⟨some "q", .gep (.i 8) (.reg "x") [⟨.i 64, .int 64 1⟩]⟩,
-      ⟨some "lo", .zext 64 64 (.reg "x") false⟩,
-      ⟨some "hi", .zext 64 64 (.reg "q") false⟩,
+      ⟨some "lo", .ptrtoint 64 (.reg "x")⟩,
+      ⟨some "hi", .ptrtoint 64 (.reg "q")⟩,
       ⟨some "ok", .icmp pred 64 (.reg "lo") (.reg "hi")⟩,
       ⟨some "next", .select (.reg "ok") .ptr (.reg "q") fallback⟩],
       .cbr (.reg "byte") "loop" "exit"⟩,
@@ -179,6 +179,23 @@ example : LoopBound.Verified (checkedWalk .ult .poison "x") checkedLimit :=
 example : check (checkedWalk .ule .poison "x") checkedPlan checkedLimit = false := by decide +kernel
 example : check (checkedWalk .ult (.reg "x") "x") checkedPlan checkedLimit = false := by decide +kernel
 example : check (checkedWalk .ult .poison "p") checkedPlan checkedLimit = false := by decide +kernel
+
+-- The comparison operands are the two ptrtoint projections, not zero
+-- extensions; a zero-extended spelling must invalidate the plan.
+private def zextWalk : Fn :=
+  { name := "walk", params := [("p", .ptr)], ret := .void, blocks := [
+    ⟨"entry", [], .br "loop"⟩,
+    ⟨"loop", [
+      ⟨some "x", .phi .ptr [(.reg "p", "entry"), (.reg "next", "loop")]⟩,
+      ⟨some "byte", .load (.i 8) (.reg "x") 1⟩,
+      ⟨some "q", .gep (.i 8) (.reg "x") [⟨.i 64, .int 64 1⟩]⟩,
+      ⟨some "lo", .zext 64 64 (.reg "x") false⟩,
+      ⟨some "hi", .zext 64 64 (.reg "q") false⟩,
+      ⟨some "ok", .icmp .ult 64 (.reg "lo") (.reg "hi")⟩,
+      ⟨some "next", .select (.reg "ok") .ptr (.reg "q") .poison⟩],
+      .cbr (.reg "byte") "loop" "exit"⟩,
+    ⟨"exit", [], .ret none⟩] }
+example : check zextWalk checkedPlan checkedLimit = false := by decide +kernel
 
 -- A third axis must retain both enclosing registers across an inner step.
 private def deep (middle : String) : Point :=
