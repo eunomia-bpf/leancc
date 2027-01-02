@@ -239,7 +239,7 @@ def assembly_classes(fn):
 
 def resumable(ins):
     """Mirror StepBound.AsmGoto: an inline-assembly `callbr` without outputs."""
-    return ins["op"] == "callbr" and "site" in ins and not ins.get("result")
+    return ins["op"] == "callbr" and "site" in ins and extract.asm_return(ins["site"]) == "void"
 
 
 def step_plan(fn, *, calls=False, assembly=False, templates=False, gotos=False):

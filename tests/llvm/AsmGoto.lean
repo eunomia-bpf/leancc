@@ -20,6 +20,21 @@ theorem jumping_bound : VerifiedBranching jumping ranks 3 :=
 /-- A rank that only covers the first label is rejected. -/
 example : check jumping [("entry", 1)] 2 = false := by decide +kernel
 
+/-- The same ranks pass the rank check with an output or a named callee, but
+neither branch is modelled, so the branching check rejects both. -/
+def withCall (a : Call) : Fn :=
+  { jumping with blocks := { label := "entry", body := [], term := .callbr a "out" ["out", "far"] }
+      :: jumping.blocks.tail }
+
+def output : Call := { callee := .asm "" true, args := [], ret := some (.i 32) }
+def named : Call := { callee := .fn "f", args := [], ret := none }
+
+example : checkBranching jumping ranks 3 = true := by decide +kernel
+example : check (withCall output) ranks 3 = true := by decide +kernel
+example : checkBranching (withCall output) ranks 3 = false := by decide +kernel
+example : check (withCall named) ranks 3 = true := by decide +kernel
+example : checkBranching (withCall named) ranks 3 = false := by decide +kernel
+
 /-- The machine can continue at the second indirect label. -/
 example {p : Platform} {d : DeviceSpec} {c : CpuId} (s : Hardware.System p d) (rt : Rt)
     (pc : (s.cpus c).control = .running ⟨jumping, jumping.blocks.head (by decide), rt⟩) :

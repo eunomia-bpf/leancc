@@ -27,6 +27,20 @@ def check (f : Fn) (r : Ranks) (limit : Nat) : Bool :=
   ((f.blocks.find? fun a => a.label == "entry").any fun a => cost r a == limit) &&
   f.blocks.all (edges f r)
 
+/-- The terminators `AsmGoto` models: a `callbr` must be inline assembly
+without outputs. Other terminators are unaffected. -/
+def resumable : Term → Bool
+  | .callbr a _ _ => a.ret.isNone && match a.callee with
+    | .asm .. => true
+    | _ => false
+  | _ => true
+
+/-- The rank check, on a function whose `callbr` terminators are all modelled.
+Without the second part a bound would cover a machine that stops at a branch
+the function can take. -/
+def checkBranching (f : Fn) (r : Ranks) (limit : Nat) : Bool :=
+  check f r limit && f.blocks.all fun b => resumable b.term
+
 def remaining (r : Ranks) : Control → Nat
   | .running f => cost r f.block
   | _ => 0
@@ -384,8 +398,8 @@ def branchingContract (p : Platform) (d : DeviceSpec) (b : Binding) (c : CpuId) 
 branches. Each branch counts once; the assembly's instructions do not. -/
 def VerifiedBranching (f : Fn) (r : Ranks) (limit : Nat) : Prop := Checked .branching f r limit
 
-theorem verifiedBranching {f : Fn} {limit : Nat} (ok : check f r limit = true) :
-    VerifiedBranching f r limit := sound .branching ok
+theorem verifiedBranching {f : Fn} {limit : Nat} (ok : checkBranching f r limit = true) :
+    VerifiedBranching f r limit := sound .branching (Bool.and_eq_true_iff.mp ok).1
 
 /-- Every counted prefix, including call returns and `asm goto` branches, fits
 the entry bound. -/
