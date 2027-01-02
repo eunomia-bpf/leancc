@@ -105,6 +105,7 @@ inline assembly inventories.
 | [Canonical sequential effects](#linked-inline-segment-loads), inline assembly sites | 22,069 | 21,820 | 17,086 | 14,278 |
 | [Sequential write exclusion](../solver/Solver/Certificate/LinkedBlock.lean), linked x86-64 ranges | 16,435 | 3,142 | 3,142 | 3,142 |
 | [Scalar store footprints](../solver/Solver/EndToEnd/LinkedWrites.lean), linked x86-64 ranges | 16,435 | 414 | 414 | 414 |
+| [Writes from direct call continuations](#writes-from-direct-call-continuations), linked x86-64 call sites | 48,056 | 1,300 | 1,300 | 1,300 |
 | [Execution to first transfer with stores](#store-range-execution), linked x86-64 ranges | 16,435 | 414 | 414 | 414 |
 | [Register recovery after stack allocation](#linked-entry-stack-allocation), linked entry prefixes | 16,435 | 1,853 | 1,853 | 1,853 |
 | [Selected CPU write exclusion under interference](../solver/Solver/EndToEnd/LinkedInterleave.lean), linked x86-64 ranges | 16,435 | 2,842 | 2,842 | 2,842 |
@@ -509,6 +510,43 @@ increment or decrement (a range may use more than one). All 3,142 first-transfer
 receipts passed the Lean kernel check and axiom audit. Memory destinations
 remain rejected. The other linked rows were not swept again and keep their
 recorded counts.
+
+### Writes from direct call continuations
+
+Of 48,056 distinct direct CALL addresses proposed by GNU objdump on the
+minimal linked `vmlinux` (SHA-256
+`b5e00266640e16f98e4942e49864421bfcf0172c511b74f309b21d7b4f21780b`),
+**1,300** closed across 1,175 enclosing function ranges. The continuations
+contain 2,371 writes. They end at RET in 603 cases and direct JMP in 697,
+with at most 71 instructions from resumption through the transfer. Counts
+are by call site, including sites inside functions whose entry paths remain
+open. Aliases count once. An independent LLVM disassembly gives the same
+bytes for every call and continuation instruction of the closed sites.
+
+[Continuation.replay](../solver/Solver/EndToEnd/LinkedWrites.lean) checks
+the enclosing ELF symbol and fetches the call and continuation from the same
+executable mapping. A live CALL saves exactly the start address of the
+checked continuation. From any live state at that address, the selected
+processor has one execution for each prefix length up to the transfer.
+Bytes outside the dynamic footprint of each prefix keep their values at
+resumption. Instruction fetch uses immutable text and data accesses use the
+sequential virtual store. The result does not establish that the call is
+reachable, that its callee returns or preserves any state, or that the final
+transfer succeeds.
+
+The sweep found 163 sites outside sized functions, 33,805 without a
+straight path to a supported exit inside the symbol and 1,042 without a
+matching executable mapping or symbol binding. Of the 13,046 remaining
+proposals, 11,746 lacked an accepted plan with at least one write.
+The default linked sweep includes `continuation_writes`. To replay only this
+property in a fresh output directory, run
+
+```sh
+.lake/build/bin/klean-solve linked "$BUILD/vmlinux" --continuation-writes --work-dir "$WORK/resumed"
+```
+
+The SHA-256 of `continuation-writes.jsonl` is
+`48497422692c203f050d269c923ab37d17214b235377527b1872c6af83408ab8`.
 
 ### Write exclusion through external conditional transfers
 

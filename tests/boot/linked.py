@@ -118,9 +118,54 @@ example : haltCheck binary {{ text{base} with len := {pc + 1} - {base} }} {pc} =
                    env=dict(os.environ, KLEAN_ELF=str(elf), KLEAN_SPANS=str(out / "spans.txt")))
 
 
+def check_continuations(work):
+    source, elf, out = work / "resume.S", work / "resume", work / "continued"
+    cases = {
+        "callee": "ret",
+        "writer": "nop; call callee; nop; movl %eax,(%rdi); ret",
+        "tail": "call callee; push %rax; pop %rdx; jmp callee",
+        "clean": "call callee; pop %rax; ret",
+        "split": "call callee; je callee; movb %al,(%rdi); ret",
+        "indirect": "call *%rax; movl %eax,(%rdi); ret",
+        "short_body": "call callee; movl %eax,(%rdi)",
+    }
+    source.write_text(".text\n.globl writer\n" + "".join(
+        f".type {name},@function\n{name}: {body}\n.size {name},.-{name}\n"
+        for name, body in cases.items()) + "ret\n.set writer_alias,writer\n")
+    subprocess.run(["clang", "-nostdlib", "-no-pie", "-Wl,-e,writer", source, "-o", elf],
+                   check=True)
+    result = subprocess.check_output([SOLVE, "linked", elf, "--continuation-writes",
+                                      "--work-dir", out], cwd=ROOT, text=True)
+    report = json.loads(result)["continuation_writes"]
+    full = subprocess.check_output([SOLVE, "linked", elf, "--work-dir", work / "all"],
+                                   cwd=ROOT, text=True)
+    assert json.loads(full)["continuation_writes"] == report
+    assert report["tiers"] == dict(Extracted=5, LocallyCertified=2,
+                                   ConditionallyMachineVerified=2, ClosedForProperty=2), report
+    assert report["missed"] == {"no_straight_exit": 2, "no_checked_store_plan": 1}
+    writer, tail = map(json.loads, (out / "continuation-writes.jsonl").read_text().splitlines())
+    assert writer["symbols"] == ["writer", "writer_alias"] and writer["stores"] == [4]
+    assert tail["stores"] == [8] and tail["steps"] == 3
+    pc = int(writer["pc"], 16)
+    call = list(bytes.fromhex(writer["call"]))
+    assert int(writer["site"], 16) + len(call) == pc
+    proof = (out / "ContinuationWrites.lean").read_text()
+    # A different displacement still decodes as CALL. A shifted continuation
+    # still contains the complete store and RET. Neither claim matches this loaded call site.
+    for old, new in [(str(call), str(call[:-1] + [call[-1] ^ 1])),
+                     (f"{pc}, [[144], ", f"{pc + 1}, [")]:
+        assert proof.count(old) == 1
+        bad = work / "StaleContinuation.lean"
+        bad.write_text(proof.replace(old, new))
+        rejected = subprocess.run(["lake", "env", "lean", bad], cwd=ROOT,
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        assert rejected.returncode and "is false" in rejected.stdout, rejected.stdout
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
+        check_continuations(work)
         check_range_bounds(work)
         check_halt_windows(work)
         elf = work / "image"

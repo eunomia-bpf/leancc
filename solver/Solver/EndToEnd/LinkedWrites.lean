@@ -305,24 +305,48 @@ structure Row where
   pc : Nat
   body : Control.Body
   stores : List Nat
-  /-- Size of the function symbol. The checked body is a prefix of it. -/
+  /-- Size of the enclosing function symbol. -/
   extent : Nat
+
+/-- Bind a decoded instruction window to executable bytes. The window may
+start anywhere in the text mapping. -/
+def inspectWindow (f : File) (text : Mapping) (pc : Nat) (body : Control.Body)
+    (accept : Graph → Bool) : Bool :=
+  let n := body.flatten.length
+  decide (text.base ≤ pc ∧ pc + n ≤ text.base + text.len) &&
+    f.slice (text.off + (pc - text.base)) n == body.flatten &&
+    (lift (layout pc body)).any accept
 
 /-- Bind either kind of write plan to a decoded prefix of the named function.
 The extent belongs to the symbol, even when the plan stops earlier. -/
 private def inspectPrefix (f : File) (text : Mapping) (table symbol pc extent : Nat)
     (body : Control.Body) (accept : Graph → Bool) : Bool :=
-  let n := body.flatten.length
-  decide (text.base ≤ pc ∧ pc + n ≤ text.base + text.len ∧ n ≤ extent) &&
-    f.function table symbol pc extent &&
-    f.slice (text.off + (pc - text.base)) n == body.flatten &&
-    (lift (layout pc body)).any accept
+  decide (body.flatten.length ≤ extent) && f.function table symbol pc extent &&
+    inspectWindow f text pc body accept
+
+def acceptRow (r : Row) (g : Graph) : Bool :=
+  (plan g).any fun xs =>
+    checkPlan xs && !(widths xs).isEmpty && widths xs == r.stores &&
+      decide (g = graph (BitVec.ofNat 64 r.pc) xs)
+
+/-- The byte and plan checks, independent of where the enclosing symbol starts. -/
+def inspectBody (f : File) (text : Mapping) (r : Row) : Bool :=
+  inspectWindow f text r.pc r.body (acceptRow r)
 
 def inspect (f : File) (text : Mapping) (r : Row) : Bool :=
-  inspectPrefix f text r.table r.symbol r.pc r.extent r.body fun g =>
-    (plan g).any fun xs =>
-      checkPlan xs && !(widths xs).isEmpty && widths xs == r.stores &&
-      decide (g = graph (BitVec.ofNat 64 r.pc) xs)
+  inspectPrefix f text r.table r.symbol r.pc r.extent r.body (acceptRow r)
+
+theorem body_sound {f : File} {img : Image} {text : Mapping} {r : Row}
+    (parsed : parse f.bytes false = some img) (valid : text.ok f)
+    (mem : text.segment f ∈ img.segments) (ok : inspectBody f text r = true) :
+    ∃ xs, checkPlan xs = true ∧ widths xs = r.stores ∧ widths xs ≠ [] ∧
+      lift (layout r.pc r.body) = some (graph (BitVec.ofNat 64 r.pc) xs) ∧
+      ∀ prior, Bound (layout r.pc r.body) (load img prior) := by
+  simp only [inspectBody, inspectWindow, acceptRow, Bool.and_eq_true, decide_eq_true_eq,
+    beq_iff_eq, Option.any_eq_true, Bool.not_eq_true', List.isEmpty_eq_false_iff] at ok
+  obtain ⟨⟨⟨lo, hi⟩, bytes⟩, _, lifted, xs, _, ⟨⟨⟨ck, writes⟩, eq⟩, rfl⟩⟩ := ok
+  exact ⟨xs, ck, eq, writes, lifted, fun prior => Control.bound_chunks
+    ((fetch_slice valid mem (load_loaded (parse_check parsed) prior) lo hi).trans bytes)⟩
 
 theorem inspect_sound {f : File} {img : Image} {text : Mapping} {r : Row}
     (parsed : parse f.bytes false = some img) (valid : text.ok f)
@@ -331,11 +355,9 @@ theorem inspect_sound {f : File} {img : Image} {text : Mapping} {r : Row}
     ∃ xs, checkPlan xs = true ∧ widths xs = r.stores ∧ widths xs ≠ [] ∧
       lift (layout r.pc r.body) = some (graph (BitVec.ofNat 64 r.pc) xs) ∧
       ∀ prior, Bound (layout r.pc r.body) (load img prior) := by
-  simp only [inspect, inspectPrefix, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, Option.any_eq_true,
-    Bool.not_eq_true', List.isEmpty_eq_false_iff] at ok
-  obtain ⟨⟨⟨⟨lo, hi, size⟩, sym⟩, bytes⟩, _, lifted, xs, _, ⟨⟨⟨ck, writes⟩, eq⟩, rfl⟩⟩ := ok
-  exact ⟨sym, size, xs, ck, eq, writes, lifted, fun prior => Control.bound_chunks
-    ((fetch_slice valid mem (load_loaded (parse_check parsed) prior) lo hi).trans bytes)⟩
+  simp only [inspect, inspectPrefix, Bool.and_eq_true, decide_eq_true_eq] at ok
+  obtain ⟨⟨size, sym⟩, body⟩ := ok
+  exact ⟨sym, size, body_sound parsed valid mem body⟩
 
 def Receipt (f : File) (img : Image) (r : Row) : Prop :=
   let code := layout r.pc r.body
@@ -490,9 +512,12 @@ def boundaries (r : Row) : Bool :=
 `k`-step execution of the selected processor. -/
 def Bounded (img : Image) (r : Row) : Prop :=
   let code := layout r.pc r.body
-  ∃ xs : Plan, xs.length = code.length ∧
+  ∃ xs : Plan, checkPlan xs = true ∧ widths xs = r.stores ∧ widths xs ≠ [] ∧
+    lift code = some (graph (BitVec.ofNat 64 r.pc) xs) ∧ xs.length = code.length ∧
     ∀ (before : PhysicalMemory) (p : Platform) (s : MachineState (platform p)),
-      s.memory = load img before → ∀ i, let a : State := (s.cpus i).arch
+      s.memory = load img before →
+      ContractSatisfied (machine p (fromBytes code)) s (contract p (graph (BitVec.ofNat 64 r.pc) xs)) ∧
+      ∀ i, let a : State := (s.cpus i).arch
         a.isa.rip = BitVec.ofNat 64 r.pc → a.isa.stopped = false →
         ∀ k, k ≤ code.length →
           let b := after (xs.take k) a
@@ -503,18 +528,20 @@ def Bounded (img : Image) (r : Row) : Prop :=
           (k < code.length → b.isa.stopped = false ∧
             (code.map Slice.pc)[k]? = some b.isa.rip.toNat)
 
-theorem bounded {f : File} {img : Image} {text : Mapping} {r : Row}
+theorem boundedBody {f : File} {img : Image} {text : Mapping} {r : Row}
     (parsed : parse f.bytes false = some img) (valid : text.ok f)
-    (mem : text.segment f ∈ img.segments) (ok : inspect f text r = true)
+    (mem : text.segment f ∈ img.segments) (ok : inspectBody f text r = true)
     (order : boundaries r = true) : Bounded img r := by
-  obtain ⟨_, _, xs, ck, _, _, lifted, textBound⟩ := inspect_sound parsed valid mem ok
+  obtain ⟨xs, ck, eq, writes, lifted, textBound⟩ := body_sound parsed valid mem ok
   simp only [boundaries, lifted, Option.any_some, Bool.and_eq_true, beq_iff_eq] at order
   obtain ⟨sorted, addresses⟩ := order
   have count : xs.length = (layout r.pc r.body).length := by
     simpa [graph, instructions, chain_length] using congrArg List.length addresses
-  refine ⟨xs, count, ?_⟩
-  intro before p s loaded i a rip live k le
+  refine ⟨xs, ck, eq, writes, lifted, count, ?_⟩
+  intro before p s loaded
   have bound := loaded.symm ▸ textBound before
+  refine ⟨verified ck lifted p s bound, ?_⟩
+  intro i a rip live k le
   obtain ⟨path, only, outside, boundary⟩ :=
     forced (g := graph (BitVec.ofNat 64 r.pc) xs) ck sorted i a (fun _ => live)
       (by rw [show a.isa.rip = _ from rip]; exact fun _ h => h) k (count ▸ le)
@@ -530,6 +557,88 @@ theorem bounded {f : File} {img : Image} {text : Mapping} {r : Row}
 where
   chain_length (pc : Val) (ops : List Insn) : (chain pc ops).length = ops.length := by
     induction ops generalizing pc <;> simp [chain, *]
+
+theorem bounded {f : File} {img : Image} {text : Mapping} {r : Row}
+    (parsed : parse f.bytes false = some img) (valid : text.ok f)
+    (mem : text.segment f ∈ img.segments) (ok : inspect f text r = true)
+    (order : boundaries r = true) : Bounded img r :=
+  boundedBody parsed valid mem (Bool.and_eq_true_iff.mp ok).2 order
+
+/-- The symbol begins at entry. The plan begins at the saved return PC. -/
+structure Continuation where
+  entry : Nat
+  site : Nat
+  callBytes : List UInt8
+  body : Row
+
+namespace Continuation
+
+def displacement (bs : List UInt8) : Option Val := do
+  let .call d ← Solver.Certificate.LinkedFlow.decode bs | none
+  return d
+
+def check (f : File) (text : Mapping) (c : Continuation) : Bool :=
+  let r := c.body
+  let n := c.callBytes.length
+  f.function r.table r.symbol c.entry r.extent &&
+    decide (c.entry ≤ c.site ∧ c.site + n = r.pc ∧ r.pc + r.body.flatten.length ≤ c.entry + r.extent) &&
+    decide (text.base ≤ c.site ∧ c.site + n ≤ text.base + text.len ∧
+      r.pc < 2^64 ∧ r.pc + r.body.flatten.length ≤ 2^64) &&
+    f.slice (text.off + (c.site - text.base)) n == c.callBytes &&
+    ((displacement c.callBytes).any fun d =>
+      canonical (BitVec.ofNat 64 r.pc) && canonical (BitVec.ofNat 64 r.pc + d)) &&
+    inspectBody f text r && boundaries r
+
+/-- CALL saves exactly the PC at which the bounded execution starts.
+The two executions need not have the same data store or registers. -/
+def Receipt (f : File) (img : Image) (c : Continuation) : Prop :=
+  let r := c.body
+  let pc := BitVec.ofNat 64 r.pc
+  parse f.bytes false = some img ∧ f.function r.table r.symbol c.entry r.extent = true ∧
+  (c.entry ≤ c.site ∧ c.site + c.callBytes.length = r.pc ∧
+    r.pc + r.body.flatten.length ≤ c.entry + r.extent) ∧
+  r.pc < 2^64 ∧ Bounded img r ∧ canonical pc = true ∧
+  ∃ d, Binary.decode c.callBytes = some (.user ⟨.call (.rel d), c.callBytes.length⟩) ∧
+    ∀ (before : PhysicalMemory) (p : Platform) (s : MachineState (platform p)),
+      s.memory = load img before → ∀ i, let a : State := (s.cpus i).arch
+        a.isa.rip.toNat = c.site → a.isa.stopped = false →
+        ∃ t, (selected p (fromBytes [⟨c.site, c.callBytes⟩]) i).step s .tau t ∧
+          (t.cpus i).arch.isa.rip = pc + d ∧ (t.cpus i).arch.isa.stopped = false ∧
+          Solver.Certificate.LinkedFlow.saved (t.cpus i).arch.isa = pc
+
+theorem replay {f : File} {img : Image} {text : Mapping} {c : Continuation}
+    (parsed : parse f.bytes false = some img) (valid : text.ok f)
+    (mem : text.segment f ∈ img.segments) (ok : check f text c = true) :
+    Receipt f img c := by
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, Option.any_eq_true] at ok
+  obtain ⟨⟨⟨⟨⟨⟨sym, extent⟩, ⟨lo, hi, fits, _⟩⟩, bytes⟩, d, disp, canon, target⟩, body⟩, order⟩ := ok
+  have call : Solver.Certificate.LinkedFlow.decode c.callBytes = some (.call d) := by
+    unfold displacement at disp
+    cases h : Solver.Certificate.LinkedFlow.decode c.callBytes with
+    | none => simp [h] at disp
+    | some op => cases op <;> simp [h] at disp <;> rw [disp]
+  have dec := (decodeAs_exact call).1
+  refine ⟨parsed, sym, extent, fits, boundedBody parsed valid mem body order, canon, d, dec, ?_⟩
+  intro before p s loaded i a rip live
+  have fetchEq : fetch s.memory c.site c.callBytes.length = c.callBytes := by
+    rw [loaded, fetch_slice valid mem (load_loaded (parse_check parsed) before) lo hi, bytes]
+  let op : Insn := .user ⟨.call (.rel d), c.callBytes.length⟩
+  let b := (effect op i a).2
+  refine ⟨replaceCpu s i { s.cpus i with arch := b },
+    ⟨op, ⟨⟨c.site, c.callBytes⟩, List.mem_cons_self .., rip.symm, ?_⟩,
+      ⟨live, by simp [op]⟩, rfl, rfl⟩, ?_⟩
+  · rw [fetchEq]
+    exact dec
+  · have next : a.isa.rip + BitVec.ofNat 64 c.callBytes.length = BitVec.ofNat 64 c.body.pc := by
+      rw [← extent.2.1, ← rip, BitVec.ofNat_add, BitVec.ofNat_toNat, BitVec.setWidth_eq]
+    simp only [replaceCpu, ↓reduceIte]
+    change b.isa.rip = _ ∧ b.isa.stopped = false ∧ Solver.Certificate.LinkedFlow.saved b.isa = _
+    simp only [b, effect, op, retire, X86.step, live, next, target, ↓reduceIte]
+    refine ⟨rfl, live, ?_⟩
+    simp [Solver.Certificate.LinkedFlow.saved, Cpu.push, Cpu.setRip, Cpu.readMem, Cpu.writeMem,
+      Cpu.setReg, Value.writeView, Solver.Machine.Arch.X86.readBack]
+
+end Continuation
 
 end Solver.EndToEnd.LinkedWrites
 
@@ -782,9 +891,9 @@ theorem batch {f : File} {img : Image} {text : Mapping} {rows : List Row}
     ∀ r ∈ rows, Receipt f img r := by
   intro r hr
   have h := List.all_eq_true.mp ok r hr
-  simp only [inspect, LinkedWrites.inspectPrefix, Bool.and_eq_true, decide_eq_true_eq,
-    beq_iff_eq, Option.any_eq_true] at h
-  obtain ⟨⟨⟨⟨lo, hi, size⟩, sym⟩, bytes⟩, _, lifted, good, rfl⟩ := h
+  simp only [inspect, LinkedWrites.inspectPrefix, LinkedWrites.inspectWindow, Bool.and_eq_true,
+    decide_eq_true_eq, beq_iff_eq, Option.any_eq_true] at h
+  obtain ⟨⟨size, sym⟩, ⟨⟨lo, hi⟩, bytes⟩, _, lifted, good, rfl⟩ := h
   refine ⟨parsed, sym, size, good, lifted, ?_⟩
   intro before p s loaded
   have bound : Bound (layout r.pc r.body) s.memory := by

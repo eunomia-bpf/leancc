@@ -16,7 +16,8 @@ def usage : String :=
     "  asm [args...]          Replay inline assembly and report remaining obligations (solver/isa/discharge.py)",
     "  asm --linked ELF --json FILE [--load-bias N] [--ssa-dir IR]   Check x86-64 control flow and pair memory effects",
     "  linked --user-copy ELF --pack FILE --work-dir DIR   Check repeated byte copies and fault fixups",
-    "  linked --shadow ELF --work-dir DIR   Check interrupt admission around x86-64 IF updates and STI; HLT",
+  "  linked --shadow ELF --work-dir DIR   Check interrupt admission around x86-64 IF updates and STI; HLT",
+  "  linked ELF --continuation-writes --work-dir DIR   Replay stores from direct call continuations",
     "  linked ELF --work-dir DIR   Replay sequential write exclusion on linked x86-64 ranges",
     "  equiv [args...]        Replay structural relational and Flow certificates (solver/llvm/equiv.py)",
     "  conformance [out.json] Emit verified conformance test vectors"
