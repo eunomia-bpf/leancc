@@ -54,6 +54,7 @@ jobs:
           command -v gcc >/dev/null 2>&1 || NEED+=(gcc g++)
           command -v python3 >/dev/null 2>&1 || NEED+=(python3)
           command -v curl >/dev/null 2>&1 || NEED+=(curl ca-certificates)
+          command -v ccache >/dev/null 2>&1 || NEED+=(ccache)
           command -v zstd >/dev/null 2>&1 || NEED+=(zstd)
           if [ "${#NEED[@]}" -gt 0 ]; then
             sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends "${NEED[@]}"
@@ -200,6 +201,7 @@ jobs:
           python3 tests/extractor/test_negative_returns.py
           python3 tests/extractor/test_negative_calls.py
           python3 tests/extractor/test_forward.py
+          python3 tests/extractor/test_replay.py
           lake env lean -DwarningAsError=true tests/llvm/NegativeReturns.lean
           lake env lean -DwarningAsError=true tests/llvm/NegativeCalls.lean
           lake env lean -DwarningAsError=true tests/resource/NegativeLocks.lean

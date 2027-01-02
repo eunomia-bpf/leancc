@@ -161,9 +161,13 @@ define internal i32 @read.counter() {{
             for i, src in enumerate(sources):
                 unit = "Extracted.Unit_" + src.encode().hex()
                 kind = ("x86Cli", "x86Sti")[i]
+                # A void inline-assembly call with a memory clobber is not
+                # stepped over by the word evaluator: skipsVoid admits only
+                # no-memory-effect intrinsics (#887, #1386), so runEntry
+                # refuses the function rather than reporting success.
                 out.write(f"""
 #guard {unit}.fn_helper.name == "helper"
-#guard Klean.Llvm.runEntry {unit}.fn_helper 4 [] == some {i}
+#guard Klean.Llvm.runEntry {unit}.fn_helper 4 [] == none
 #guard {unit}.asmSites_helper.map (·.kind) == [.{kind}]
 """)
         subprocess.run(["lake", "env", "lean", lean], cwd=ROOT, check=True)
