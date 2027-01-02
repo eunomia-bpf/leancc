@@ -204,6 +204,17 @@ jobs:
           python3 tests/extractor/test_negative_conversions.py
           python3 tests/extractor/test_negative_void.py
           python3 tests/extractor/test_forward.py
+          python3 tests/extractor/test_asm.py
+          python3 tests/extractor/test_cache.py
+          python3 tests/extractor/test_call_types.py
+          python3 tests/extractor/test_calls.py
+          python3 tests/extractor/test_conditional.py
+          python3 tests/extractor/test_flow_scan.py
+          python3 tests/extractor/test_gep.py
+          python3 tests/extractor/test_identity.py
+          python3 tests/extractor/test_shards.py
+          python3 tests/extractor/test_switch.py
+          python3 tests/extractor/test_target.py
           lake env lean -DwarningAsError=true tests/llvm/Negative.lean
           lake env lean -DwarningAsError=true tests/llvm/NegativeControl.lean
           lake env lean -DwarningAsError=true tests/llvm/NegativeConversions.lean
