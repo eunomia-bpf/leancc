@@ -342,7 +342,7 @@ theorem preempt {img : Image} {slot : Val} (inc dec jump : Val)
     (fetch : ∀ m, Solver.Machine.Image.Loaded img m → Bound (Binary.layout pc.toNat xs) m) :
     Preempted img pc slot xs := by
   intro p s i x cpu loaded rip live a v nz room frame held split
-  apply Solver.Resource.Shared.adequate (t := .leaf 0 summary) (by decide) ⟨rfl, rfl, Nat.zero_le _, rfl⟩ rfl
+  apply Solver.Resource.Shared.adequate (t := .leaf 0 summary) (by decide) ⟨rfl, rfl, Nat.zero_le _, .whole rfl _⟩ rfl
   let c := x.isa
   let M := preempted p i (Binary.layout pc.toNat xs) a (c.regs.get .rsp)
   let Inv := fun u : MachineState (platform p) =>
