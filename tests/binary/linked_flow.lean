@@ -146,3 +146,57 @@ example : Verified 0 0 framed true := verified (by decide +kernel)
   ((6, true), [0xc9]), ((7, true), [0xc3])] true 0
 
 end FrameEpilogueTest
+
+namespace CanonicalFetchTest
+open Solver.Certificate.LinkedFlow
+
+/-- The last canonical low address starts a two-byte instruction whose
+fallthrough crosses into the noncanonical half. Its taken target is canonical,
+so the fetch span and fallthrough checks reject it. -/
+private def boundaryLoop : Code :=
+  [((0x0000_7fff_ffff_fffe, false), [0xe0, 0xfc]),
+   ((0x0000_7fff_ffff_fffc, false), [0xc3]),
+   ((0x0000_8000_0000_0000, false), [0xc3])]
+
+/-- Two bytes lower, both successors and every fetch span stay canonical. -/
+private def nearbyLoop : Code :=
+  [((0x0000_7fff_ffff_fffc, false), [0xe0, 0xfc]),
+   ((0x0000_7fff_ffff_fffa, false), [0xc3]),
+   ((0x0000_7fff_ffff_fffe, false), [0xc3])]
+
+#guard !check boundaryLoop false 0x0000_7fff_ffff_fffe
+#guard check nearbyLoop false 0x0000_7fff_ffff_fffc
+
+-- A sequential predecessor also ends at the noncanonical boundary.
+private def boundaryNop : Code :=
+  [((0x0000_7fff_ffff_fffe, false), [0x90]),
+   ((0x0000_8000_0000_0000, false), [0xc3])]
+
+private def nearbyNop : Code :=
+  [((0x0000_7fff_ffff_fffd, false), [0x90]),
+   ((0x0000_7fff_ffff_fffe, false), [0xc3])]
+
+#guard !check boundaryNop false 0x0000_7fff_ffff_fffe
+#guard check nearbyNop false 0x0000_7fff_ffff_fffd
+
+-- A conditional branch whose fallthrough is noncanonical is rejected both
+-- when entered directly and through its canonical taken edge.
+private def boundaryBranch : Code :=
+  [((0x0000_7fff_ffff_fffe, false), [0x75, 0xfc]),
+   ((0x0000_7fff_ffff_fffc, false), [0xc3]),
+   ((0x0000_8000_0000_0000, false), [0xc3])]
+
+#guard !check boundaryBranch false 0x0000_7fff_ffff_fffe
+#guard !check boundaryBranch false 0x0000_7fff_ffff_fffc
+
+-- The noncanonical row can also be the entry itself.
+private def highRow : Code :=
+  [((0x0000_8000_0000_0000, false), [0xc3])]
+
+private def canonicalLow : Code :=
+  [((0x0000_7fff_ffff_fffe, false), [0xc3])]
+
+#guard !check highRow false 0x0000_8000_0000_0000
+#guard check canonicalLow false 0x0000_7fff_ffff_fffe
+
+end CanonicalFetchTest

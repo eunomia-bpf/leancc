@@ -142,8 +142,16 @@ def edges (g : Code) (stack nested : Bool) (next : Val) : Action → Bool
   | .pop _ | .leave => !nested && atKey g next false
   | .ret => true
 
+/-- A fetched instruction starts and ends at canonical addresses. The x86 ISA
+model halts on a noncanonical taken target and return address. A sequential
+successor, including a not-taken branch arm, needs the same check because the
+model sets RIP without testing it. -/
+def span (pc len : Nat) : Bool :=
+  canonical (BitVec.ofNat 64 pc) &&
+    canonical (BitVec.ofNat 64 pc + BitVec.ofNat 64 len)
+
 def checkRow (g : Code) (stack : Bool) (pc : Nat) (nested : Bool) (bs : List UInt8) : Bool :=
-  decide (pc + bs.length ≤ 2^64) &&
+  decide (pc + bs.length ≤ 2^64) && span pc bs.length &&
     match decode bs with
     | none => false
     | some i => edges g stack nested (BitVec.ofNat 64 pc + BitVec.ofNat 64 bs.length) i

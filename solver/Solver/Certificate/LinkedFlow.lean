@@ -53,11 +53,12 @@ theorem progress {g : Code} {stack : Bool} {entry : Nat} {s : State}
     have bytes : fetch s.memory (cpu s).rip.toNat bs.length = bs := bound _ row
     have checked := List.all_eq_true.mp (Bool.and_eq_true_iff.mp ok).2 _ row
     simp only [checkRow, Bool.and_eq_true, BitVec.ofNat_toNat, BitVec.setWidth_eq] at checked
+    obtain ⟨⟨_, _⟩, checked⟩ := checked
     cases dec : decode bs with
     | none => simp [dec] at checked
     | some i =>
       rw [dec] at checked
-      obtain ⟨same, after⟩ := advance (cpu s) i bs.length live (legal_decode dec) checked.2
+      obtain ⟨same, after⟩ := advance (cpu s) i bs.length live (legal_decode dec) checked
       let t := retire s (X86.step ⟨i.op, bs.length⟩ (cpu s)) (i.resume nested)
       refine .inr ⟨t, ?_, ⟨rfl, ?_⟩, bound, ?_⟩
       · simp [issue, ctx, live.1, guard, found, bytes, dec, t]
