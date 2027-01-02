@@ -2,12 +2,16 @@
 
 ## Property-relative coverage
 
-This scoreboard is consolidated at `d270d80e` (PR #1797, the current
-`origin/main` HEAD), superseding the `de38df78` (PR #1759)
+This scoreboard is consolidated at `6272a0ae` (PR #1781, the current
+`origin/main` HEAD), superseding the `d270d80e` (PR #1797)
 consolidation below. No headline count in this refresh was
 re-measured: every updated row reconciles against the exact merged
 commit cited in its section, and the remaining rows retain their
-earlier property-specific measurements. The commit after
+earlier property-specific measurements. The commits after
+`d270d80e` are a scoreboard subsystem-report machine-tier
+cross-check in `check_scoreboard.py` (`87b9646c`, PR #1815) and
+Nat flag-mask lemmas bounded to the counter word width
+(`6272a0ae`, PR #1781); neither changes a count cited here. The commit after
 `de38df78` proves the BusyBox echo real task-comm write and the
 `do_group_exit` to `do_exit` transition from linked ELF bytes
 (`d270d80e`, PR #1797): a new `OutputRoute` checkpoint chain ends
@@ -159,9 +163,9 @@ below, which record the producing replays.
 
 ### Provenance refresh
 
-This refresh consolidates `origin/main` at revision `d270d80e`
-(PR #1797) as the provenance index, superseding the `de38df78`
-(PR #1759) index it replaces. Every updated row cites the exact
+This refresh consolidates `origin/main` at revision `6272a0ae`
+(PR #1781) as the provenance index, superseding the `d270d80e`
+(PR #1797) index it replaces. Every updated row cites the exact
 merged commit that produced it; the remaining rows retain their
 earlier property-specific measurements and are not re-measured here.
 Every abbreviated commit id cited in this file resolves in git history.
@@ -184,7 +188,7 @@ python3 scripts/check_scoreboard.py --check-git --require-git-ok
 | Universal SSA-to-binary translation validation | `d116b91b` (PR #1499) | 1,263 strict / 1,351 body universal proofs |
 | 4-layer closed null-write and exit-group handoff | `5602f72f` (PR #1554) | 1 / 1 / 1 / 1 over 1,052 linked ELF instructions |
 | Echo task-comm write and `do_group_exit` → `do_exit` transition | `d270d80e` (PR #1797) | `LinkedWrite.closedOutput` ends at `do_exit + 0x148` after the exit-code store; extends the 1,052-instruction execution without changing its headline count |
-| Current `origin/main` HEAD (loop bounds updated at `66962af2`; no other count changed since `aee449b2`) | `d270d80e` (PR #1797) | Echo task-comm write and `do_group_exit` → `do_exit` transition; no scoreboard count re-measured since `66962af2` (PR #1762) |
+| Current `origin/main` HEAD (loop bounds updated at `66962af2`; no other count changed since `aee449b2`) | `6272a0ae` (PR #1781) | Nat flag-mask lemmas bounded to the counter word width; no scoreboard count re-measured since `66962af2` (PR #1762) |
 | Architecture consolidation | `3ffd0eb8` (PR #1466) | `EndToEnd/*.lean` 26, `Linked*.lean` 22 |
 | Console replay: syscall register restore | `6bbaa611` (PR #1213) | `entry_SYSCALL_64` save/restore bound to loaded `vmlinux` bytes |
 | Console replay: RAM-coherent user stores | `3949025c` (PR #1340) | Linux 7.4 `do_syscall_64` fast-path replay |
