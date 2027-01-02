@@ -55,8 +55,9 @@ class NegativeShiftAmounts(unittest.TestCase):
     def test_shift_operand_kinds_degrade(self):
         # Hex literals are outside the integer grammar: no invented word.
         self.assertIn('Val.reg "<unsized>"', emit("%p = shl i8 0xff, 1"))
-        # A floating-point shift is not read at an integer width.
-        self.assertIn('Val.reg "<unsized>"', emit("%p = shl float 1.0, 2.0"))
+        # A floating-point shift is not an integer operation at all:
+        # it degrades to extram instead of reading at a guessed width.
+        self.assertIn("Instr.extram", emit("%p = shl float 1.0, 2.0"))
         # A vector shift has no scalar emission.
         self.assertIn('Instr.freeze (Ty.i 1) (Val.reg "<vector>")',
                       emit("%p = shl <2 x i8> <i8 1, i8 2>, <i8 1, i8 1>"))

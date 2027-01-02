@@ -930,6 +930,11 @@ def parse_one_insn(text, triple="", *, abi=None):
         s = s[len(kw):].strip()
         kw = "call"
     if kw == "br":
+        # A conditional branch has exactly two labels. A surplus `, label`
+        # must not be absorbed into the condition group, which would shift
+        # the true/false targets and emit a different branch.
+        if s.startswith("br i1") and s.count(", label") != 2:
+            return {"result": result, "op": "extram", "raw": s}
         m = re.fullmatch(rf"br i1 (.+?), label (%{SYMBOL}), label (%{SYMBOL})", s)
         # icmp-inline conditions: rare; handle `br i1 <val>, ...`
         if m:
@@ -1014,12 +1019,19 @@ def parse_one_insn(text, triple="", *, abi=None):
             if body.startswith(f + " "):
                 body = body[len(f) + 1:].strip()
         parts = split_top(body)
-        base = parts[1] if len(parts) > 1 else ""
+        # A gep needs an element type, a base and at least one index, and
+        # every index needs a value; a step-less gep is not a pointer
+        # computation, and a valueless index has no checked value.
+        if len(parts) < 3:
+            return {"result": result, "op": "extram", "raw": s[:200]}
+        base = parts[1]
         base_val = flow_operand(base, abi)
         steps = []
         for p in parts[2:]:
             v, _ = read_val(p, 0)
             ty, _ = read_ty(strip_attrs(p.strip()), 0)
+            if not v[0]:
+                return {"result": result, "op": "extram", "raw": s[:200]}
             steps.append((ty, v[0]))
         ins = {"result": result, "op": "gep", "elem": parts[0].strip(),
                "base": base_val, "steps": steps}
@@ -1038,11 +1050,13 @@ def parse_one_insn(text, triple="", *, abi=None):
                 rest = rest[m.end():]
             else:
                 break
-        # type then lhs, rhs
+        # type then lhs, rhs: exactly two operands, on an integer type.
+        # A surplus operand must not be dropped silently, and an
+        # unrecognised type must not fall back to a guessed width.
         ty, i = read_ty(rest, 0)
         rest2 = rest[i:].strip()
         parts = split_top(rest2)
-        if len(parts) < 2:
+        if len(parts) != 2 or not re.fullmatch(r"i\d+|ptr|<\d+ x .+>", ty):
             return {"result": result, "op": "extram", "raw": s[:200]}
         l, _ = read_val(parts[0], 0)
         r, _ = read_val(parts[1], 0)

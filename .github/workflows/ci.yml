@@ -229,6 +229,7 @@ jobs:
           python3 tests/extractor/test_negative_shifts_divisions.py
           python3 tests/extractor/test_negative_width1.py
           python3 tests/extractor/test_has_extram.py
+          python3 tests/extractor/test_negative_arity.py
       - name: Grace period checks
         run: lake env lean -DwarningAsError=true tests/quiescence/Grace.lean
       - name: Rely-guarantee composition checks
