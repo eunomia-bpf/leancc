@@ -930,6 +930,10 @@ def parse_one_insn(text, triple="", *, abi=None):
         s = s[len(kw):].strip()
         kw = "call"
     if kw == "br":
+        # A terminator carries no result. A result name would smuggle a
+        # branch into the instruction stream as if it were an assignment.
+        if result is not None:
+            return {"result": result, "op": "extram", "raw": s}
         m = re.fullmatch(rf"br i1 (.+?), label (%{SYMBOL}), label (%{SYMBOL})", s)
         # icmp-inline conditions: rare; handle `br i1 <val>, ...`
         if m:
@@ -947,11 +951,21 @@ def parse_one_insn(text, triple="", *, abi=None):
         # return of `1`. Metadata has already been stripped, so any
         # top-level comma leaves a second operand behind. A pointer value
         # (e.g. a `getelementptr` with inner commas) is one operand.
-        if len(split_top(rest)) != 1:
+        # A bare `ret` or a typeless `ret void` variant has no typed
+        # operand to return, and a `ret void <junk>` invents a value
+        # for a void return; both fail closed. The same holds for a
+        # result name: `ret` is a terminator, never an assignment.
+        if result is not None or len(split_top(rest)) != 1:
             return {"result": result, "op": "extram", "raw": s}
-        ty, _ = read_ty(rest, 0)
+        ty, i = read_ty(rest, 0)
+        if not ty or not rest[i:].strip() or ty == "void":
+            return {"result": result, "op": "extram", "raw": s}
         return {"result": result, "op": "ret", "v": flow_operand(rest, abi), "ty": ty}
     if kw == "unreachable":
+        # `unreachable` takes no operands. Trailing junk must not be
+        # dropped into an honest `Term.unreachable`.
+        if s != "unreachable" or result is not None:
+            return {"result": result, "op": "extram", "raw": s}
         return {"result": result, "op": "unreachable"}
     if kw == "switch":
         return parse_switch(s) or {"result": result, "op": "extram", "raw": s}
