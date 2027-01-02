@@ -2,10 +2,11 @@ import Solver.Llvm.Semantics
 
 /-! Negative soundness tests for shifts and the `disjoint` `or` flag, the
 flagged operations the main negative suites do not pin at their boundaries:
-a shift amount at or above the width is immediate UB (`none`), not a
-masked shift, `disjoint` `or` of overlapping operands defers to poison,
-and `nsw`/`nuw` shifts that lose a significant bit defer to poison.
-Each rejection is paired with the untampered in-width case. -/
+a shift amount at or above the width defers to poison, `disjoint` `or` of
+overlapping operands defers to poison, and `nsw`/`nuw` shifts that lose a
+significant bit defer to poison. Poison in a branch condition is
+immediate UB (`none`) when the branch is reached, distinct from running
+out of fuel. Each rejection is paired with the untampered in-width case. -/
 
 open Klean.Llvm
 
@@ -54,18 +55,18 @@ example : evalBinary .shl { nuw := true } 8 (.word 64) (.word 1) = some (.word 1
 example : evalBinary .ashr { exact := true } 8 (.word 3) (.word 1) = some .poison := by decide
 example : evalBinary .lshr { exact := true } 8 (.word 4) (.word 1) = some (.word 2) := by decide
 
--- A loop whose step is a width-overflow shift never advances: the shift
--- defers to poison on the first step, so the run never returns a word.
-private def stuck : Fn :=
-  { name := "stuck", params := [], ret := .i 8, blocks := [
-      ⟨"entry", [], .br "head"⟩,
-      ⟨"head", [⟨some "c", .icmp .ult 8 (.int 8 0) (.int 8 1)⟩], .cbr (.reg "c") "body" "done"⟩,
-      ⟨"body", [⟨some "n", .binop .shl {} 8 (.int 8 1) (.int 8 8)⟩], .br "head"⟩,
-      ⟨"done", [], .ret (some (.int 8 0))⟩] }
-example : runEntry stuck 10 [] = none := by decide
--- The same loop with an in-width shift reaches `done` and returns 0.
-private def moves : Fn := { stuck with blocks := stuck.blocks.map fun b =>
-  if b.label = "body" then
-    ⟨"body", [⟨some "n", .binop .shl {} 8 (.int 8 1) (.int 8 1)⟩], .br "done"⟩
-  else b }
-example : runEntry moves 10 [] = some 0 := by decide
+-- The shift result is consumed by the branch condition: an over-width
+-- shift binds poison, the `icmp` propagates it, and the `cbr` on poison
+-- fails immediately instead of exhausting fuel. Only the shift amount
+-- differs from the in-width case, which branches on a concrete word and
+-- returns it. Replacing the over-width shift by an ordinary concrete
+-- word would make the first case return that word, so it is pinned.
+private def shiftBranch (amount : Nat) : Fn :=
+  { name := "shiftBranch", params := [], ret := .i 8, blocks := [
+      ⟨"entry", [⟨some "n", .binop .shl {} 8 (.int 8 1) (.int 8 amount)⟩,
+                 ⟨some "c", .icmp .ult 8 (.reg "n") (.int 8 2)⟩],
+       .cbr (.reg "c") "small" "big"⟩,
+      ⟨"small", [], .ret (some (.reg "n"))⟩,
+      ⟨"big", [], .ret (some (.int 8 99))⟩] }
+example : runEntry (shiftBranch 8) 10 [] = none := by decide
+example : runEntry (shiftBranch 1) 10 [] = some 99 := by decide
