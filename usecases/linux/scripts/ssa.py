@@ -206,6 +206,9 @@ def straight_template(ins):
     # Other escapes, quotes and block comments could hide a line break or `#`.
     if any(mark in text for mark in ("\\", "/*", '"', "'")):
         return False
+    # LLVM dialect alternatives select one arm at lowering; both are present.
+    if any(mark in text for mark in ("$(", "$|", "$)")):
+        return False
     locked = False
     for line in text.split("\n"):
         for part in line.split("#", 1)[0].split(";"):

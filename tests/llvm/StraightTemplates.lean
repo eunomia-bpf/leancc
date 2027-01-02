@@ -35,6 +35,12 @@ example : StraightTemplate.straight "addl $$1, $0\\0A\\09lock" = false := by dec
 example : StraightTemplate.straight "lock;" = false := by decide +kernel
 example : StraightTemplate.straight "lock\\0Aincl $0" = true := by decide +kernel
 
+example : StraightTemplate.straight "pause # c" = true := by decide +kernel
+example : StraightTemplate.straight "lock; addl $$0,-4(%rsp)" = true := by decide +kernel
+example : StraightTemplate.straight "pause $(# att-only $| ; ud2 $)" = false := by decide +kernel
+example : StraightTemplate.straight "pause $(pause$|nop$)" = false := by decide +kernel
+example : StraightTemplate.straight "pause $| ud2" = false := by decide +kernel
+
 example : StepBound.straightTemplates (calls "call foo") = false := by decide +kernel
 
 /-! A rankable `asm goto` still fails the straight-template predicate: the

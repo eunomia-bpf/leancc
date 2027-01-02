@@ -62,7 +62,17 @@ def opaqueText : List Char → Bool
   | '/' :: '*' :: _ => true
   | c :: rest => c == '\\' || c == '"' || c == '\'' || opaqueText rest
 
+/-- LLVM dialect alternatives select one arm at lowering time. The source text
+carries both arms, so a template with one is not straight as written. -/
+def alternatives : List Char → Bool
+  | [] => false
+  | '$' :: '(' :: _ => true
+  | '$' :: '|' :: _ => true
+  | '$' :: ')' :: _ => true
+  | _ :: rest => alternatives rest
+
 def straight (template : String) : Bool :=
-  !opaqueText (unescape template.toList) && listed false (instructions template)
+  !opaqueText (unescape template.toList) && !alternatives (unescape template.toList) &&
+    listed false (instructions template)
 
 end Solver.Isa.StraightTemplate
