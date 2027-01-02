@@ -98,6 +98,49 @@ theorem compare_checked : x86 [repeatCmp] compareByte := by
     simp [compareByte, repeatCmp, step, live, accepted, RepPrefix.terminates,
       stringIter, h, Cpu.advance, Cpu.setRip] <;> exact live
 
+theorem compare_zero (s : Cpu) (zero : s.regs.get .rcx = 0) :
+    (compareByte s).rip = s.rip + 2 ∧ (compareByte s).regs.get .rcx = 0 := by
+  have z : s.regs.get .rcx = 0#64 := zero
+  simp [compareByte, z, Cpu.advance]
+
+private theorem byte_zf (s : Cpu) (a b : Val) :
+    (Flags.sub .b (s.readMem .b a) (s.readMem .b b) s.flags).zf =
+      decide (s.readMem .b a = s.readMem .b b) := by
+  have byte (x y : BitVec 8) :
+      ((x.setWidth 64 - y.setWidth 64) &&& 0xFF &&& 0xFF = 0#64) ↔
+        x.setWidth 64 = y.setWidth 64 := by
+    have hx := x.isLt
+    have hy := y.isLt
+    have low (v : BitVec 64) : (v &&& 0xFF &&& 0xFF).toNat = v.toNat % 256 := by
+      rw [BitVec.toNat_and, BitVec.toNat_and, Nat.and_assoc, Nat.and_self]
+      exact Nat.and_two_pow_sub_one_eq_mod v.toNat 8
+    rw [← BitVec.toNat_inj, ← BitVec.toNat_inj, low]
+    simp only [BitVec.toNat_sub, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
+    omega
+  have one (c : Val) : s.readMem .b c = (s.mem.read c).setWidth 64 := by
+    change (0#64 <<< 8) ||| (s.mem.read c).setWidth 64 = _
+    simp
+  rw [one, one]
+  exact Bool.eq_iff_iff.mpr (beq_iff_eq.trans ((byte _ _).trans decide_eq_true_iff.symm))
+
+/-- A mismatch consumes one count and leaves the instruction. -/
+theorem compare_mismatch (s : Cpu) (more : s.regs.get .rcx ≠ 0)
+    (ne : s.readMem .b (s.regs.get .rsi) ≠ s.readMem .b (s.regs.get .rdi)) :
+    (compareByte s).rip = s.rip + 2 ∧
+      (compareByte s).regs.get .rcx = s.regs.get .rcx - 1 := by
+  have n : s.regs.get .rcx ≠ 0#64 := more
+  simp [compareByte, n, byte_zf, ne, Cpu.setRip]
+  rfl
+
+/-- A match consumes one count and restarts at the instruction. -/
+theorem compare_match (s : Cpu) (more : s.regs.get .rcx ≠ 0)
+    (eq : s.readMem .b (s.regs.get .rsi) = s.readMem .b (s.regs.get .rdi)) :
+    (compareByte s).rip = s.rip ∧
+      (compareByte s).regs.get .rcx = s.regs.get .rcx - 1 := by
+  have n : s.regs.get .rcx ≠ 0#64 := more
+  simp [compareByte, n, byte_zf, eq, Cpu.setRip]
+  rfl
+
 /-- The canonical TEST and every repeat until fallthrough, including the
 zero-length case. The induction measure is the incoming counter. -/
 theorem compare_finishes (s : Cpu) (live : s.stopped = false) :

@@ -296,6 +296,8 @@ private def parse (xs : List Nat) : Option Op := do
   | [0xfc] => return .flagop .cld
   | [0xfd] => return .flagop .std
   | [0x90] | [0x66, 0x90] => return .nop none
+  -- Only the exact byte comparison; other prefixes and widths stay undecoded.
+  | [0xf3, 0xa6] => return .repstrop .repe .cmps .b
   | 0xe9 :: ys => return .jmp (.rel (← field 4 ys))
   | 0xeb :: ys => return .jmp (.rel (← field 1 ys))
   | 0xe8 :: ys => return .call (.rel (← field 4 ys))
