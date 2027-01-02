@@ -28,7 +28,7 @@ def accepts (g : Graph) (code : Code) (r : Row) (b : Entry) (st : Stmt) : Bool :
     let tracked := st.result.any (sources b).keys.contains
     match scalarCall a with
     | some (op, _) => !tracked || (op.preservesWords && a.args.all (source (sources b)))
-    | none => Memory.importOK g code r b false a &&
+    | none => (memCall a).isNone && Memory.importOK g code r b false a &&
       (!tracked || (a.ret.isSome && (b.targets a).all fun j => (code.lookup j).any returnsWord))
   | _ => checkStmt (sources b) st
 
@@ -187,7 +187,9 @@ private theorem progress {f : Frame} (addr : Resolve) (h : valid g code b (.runn
           cases parse : scalarCall a with
           | none =>
             have marker : (lifetimeMarker a).isSome = true := by
-              simpa [internal, Effect.localCall, parse] using localStep
+              cases bytes : memCall a with
+              | none => simpa [internal, privateMem, Effect.localCall, parse, bytes] using localStep
+              | some _ => simp [accepts, parse, bytes] at ok
             obtain ⟨ptr, found⟩ := Option.isSome_iff_exists.mp marker
             obtain ⟨_, -, rfl⟩ := applyInstr_lifetime found parse step
             exact clean
@@ -209,7 +211,7 @@ private theorem progress {f : Frame} (addr : Resolve) (h : valid g code b (.runn
     case call =>
       simp only
       split
-      · exact ⟨by simp, fun ne => (ne _ rfl).elim⟩
+      · split <;> exact ⟨by simp, fun ne => (ne _ rfl).elim⟩
       · exact bad _
     case load ty ptr align _ =>
       simp only

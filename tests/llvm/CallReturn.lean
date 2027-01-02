@@ -19,7 +19,7 @@ theorem guarded_selector : VerifiedReturning guarded false :=
 example {p : Platform} {d : DeviceSpec} {c : CpuId} (s : Hardware.System p d) (rt : Rt)
     (pc : (s.cpus c).control = .running ⟨guarded, guarded.blocks.head (by decide), rt⟩) :
     CallReturn c s .tau (setControl s c (resume ⟨guarded, guarded.blocks.head (by decide), rt⟩ [] rt)) :=
-  .resume s s _ (some "r") _ [] rt pc rfl (by decide +kernel) (fun _ _ => rfl)
+  .resume s s _ (some "r") _ [] rt pc rfl (by decide +kernel) (fun _ _ => rfl) rfl
 
 /-- A branch on the returned value has no definedness argument. -/
 def unguarded : Fn :=

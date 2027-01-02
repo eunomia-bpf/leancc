@@ -62,7 +62,7 @@ def stmtOK (g : Graph) (code : Code) (r : Row) (b : Entry) (st : Stmt) : Bool :=
   | .call a =>
     let js := b.targets a
     let compatible := r.sites.any fun site => ReadOnly.matchesSite js site && checkSite g r site
-    localCall a || ((!js.isEmpty && compatible) &&
+    localCall a || ((memCall a).isNone && (!js.isEmpty && compatible) &&
       js.all fun j => (g.lookup j).any fun dest => decide (dest.rank < r.rank) &&
         (code.lookup j).any fun callee => match a.callee with
           | .fn name => callee.fn.name == name && js.length == 1
@@ -341,7 +341,7 @@ reachable non-scalar call, every symbolic choice can actually enter its
 implementation, with arbitrary arguments and a saved continuation. -/
 def Dispatch (code : Code) (c : CpuId) (s : State p d) : Prop :=
   ∀ (f : Frame) name a rest, (s.cpus c).control = .running f →
-    f.block.body = ⟨name, .call a⟩ :: rest → localCall a = false →
+    f.block.body = ⟨name, .call a⟩ :: rest → localCall a = false → memCall a = none →
     let js := ReadOnly.choices code.image (s.cpus c).arch.2.current a
     js ≠ [] ∧ ∀ j ∈ js, ∃ b, code.lookup j = some b ∧ b.limit ≤ reserve code js ∧
       ∀ args rt after, ∃ x, enter b.fn args rt = some x ∧
@@ -350,13 +350,13 @@ def Dispatch (code : Code) (c : CpuId) (s : State p d) : Prop :=
 
 private theorem dispatch (ok : checkPart g code code = true)
     (h : holdsAt g code c s) : Dispatch code c s := by
-  intro f name a rest pc call ext js
+  intro f name a rest pc call ext ordinary js
   have cur := h.1
   rw [pc] at cur
   obtain ⟨b, r, found, _, _, _, here⟩ := cur
   have eq : js = b.targets a := by simp [js, ReadOnly.choices, Code.lookup_image, found]
   simp only [blockOK, call, List.all_cons, Bool.and_eq_true, stmtOK, ext, Bool.false_or] at here
-  obtain ⟨⟨nonempty, _⟩, all⟩ := here.2.1
+  obtain ⟨⟨_, nonempty, _⟩, all⟩ := here.2.1
   refine ⟨by simpa [eq] using nonempty, fun j target => ?_⟩
   have hit := List.all_eq_true.mp all j (eq ▸ target)
   simp only [Option.any_eq_true, Bool.and_eq_true] at hit
@@ -364,7 +364,7 @@ private theorem dispatch (ok : checkPart g code code = true)
   refine ⟨dest, lookup, reserve_le target lookup, fun args rt after => ?_⟩
   obtain ⟨x, _, entry, _⟩ := start ok lookup lookup args rt
   exact ⟨x, entry, .invoke (b := dest.toBody) after pc call ext target
-    (by simp [Code.lookup_image, lookup]) entry⟩
+    (by simp [Code.lookup_image, lookup]) entry ordinary⟩
 
 def contract (code : Code) (p : Platform) (d : DeviceSpec) (bind : Hardware.Binding)
     (c : CpuId) (limit : Nat) : Contract (DMA.platform (platform (stacked p)) d) where

@@ -540,6 +540,8 @@ run_meta do
     ``Solver.Core.semantic_certificate_compose,
     ``Solver.Machine.DMA.control_frame,
     ``Klean.Llvm.Effect.runFn_of_frame,
+    ``Klean.Llvm.Effect.next_mem,
+    ``Klean.Llvm.Effect.mem_frame,
     ``Klean.Llvm.Mem.cell_splice,
     ``Klean.Llvm.Mem.cell_fill,
     ``Klean.Llvm.Mem.cell_copy,

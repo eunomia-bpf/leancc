@@ -58,12 +58,14 @@ structure Resolved (program : ReadOnly.Image) (g : Graph) (caller : Nat)
     (call : Call) (k j : Nat) : Prop where
   selected : (ReadOnly.choices program caller call)[k]? = some j
   external : Effect.localCall call = false
+  ordinary : memCall call = none
   callee : ∃ b target, program.lookup j = some b ∧ g.lookup j = some target ∧
     .write ∉ target.effects
 
 theorem resolve {prior : X86.Mem} {entry pc : Nat} {r : Solver.CallGraph.Row} {name}
     (graph : check g = true) (row : g.lookup caller = some r) (quiet : .write ∉ r.effects)
     (external : Effect.localCall call = false)
+    (ordinary : memCall call = none)
     (site : ReadOnly.accepts program caller r ⟨name, .call call⟩ = true)
     (receipts : ∀ r ∈ rows, Receipt file img r)
     (ordered : matchesImport program caller call slot rows = true)
@@ -72,7 +74,7 @@ theorem resolve {prior : X86.Mem} {entry pc : Nat} {r : Solver.CallGraph.Row} {n
     (reach : Reachable M init u) {k : Nat} (lt : k < rows.length) :
     Resolved program g caller call k ((pointer (slot k)).load u.memory 0) := by
   have hit := loadAt receipts ordered loaded stableRun reach lt
-  exact ⟨hit, external, (ReadOnly.resolveCall graph row quiet external site).2 _
+  exact ⟨hit, external, ordinary, (ReadOnly.resolveCall graph row quiet external site).2 _
     (List.mem_of_getElem? hit)⟩
 
 /-- The loaded address enables an SSA invocation with the caller continuation
@@ -94,7 +96,7 @@ theorem Resolved.invoke {k j : Nat} (resolved : Resolved program g caller call k
   refine ⟨x, ?_, sat⟩
   rw [← current]
   exact .invoke after pc next resolved.external (current.symm ▸ List.mem_of_getElem? resolved.selected)
-    found entry
+    found entry resolved.ordinary
 
 open Klean.Llvm.Effect (enter)
 open Budget (Code total reserve counted)
@@ -132,11 +134,12 @@ theorem budgetAt {prior : X86.Mem} {entry pc : Nat} {code : Code}
     (here : (s.cpus c).control = .running f)
     (next : f.block.body = ⟨name, .call call⟩ :: rest)
     (external : Effect.localCall call = false)
+    (ordinary : memCall call = none)
     (args : List Word) (rt after : Rt) :
     Budgeted code bind c s f rest call ((pointer (slot k)).load u.memory 0) args rt after := by
   let j := (pointer (slot k)).load u.memory 0
   have hit := loadAt receipts ordered loaded stableRun reach lt
-  have dispatch := (sat.reachPost s run).2.1 f name call rest here next external
+  have dispatch := (sat.reachPost s run).2.1 f name call rest here next external ordinary
   obtain ⟨b, found, le, invoke⟩ := dispatch.2 j (List.mem_of_getElem? hit)
   obtain ⟨x, entered, push⟩ := invoke args rt after
   let stk := (s.cpus c).arch.2

@@ -154,7 +154,7 @@ private theorem resolvedAt {p : Platform} (s : State p) (i : CpuId) (prior : X86
   have land := (((receipt hit).2 prior).2.2.2 p s i).1
   exact LinkedDispatch.resolve (slot := slot) (prior := prior) (name := none)
     (r := ⟨0, 1, 0, [], [.known 0 table], []⟩) (by decide +kernel) rfl (by decide)
-    rfl (by decide +kernel) receipts (by decide +kernel) rfl land.1 reach lt
+    rfl rfl (by decide +kernel) receipts (by decide +kernel) rfl land.1 reach lt
 
 -- The loaded address becomes the active SSA callee, with a separate
 -- fresh-stack contract for that same entry and control state.
@@ -221,7 +221,7 @@ example {p : Platform} (s : State p) (i : CpuId) (prior : X86.Mem) {u : State p}
     (LinkedDispatch.loadAt (prior := prior) receipts ordered rfl land.1 reach lt)).symm
   have budget := LinkedDispatch.budgetAt (prior := prior) (s := root) (slot := slot)
     (call := call) (name := none) (rest := []) receipts (by rw [current]; exact ordered)
-    rfl land.1 reach lt verified contract (.refl _) here rfl rfl [] rt after
+    rfl land.1 reach lt verified contract (.refl _) here rfl rfl rfl [] rt after
   obtain ⟨b, y, found, _, _, _, count, _, bound⟩ := budget
   have limit : Budget.total (bounded 5) i root = 5 := contract.initPre
   change (bounded 5).lookup (read u 2) = some b at found

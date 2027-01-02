@@ -70,7 +70,7 @@ def scan (goal : Goal) (g : Graph) (code : Code) (r : Row) (b : Entry) (term : T
       scan goal g code r b term true rest
     | .call a =>
       if Effect.localCall a then scan goal g code r b term late rest
-      else accepts g code r b late a &&
+      else (memCall a).isNone && accepts g code r b late a &&
         scan goal g code r b term (late || changes code (b.targets a)) rest
     | .extram .. => false
     | _ => scan goal g code r b term late rest
@@ -156,9 +156,13 @@ private theorem progress {f : Frame} (addr : Resolve) (ok : valid goal g code b 
       split
       · cases i <;> simp only [scan, Bool.and_eq_true] at suffix
         case call =>
-          rename_i a _
-          rw [ite_eq_left (show Effect.localCall a = true from localStep)] at suffix
-          exact cont suffix after _
+          cases known : Effect.localCall ‹Call› with
+          | true =>
+            rw [ite_eq_left known] at suffix
+            exact cont suffix after _
+          | false =>
+            cases bytes : memCall ‹Call› <;>
+              simp [internal, privateMem, known, bytes] at localStep suffix
         all_goals first
           | contradiction
           | exact cont suffix after _
@@ -169,7 +173,7 @@ private theorem progress {f : Frame} (addr : Resolve) (ok : valid goal g code b 
     case call a =>
       simp only
       split
-      · trivial
+      · split <;> trivial
       · exact bad _
     case load =>
       simp only [scan, Bool.and_eq_true] at suffix
@@ -329,7 +333,7 @@ private theorem transfer (ok : checkPart goal g code code = true)
     rw [Code.lookup_image, Option.map_eq_some_iff] at callee
     obtain ⟨dest, hit, rfl⟩ := callee
     simp only [call, scan, ext, Bool.false_eq_true, ↓reduceIte, Bool.and_eq_true] at here
-    have allowed := here.1
+    have allowed := here.1.2
     simp only [accepts, importOK, Bool.and_eq_true] at allowed
     obtain ⟨empty, ⟨_, _⟩, every⟩ := allowed
     have slot := List.all_eq_true.mp every _ target

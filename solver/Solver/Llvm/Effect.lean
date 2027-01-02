@@ -40,10 +40,21 @@ def privatePtr (r : Rt) (ptr : Val) : Bool :=
 /-- A call that runs in place: a scalar intrinsic or a lifetime marker. -/
 def localCall (c : Call) : Bool := (scalarCall c).isSome || (lifetimeMarker c).isSome
 
+/-- A memory intrinsic whose pointer operands all name private blocks. The
+byte semantics keeps each range inside the block of its pointer. -/
+def privateMem (r : Rt) (c : Call) : Bool :=
+  match memCall c, c.args with
+  | some n, [dst, src, _, volatile] =>
+    match MemIntrinsic.parse n with
+    | some (.set, _) => privatePtr r dst && evalVal r 1 volatile == some 0
+    | some (_, _) => privatePtr r dst && privatePtr r src && evalVal r 1 volatile == some 0
+    | none => false
+  | _, _ => false
+
 def internal (r : Rt) : Instr → Bool
   | .load (.i _) ptr _ | .store (.i _) ptr _ _ => privatePtr r ptr
   | .load .. | .store .. => false
-  | .call c => localCall c
+  | .call c => localCall c || privateMem r c
   | _ => true
 
 def access {α : Type} (resolve : Rt → Word → Nat → Option α) (r : Rt) (ty : Ty) (ptr : Val) :
@@ -59,8 +70,8 @@ def localTerm : Term → Bool
   | _ => true
 
 /-- Private accesses share the scalar interpreter, including bounds,
-initialization and per-byte poison. Shared memory and external calls suspend for
-a response. A poison payload still requires a valid address. -/
+initialization and per-byte poison. Memory intrinsics on private blocks run the
+same way. Shared memory and external calls suspend for a response. A poison payload still requires a valid address. -/
 def next (resolve : Resolve) (f : Frame) : Outcome :=
   let r := f.rt
   match f.block.body with
@@ -103,7 +114,14 @@ def next (resolve : Resolve) (f : Frame) : Outcome :=
         | _, _ => fault "invalid store"
       | .call c =>
         match c.callee with
-        | .fn n => .vis (.call n) (reply c.ret)
+        | .fn n =>
+          if (memCall c).isSome then
+            -- A response carries no copied bytes, so resuming with the
+            -- original state would report success without writing.
+            .vis (.call n) (fun
+              | .faulted why => .faulted why
+              | _ => .faulted "unsupported memory intrinsic response")
+          else .vis (.call n) (reply c.ret)
         | _ => fault "unsupported call target"
       | _ => fault "invalid effect"
 
@@ -181,6 +199,73 @@ theorem next_scalar {f : Frame} {name : Option String} {c : Call} {rest : List S
     (result : op.eval w args = some v) :
     next resolve f = .tau (resume f rest (f.rt.bindResult name v)) := by
   simp [next, internal, localCall, body, known, applyInstr, inputs, result]
+
+/-- A private memory intrinsic is one local step. It faults without a
+response when the byte semantics has no result, such as past a block end. -/
+theorem next_mem {f : Frame} {name : Option String} {c : Call} {rest : List Stmt}
+    (resolve : Resolve) (body : f.block.body = ⟨name, .call c⟩ :: rest)
+    (owned : privateMem f.rt c = true) :
+    next resolve f = match applyInstr f.rt name (.call c) with
+      | some t => .tau (resume f rest t)
+      | none => fault "invalid instruction" := by
+  simp only [next, body, internal, owned, Bool.or_true, ↓reduceIte]
+
+/-- A memory intrinsic call is void and changes only memory. -/
+theorem applyInstr_mem {r t : Rt} {name : Option String} {c : Call} {n : String}
+    (bytes : memCall c = some n) (scalar : scalarCall c = none)
+    (step : applyInstr r name (.call c) = some t) :
+    c.ret = none ∧ ∃ mem, applyMem r n c.args = some mem ∧ t = { r with mem } := by
+  have callee : c.callee = .fn n := by
+    unfold memCall at bytes
+    split at bytes
+    next m eq =>
+      split at bytes
+      · cases bytes; exact eq
+      · contradiction
+    · contradiction
+  simp [applyInstr, scalar, callee, bytes, lifetimeMarker_of_memCall bytes,
+    Option.bind_eq_some_iff] at step
+  obtain ⟨_, ⟨_, void⟩, mem, write, rfl⟩ := step
+  refine ⟨?_, mem, write, rfl⟩
+  cases ret : c.ret <;> simp [ret, guard, failure] at void ⊢
+
+/-- A local memory intrinsic cannot change a byte, initialization bit or
+poison mark outside the private blocks, so other agents see none of it. -/
+theorem mem_frame {r t : Rt} {name : Option String} {c : Call}
+    (owned : privateMem r c = true) (step : applyInstr r name (.call c) = some t)
+    {b : Nat} (shared : b ∉ r.privateBlocks) (i : Nat) : t.mem.cell b i = r.mem.cell b i := by
+  cases scalar : scalarCall c with
+  | some op =>
+    simp [applyInstr, scalar, Option.bind_eq_some_iff] at step
+    obtain ⟨_, _, _, _, rfl⟩ := step
+    cases name <;> rfl
+  | none =>
+    unfold privateMem at owned
+    split at owned <;> try contradiction
+    rename_i n dst src len volatile bytes args
+    obtain ⟨_, mem, write, rfl⟩ := applyInstr_mem bytes scalar step
+    change mem.cell b i = r.mem.cell b i
+    simp only [applyMem, args, Option.bind_eq_bind, Option.bind_eq_some_iff] at write
+    obtain ⟨⟨op, w⟩, parsed, _, _, d, dest, count, _, _, _, _, _, write⟩ := write
+    have target : privatePtr r dst = true := by
+      rw [parsed] at owned
+      cases op <;> simp_all
+    have apart : b ≠ blockOf d := by
+      simp only [privatePtr, dest, Bool.and_eq_true, List.contains_iff_mem] at target
+      exact fun h => shared (h ▸ target.2)
+    cases op <;> dsimp only at write <;> simp only [Option.bind_eq_some_iff] at write
+    case set =>
+      obtain ⟨v, _, write⟩ := write
+      split at write
+      · cases write; rfl
+      · rw [Mem.cell_fill write]; simp [apart]
+    all_goals
+      obtain ⟨s, _, write⟩ := write
+      split at write
+      · cases write; rfl
+      · simp only [Option.bind_eq_some_iff] at write
+        obtain ⟨_, _, write⟩ := write
+        rw [Mem.cell_copy write]; simp [apart]
 
 /-- The checked operation is one local step, even when its flag is set.
 The branch on that flag and subsequent bus accesses remain separate steps. -/

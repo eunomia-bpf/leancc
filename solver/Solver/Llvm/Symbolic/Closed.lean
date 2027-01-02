@@ -195,7 +195,7 @@ def step (a : Abs) (s : Stmt) : Option Abs :=
       match lifetimeMarker c with
       | some ptr => if operand a.regs 64 ptr && c.ret.isNone then some a else none
       | none =>
-        match (env n).filter (fun _ => (lifetimeMarker c).isNone) with
+        match (env n).filter (fun _ => (lifetimeMarker c).isNone && (memCall c).isNone) with
         | none => none
         | some g =>
           if arguments a.regs g.params c.args && ((c.ret.getD .void).bits == g.ret.bits) then
@@ -944,10 +944,11 @@ theorem step_sound (provides : Provides env prog calls) {a out : Abs} {s : Stmt}
             simp only [Bool.and_eq_true, beq_iff_eq] at h
             obtain ⟨passed, width⟩ := h
             obtain ⟨found, plain⟩ := Option.filter_eq_some_iff.mp found
-            simp only [Option.isNone_iff_eq_none] at plain
+            simp only [Bool.and_eq_true, Option.isNone_iff_eq_none] at plain
+            obtain ⟨plain, bytes⟩ := plain
             obtain ⟨linked, use⟩ := provides n g found
             obtain ⟨length, xs, values, fits⟩ := arguments_sound holds.regs passed
-            have direct : site s.body = some (n, c) := by simp [site, kind, target, localCall, intrinsic, plain]
+            have direct : site s.body = some (n, c) := by simp [site, kind, target, localCall, intrinsic, plain, bytes]
             simp only [Body, direct]
             refine ⟨g, xs, linked, by simp [argWords, length, values], width,
               use xs _ fits fun v ⟨x, word, small⟩ => ?_⟩

@@ -87,6 +87,7 @@ theorem safe_next {f : Frame} (r : Resolve)
       cases ins : st.body <;> simp [writesNothing, internal, ins] at clean ext
       all_goals dsimp only
       all_goals split
+      all_goals try split
       all_goals first
         | exact ⟨trivial, fun _ => trivial⟩
         | (refine ⟨trivial, ?_⟩

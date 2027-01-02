@@ -584,12 +584,12 @@ def replay_readers(programs, use_layout=False):
                 count += 1
             for _, dst, call in uses:
                 code += (f"theorem cert_{count} : {site} {goal} ({dst}) {call} :=\n"
-                         f"  {invoke} checked_{i} rfl rfl rfl (by decide +kernel)\n")
+                         f"  {invoke} checked_{i} rfl rfl rfl rfl (by decide +kernel)\n")
                 count += 1
                 if closed:
                     code += (f"theorem cert_{count} : FieldCallWith ({ns}.Written plan{i}) "
                              f"{goal} ({dst}) {call} :=\n"
-                             f"  fieldCallWith {cert}.1 rfl rfl rfl (by decide +kernel)\n")
+                             f"  fieldCallWith {cert}.1 rfl rfl rfl rfl (by decide +kernel)\n")
                     count += 1
             record = dict(plan, sites=[info for info, _, _ in uses])
             record.pop("forwarded", None)

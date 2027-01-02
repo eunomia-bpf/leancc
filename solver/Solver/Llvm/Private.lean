@@ -430,7 +430,7 @@ theorem applyMem_wf {r : Rt} {name args mem} (wf : r.mem.Wf)
   split at run
   case h_2 => contradiction
   simp only [Option.bind_eq_some_iff] at run
-  obtain ⟨_, -, d, -, n, -, _, -, run⟩ := run
+  obtain ⟨_, -, d, -, n, -, _, -, _, -, run⟩ := run
   cases op <;> dsimp only at run <;> simp only [Option.bind_eq_some_iff] at run
   case set =>
     obtain ⟨v, -, run⟩ := run
@@ -444,29 +444,6 @@ theorem applyMem_wf {r : Rt} {name args mem} (wf : r.mem.Wf)
     · simp only [Option.bind_eq_some_iff] at run
       obtain ⟨_, -, run⟩ := run
       exact Mem.copy_wf wf run
-
-/-- No memory intrinsic is also a lifetime marker. -/
-private theorem lifetimeMarker_of_memCall {c : Call} {n} (h : memCall c = some n) :
-    lifetimeMarker c = none := by
-  cases callee : c.callee with
-  | fn m =>
-    have mem : "llvm.mem".toList.isPrefixOf m.toList = true := by
-      cases test : isMemName m with
-      | false => simp [memCall, callee, test] at h
-      | true => exact test
-    have other : ∀ p : List Char, p.isPrefixOf m.toList = true → "llvm.mem".toList.length ≤ p.length →
-        "llvm.mem".toList.isPrefixOf p = true := fun p hp len =>
-      List.isPrefixOf_iff_prefix.mpr (List.prefix_of_prefix_length_le
-        (List.isPrefixOf_iff_prefix.mp mem) (List.isPrefixOf_iff_prefix.mp hp) len)
-    simp only [lifetimeMarker, callee]
-    split
-    case isFalse => rfl
-    case isTrue marker =>
-      rcases Bool.or_eq_true_iff.mp marker with start | stop
-      · exact absurd (other _ start (by decide)) (by decide)
-      · exact absurd (other _ stop (by decide)) (by decide)
-  | asm text args => simp [memCall, callee] at h
-  | indirect target => simp [memCall, callee] at h
 
 /-- Every instruction keeps memory well formed and never reissues a block. -/
 theorem applyInstr_wf {r t : Rt} {name i} (wf : r.mem.Wf) (h : applyInstr r name i = some t) :
@@ -554,8 +531,8 @@ theorem applyInstr_wf {r t : Rt} {name i} (wf : r.mem.Wf) (h : applyInstr r name
       | split
     all_goals first
       | exact Or.inl rfl
-      | exact Or.inr ⟨_, rfl⟩
       | exact Or.inl (bound _ _)
+      | exact Or.inr ⟨_, rfl⟩
 
 /-- A block body preserves the same invariant, whatever its length. -/
 theorem runBlock_wf {r t : Rt} {blk term} (wf : r.mem.Wf) (h : runBlock r blk = some (t, term)) :

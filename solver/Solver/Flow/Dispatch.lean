@@ -53,7 +53,7 @@ private theorem shift_total {op : BinOp} {fl : Flags} {m x y : Nat} {b : Val} {r
 
 /-- A call that only a callee can resume. Intrinsics and assembly are effects
 of the caller, so no callee contract covers their results. -/
-def answered (a : Call) : Bool := !localCall a && SSA.external a
+def answered (a : Call) : Bool := !localCall a && (memCall a).isNone && SSA.external a
 
 def produces (xs : Names) (reads : Bool) (i : Instr) (results : Bool := false) : Bool :=
   match i with
@@ -234,8 +234,12 @@ private theorem result {i : Instr} {n : String}
   case call a =>
     cases sc : scalarCall a with
     | none =>
-      have marker : (lifetimeMarker a).isSome = true := by simpa [internal, localCall, sc] using inside
-      simp [sc, answered, localCall, marker] at ok
+      cases bytes : memCall a with
+      | none =>
+        have marker : (lifetimeMarker a).isSome = true := by
+          simpa [internal, privateMem, localCall, sc, bytes] using inside
+        simp [sc, answered, localCall, marker] at ok
+      | some _ => simp [sc, answered, bytes] at ok
     | some _ => exact scalarResult (reads := reads) h (by simpa [produces, sc] using ok) step
   case binop op fl w a b =>
     let m := if w == 0 then 32 else w
@@ -628,7 +632,8 @@ private theorem next_ok {f : Frame} (resolve : Resolve)
       case call a =>
         dsimp only
         cases a.callee <;> try exact failed _
-        exact fun ordinary => absurd rfl (ordinary _)
+        dsimp only
+        split <;> exact fun ordinary => absurd rfl (ordinary _)
 
 private theorem boundParam (ps : List (String × Ty)) (args : List Word)
     (len : ps.length = args.length) {n : String} (mem : n ∈ ps.map Prod.fst) :
@@ -732,7 +737,9 @@ private theorem frame {s u : Hardware.System p d} {l : Label}
           simp only [answered, Bool.and_eq_true, Bool.not_eq_true'] at ext
           unfold next at move
           rw [body] at move
-          simp only [internal, ext.1, Bool.false_eq_true, ↓reduceIte] at move
+          have bytes : memCall a = none := Option.isNone_iff_eq_none.mp ext.1.2
+          simp only [internal, privateMem, ext.1.1, bytes, Bool.or_false, Bool.false_eq_true,
+            ↓reduceIte, Option.isSome_none] at move
           split at move <;> cases move
         intro load
         simp only [setControl, ↓reduceIte] at load ⊢
@@ -827,7 +834,9 @@ call. The callee may leave memory, devices and other processors in any state
 and may return any value. It cannot rebind the SSA registers of its caller. -/
 
 /-- The selected CPU resumes after a call. `u` is the unconstrained state left
-by the callee, and `t` agrees with the caller away from the result register. -/
+by the callee, and `t` agrees with the caller away from the result register.
+A memory intrinsic has no callee to return from: a private one runs locally and
+a shared one stops. -/
 inductive CallReturn (c : CpuId) :
     Hardware.System p d → Label → Hardware.System p d → Prop where
   | resume (s u : Hardware.System p d) (f : Frame) (name : Option String) (a : Call)
@@ -835,7 +844,8 @@ inductive CallReturn (c : CpuId) :
       (pc : (s.cpus c).control = .running f)
       (body : f.block.body = ⟨name, .call a⟩ :: rest)
       (external : localCall a = false)
-      (keeps : ∀ m, name ≠ some m → t.get m = f.rt.get m) :
+      (keeps : ∀ m, name ≠ some m → t.get m = f.rt.get m)
+      (ordinary : memCall a = none) :
       CallReturn c s .tau (setControl u c (Effect.resume f rest t))
 
 def returning (p : Platform) (d : DeviceSpec) (b : Hardware.Binding) (c : CpuId) :
@@ -998,10 +1008,10 @@ theorem answering_answers (init : Hardware.System p d) :
 theorem answering_returns {s : Hardware.System p d} {f : Frame} {name : Option String}
     {a : Call} {rest : List Stmt} (pc : (s.cpus c).control = .running f)
     (body : f.block.body = ⟨name, .call a⟩ :: rest)
-    (external : localCall a = false) :
+    (external : localCall a = false) (ordinary : memCall a = none) :
     ∃ u, (answering p d b c).step s .tau u := by
   refine ⟨setControl s c (Effect.resume f rest (f.rt.bindResult name (.word 0))),
-    .inr (.resume s s f name a rest _ pc body external ?_), ?_⟩
+    .inr (.resume s s f name a rest _ pc body external ?_ ordinary), ?_⟩
   · intro m ne
     cases name with
     | none => rfl

@@ -16,7 +16,7 @@ private def call : Klean.Llvm.Call :=
 
 example : ReaderPath [] plan (fn body) := reader (by decide +kernel)
 example : Invokes [] plan (fn body) (some "out") call :=
-  invoke (by decide +kernel) rfl rfl rfl (by decide +kernel)
+  invoke (by decide +kernel) rfl rfl rfl rfl (by decide +kernel)
 
 /- Store a field, then copy its bytes into a separate range. -/
 private def start : Rt :=
@@ -38,7 +38,7 @@ example : ∃ depth, Call.Body prog (Call.linked prog (fun _ _ => caller) (depth
     caller [⟨some "out", .call call⟩, ⟨some "after", .load (.i 16) (.reg "src") 1⟩]
     (fun t => t.get "after" = some (.word 513) ∧ t.mem.loadLE 1 5 2 = some 513) := by
   have use : Invokes [] plan (fn body) (some "out") call :=
-    invoke (by decide +kernel) rfl rfl rfl (by decide +kernel)
+    invoke (by decide +kernel) rfl rfl rfl rfl (by decide +kernel)
   refine use prog (fun _ _ => caller) caller [ptrOf 1 1] (ptrOf 1 1)
     (by intro n g h; contradiction) rfl rfl rfl ?_ ⟨rfl, by decide +kernel, rfl⟩ _ _ ?_
   · refine ⟨by decide +kernel, ?_⟩
@@ -194,7 +194,7 @@ example : ∃ depth, Call.Body link (Call.linked link (fun _ _ => seeded) (depth
         ∃ u, Call.receive { seeded with mem := t.mem } (some "v") actual.ret v = some u ∧
           u.mem.loadLE 1 3 2 = some 513) := by
   have use : FieldCall [] layout good (some "v") actual :=
-    fieldCall (by decide +kernel) rfl rfl rfl (by decide +kernel)
+    fieldCall (by decide +kernel) rfl rfl rfl rfl (by decide +kernel)
   obtain ⟨depth, run⟩ := use link (fun _ _ => seeded) seeded [ptrOf 1 1] bases
     (by intro n g h; contradiction) rfl rfl rfl input bound
   obtain ⟨saved, updated⟩ := run [] (fun t => t.mem.loadLE 1 3 2 = some 513)
@@ -211,7 +211,7 @@ example : ∃ depth, Call.Wp link (Call.linked link (fun _ _ => seeded) depth)
         (u.mem.loadLE 1 5 2).isSome = true ∧ u.mem.hasPoison 1 5 2 = false) := by
   have cert : ClosedForProperty [] layout good := closeWhole (by decide +kernel)
   have use : FieldCallWith (Reader.Fields.Written layout) [] layout good (some "v") actual :=
-    fieldCallWith cert.1 rfl rfl rfl (by decide +kernel)
+    fieldCallWith cert.1 rfl rfl rfl rfl (by decide +kernel)
   obtain ⟨depth, run⟩ := use link (fun _ _ => seeded) seeded [ptrOf 1 1] bases
     (by intro n g h; contradiction) rfl rfl rfl input bound
   refine ⟨depth, (run [] (fun u =>

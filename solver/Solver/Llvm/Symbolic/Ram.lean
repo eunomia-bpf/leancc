@@ -35,7 +35,7 @@ private theorem store_fits {resolve : Resolve} {f : Frame} {pa w x k}
       split at req
       · split at req <;> simp [fault] at req
       cases inst <;> simp [fault] at req
-      all_goals try split at req <;> simp at req
+      all_goals try (split at req <;> (try split at req) <;> simp at req)
       rename_i ty ptr val align _ _ _ addr n y haddr hval
       cases ty <;> simp [supported, eq] at ok
       rename_i bits _

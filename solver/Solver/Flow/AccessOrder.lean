@@ -98,10 +98,11 @@ theorem progress {f : Frame} (addr : Resolve) (ok : Inv returns m late (.running
       simp only [scan, Bool.and_eq_true] at suffix
       simp only
       split
-      · intro res
-        cases res <;> simp only
-        all_goals repeat' split
-        all_goals first | trivial | exact cont suffix.2 after _
+      · split <;>
+        · intro res
+          cases res <;> simp only
+          all_goals repeat' split
+          all_goals first | trivial | exact cont suffix.2 after _
       · exact faultSafe _
     case load =>
       simp only [scan, Bool.and_eq_true, Bool.not_eq_true'] at suffix

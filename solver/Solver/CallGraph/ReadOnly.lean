@@ -42,7 +42,7 @@ def matchesSite (js : List Nat) : Site → Bool
 def accepts (img : Image) (i : Nat) (r : Row) (st : Stmt) : Bool :=
   match st.body with
   | .call a =>
-    localCall a ||
+    localCall a || (memCall a).isNone &&
     let js := choices img i a
     r.sites.any (matchesSite js) && js.all fun j =>
       (img.lookup j).any fun b => match a.callee with
@@ -93,7 +93,7 @@ theorem resolveCall (graph : check g = true) (row : g.lookup i = some r)
     choices img i a ≠ [] ∧ ∀ j ∈ choices img i a,
       ∃ b target, img.lookup j = some b ∧ g.lookup j = some target ∧ .write ∉ target.effects := by
   simp only [accepts, external, Bool.false_or] at site
-  obtain ⟨existsSite, bodies⟩ := Bool.and_eq_true_iff.mp site
+  obtain ⟨existsSite, bodies⟩ := Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp site).2
   obtain ⟨s, mem, eq⟩ := List.any_eq_true.mp existsSite
   cases s with
   | unknown => contradiction
@@ -138,7 +138,8 @@ inductive Transfer (img : Image) (c : CpuId) : State p d → Label → State p d
       (call : f.block.body = ⟨name, .call a⟩ :: rest)
       (external : localCall a = false)
       (target : j ∈ choices img (s.cpus c).arch.2.current a)
-      (found : img.lookup j = some b) (entry : enter b.fn args rt = some x) :
+      (found : img.lookup j = some b) (entry : enter b.fn args rt = some x)
+      (ordinary : memCall a = none) :
       Transfer img c s .tau (switch s c ⟨j, ((s.cpus c).arch.2.current, resume f rest after) ::
         (s.cpus c).arch.2.saved⟩ x)
   | pop {s : State p d} {v i x tail} (pc : (s.cpus c).control = .halted v)
@@ -148,7 +149,8 @@ inductive Transfer (img : Image) (c : CpuId) : State p d → Label → State p d
       (pc : (s.cpus c).control = .running f)
       (call : f.block.body = ⟨name, .call a⟩ :: rest)
       (external : localCall a = false)
-      (missing : choices img (s.cpus c).arch.2.current a = []) :
+      (missing : choices img (s.cpus c).arch.2.current a = [])
+      (ordinary : memCall a = none) :
       Transfer img c s l t
 
 def machine (img : Image) (p : Platform) (d : DeviceSpec) (bind : Hardware.Binding) (c : CpuId) :
@@ -225,9 +227,11 @@ theorem safe_next {f : Frame} (addr : Resolve) (quietA : Quiet A) (ok : valid g 
       all_goals
         dsimp only
         split
-        · refine ⟨trivial, ?_⟩
-          intro res
-          cases res <;> dsimp only <;> repeat' first | exact tail _ | trivial | split
+        · split
+          all_goals
+            refine ⟨trivial, ?_⟩
+            intro res
+            cases res <;> dsimp only <;> repeat' first | exact tail _ | trivial | split
         all_goals exact ⟨trivial, fun _ => trivial⟩
 
 /-- No memory change and no write label. -/

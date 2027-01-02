@@ -362,14 +362,15 @@ private theorem safeNext {f : Frame} (inv : Inv ns (.running f)) (resolve : Reso
         simpa [produces] using (Bool.and_eq_true_iff.mp ok).1
       simp only
       split
-      · refine ⟨by simp, ?_⟩
-        intro res _
-        cases res <;> simp only
-        all_goals repeat' split
-        all_goals first
-          | trivial
-          | exact cont h
-          | exact cont (bindClean h (by simp [fresh]))
+      · split <;>
+        · refine ⟨by simp, ?_⟩
+          intro res _
+          cases res <;> simp only
+          all_goals repeat' split
+          all_goals first
+            | trivial
+            | exact cont h
+            | exact cont (bindClean h (by simp [fresh]))
       · apply safeFault
     case load =>
       simp only

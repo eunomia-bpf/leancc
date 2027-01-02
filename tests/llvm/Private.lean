@@ -1,4 +1,6 @@
+import Solver.Llvm.Effect
 import Solver.Llvm.Private
+import Solver.Flow.Dispatch
 
 /-! Private array updates whose length, indices and stored values are inputs. -/
 open Klean.Llvm
@@ -59,3 +61,100 @@ theorem through_pointers {r s t : Rt} {p q x : Nat} (wf : r.mem.Wf)
       from apart) two, first]
   obtain ⟨_, _, mem', -, rfl⟩ := store_writes addr' two
   rfl
+
+/-! Memory intrinsics in the effect semantics. Blocks 1 and 2 are private and
+block 3 is shared. -/
+section Intrinsics
+open Klean.Llvm.Effect
+
+private def three : Mem := (((Mem.empty.alloc 4).1.alloc 4).1.alloc 4).1
+
+private def owner : Rt :=
+  { mem := three, privateBlocks := [1, 2]
+    regs := [("a", .word (ptrOf 1 0)), ("b", .word (ptrOf 2 0)), ("s", .word (ptrOf 3 0))] }
+
+private def fill (dst : String) (n : Int) : Call :=
+  ⟨.fn "llvm.memset.p0.i64", [.reg dst, .int 8 7, .int 64 n, .int 1 0], none, false⟩
+
+private def copy (dst src : String) : Call :=
+  ⟨.fn "llvm.memcpy.p0.p0.i64", [.reg dst, .reg src, .int 64 4, .int 1 0], none, false⟩
+
+#guard internal owner (.call (fill "a" 4))
+#guard internal owner (.call (copy "b" "a"))
+-- Any shared range keeps the call external.
+#guard !internal owner (.call (fill "s" 4))
+#guard !internal owner (.call (copy "s" "a"))
+#guard !internal owner (.call (copy "a" "s"))
+private def fillVol (dst : String) (n : Int) : Call :=
+  ⟨.fn "llvm.memset.p0.i64", [.reg dst, .int 8 7, .int 64 n, .int 1 1], none, false⟩
+#guard !internal owner (.call (fillVol "a" 4))
+
+/-- A fill followed by a copy runs locally, with no response from outside. -/
+example : (runInternal owner [⟨none, .call (fill "a" 4)⟩, ⟨none, .call (copy "b" "a")⟩]).map
+    (fun t => (t.mem.loadLE 2 0 4, t.mem.loadLE 3 0 4)) =
+    some (some 0x07070707, three.loadLE 3 0 4) := rfl
+
+private def overlap : Rt :=
+  { owner with regs := [("a", .word (ptrOf 1 0)), ("a1", .word (ptrOf 1 1)),
+      ("a2", .word (ptrOf 1 2))] }
+
+private def put (dst : String) (v : Int) : Call :=
+  ⟨.fn "llvm.memset.p0.i64", [.reg dst, .int 8 v, .int 64 2, .int 1 0], none, false⟩
+
+private def move : Call :=
+  ⟨.fn "llvm.memmove.p0.p0.i64", [.reg "a1", .reg "a", .int 64 3, .int 1 0], none, false⟩
+
+/-- An overlapping `memmove` runs locally and copies the bytes held before the
+call: `[1,1,2,2]` becomes `[1,1,1,2]`. -/
+example : (runInternal overlap [⟨none, .call (put "a" 1)⟩, ⟨none, .call (put "a2" 2)⟩,
+    ⟨none, .call move⟩]).map (fun t => t.mem.loadLE 1 0 4) = some (some 0x02010101) := rfl
+
+private def at_ (c : Call) : Frame :=
+  ⟨{ name := "f", params := [], ret := .void, blocks := [] },
+    ⟨"entry", [⟨none, .call c⟩], .ret none⟩, owner⟩
+
+/-- Past the end of a private block the step faults. -/
+example (resolve : Resolve) : next resolve (at_ (fill "a" 5)) = fault "invalid instruction" := rfl
+
+/-- On a shared block the intrinsic stays an external call. -/
+example (resolve : Resolve) :
+    ∃ reply, next resolve (at_ (fill "s" 4)) = .vis (.call "llvm.memset.p0.i64") reply :=
+  ⟨_, rfl⟩
+
+/-- A shared-to-private copy stays external, and its unit reply faults
+instead of resuming with the destination unwritten. -/
+example (resolve : Resolve) :
+    ∃ reply, next resolve (at_ (copy "a" "s")) = .vis (.call "llvm.memcpy.p0.p0.i64") reply
+      ∧ reply .unit = .faulted "unsupported memory intrinsic response" := ⟨_, rfl, rfl⟩
+
+section
+open Solver.Core Solver.Machine Solver.EndToEnd.Dispatch
+
+/-- The returning machine gives a shared-to-private copy no return, so it cannot
+pass the call with the destination unwritten. A normal void callee returns. -/
+example {p : Platform} {d : DeviceSpec}
+    (c : CpuId) (s t : Hardware.System p d)
+    (pc : (s.cpus c).control = .running (at_ (copy "a" "s"))) (l : Label) :
+    ¬ CallReturn c s l t := by
+  intro h
+  cases h with
+  | resume u f name a rest rt here body external keeps ordinary =>
+    rw [pc] at here
+    cases here
+    obtain ⟨st, -⟩ := List.cons.inj body
+    cases st
+    exact absurd ordinary (by decide)
+
+private def callee : Call := ⟨.fn "callee", [], none, false⟩
+
+example {p : Platform} {d : DeviceSpec}
+    {b : Hardware.Binding} (c : CpuId)
+    (s : Hardware.System p d)
+    (pc : (s.cpus c).control = .running (at_ callee)) :
+    ∃ u, (answering p d b c).step s .tau u :=
+  answering_returns (name := none) (a := callee) (rest := [])
+    pc rfl rfl rfl
+
+end
+
+end Intrinsics
