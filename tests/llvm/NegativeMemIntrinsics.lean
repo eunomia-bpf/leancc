@@ -108,6 +108,37 @@ private def move4 (dst src len vol : Val) : Instr :=
 #guard after (move4 (.reg "p1") (.reg "p") (.int 32 2) (.int 1 0)) 1 =
   some [some 1, some 1, some 2, some 4]
 
+-- The `inline` overloads share the byte semantics and the same rejection
+-- discipline: `llvm.memset.inline.p0.i32` fills and
+-- `llvm.memcpy.inline.p0.p0.i64` copies, but a poison volatile flag or an
+-- overrunning length rejects exactly as in the plain form.
+#guard after (.call ⟨.fn "llvm.memset.inline.p0.i32",
+    [(.reg "p"), (.int 8 65), (.int 32 2), (.int 1 0)], none, false⟩) 1 =
+  some [some 65, some 65, some 3, some 4]
+#guard ran (.call ⟨.fn "llvm.memset.inline.p0.i32",
+    [(.reg "p"), (.int 8 65), (.int 32 2), .poison], none, false⟩) = false
+#guard ran (.call ⟨.fn "llvm.memset.inline.p0.i32",
+    [(.reg "p"), (.int 8 65), (.int 32 6), (.int 1 0)], none, false⟩) = false
+#guard after (.call ⟨.fn "llvm.memcpy.inline.p0.p0.i64",
+    [(.reg "q"), (.reg "p"), (.int 64 2), (.int 1 0)], none, false⟩) 2 =
+  some [some 1, some 2, none, none]
+#guard ran (.call ⟨.fn "llvm.memcpy.inline.p0.p0.i64",
+    [(.reg "q"), (.reg "p"), (.int 64 2), .poison], none, false⟩) = false
+-- A poison fill poisons exactly the bytes it writes: writing one byte of
+-- `65` and one poison byte over a clean block leaves the other two clean,
+-- and a later load of the poison byte alone reads poison.
+#guard after (set4 (.reg "p") (.int 8 65) (.int 32 1) (.int 1 0)) 1 =
+  some [some 65, some 2, some 3, some 4]
+#guard after (set4 (.reg "p1") .poison (.int 32 1) (.int 1 0)) 1 =
+  some [some 1, some 0, some 3, some 4]
+#guard (match run (set4 (.reg "p1") .poison (.int 32 1) (.int 1 0)) with
+  | some t => t.mem.hasPoison 1 1 1 && !t.mem.hasPoison 1 0 1 &&
+      !t.mem.hasPoison 1 2 1 && !t.mem.hasPoison 1 3 1
+  | none => false)
+#guard (match run (set4 (.reg "p1") .poison (.int 32 1) (.int 1 0)) with
+  | some t => t.mem.readByte 1 0 == some 1 && t.mem.readByte 1 2 == some 3
+  | none => false)
+
 -- Literal operands must have the overload's types: a length of another width,
 -- a non-`i1` volatile flag, a non-`i8` fill value and an integer in a pointer
 -- slot reject, also at length zero.

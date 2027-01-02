@@ -49,6 +49,18 @@ class NegativeMemIntrinsicChecks(unittest.TestCase):
             "  ret void")), "llvm.memset.p0.i32")
         self.assertIn("Val.poison], ret := some (Ty.i 64)", bad)
 
+    def test_inline_memset_volatile_poison_preserved(self):
+        # The `inline` overload keeps the poison volatile flag verbatim, so
+        # applyMem rejects it exactly as the plain `llvm.memset` form.
+        good = call_line(emit(parse(
+            "  call void @llvm.memset.inline.p0.i32(ptr %p, i8 65, i32 4, i1 false)\n"
+            "  ret void")), "llvm.memset.inline.p0.i32")
+        self.assertIn("(Val.int 1 0)", good)
+        bad = call_line(emit(parse(
+            "  call void @llvm.memset.inline.p0.i32(ptr %p, i8 65, i32 4, i1 poison)\n"
+            "  ret void")), "llvm.memset.inline.p0.i32")
+        self.assertIn("Val.poison], ret := some (Ty.i 64)", bad)
+
     def test_memset_three_arguments_preserved(self):
         # A three-argument memset keeps exactly three arguments, so the
         # arity destructuring rejects it; padding would accept it.
