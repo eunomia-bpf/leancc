@@ -77,3 +77,79 @@ example : Correlated.checkSplits (.leaf 0 copies) [⟨1, flagged [], origin⟩] 
   by decide
 example : Correlated.checkSplits (.leaf 0 copies) [splitOf [], ⟨7, flagged [], origin⟩] = false :=
   by decide
+
+-- The entry copy's actions are compared with the split function, not
+-- just its origin: an entry that claims the acquisition is rejected
+-- even though its origin and facts are the honest ones.
+example : Correlated.checkSplits (.leaf 0 copies)
+    [⟨0, flagged [], origin⟩] = true := by decide
+def copiesEntryAcq : Fn :=
+  ⟨⟨0, 1, [0], []⟩,
+    [⟨[.acq 1], [1, 5], false, [0], [], []⟩, ⟨[.acq 1], [2], false, [0], [], []⟩, ⟨[], [3], false, [1], [], []⟩,
+     ⟨[.rel 1], [4], false, [1], [], []⟩, ⟨[], [], true, [0], [], []⟩, ⟨[], [6], false, [0], [], []⟩,
+     ⟨[], [], true, [0], [], []⟩]⟩
+example : Correlated.checkSplits (.leaf 0 copiesEntryAcq) [⟨0, flagged [], origin⟩] = false :=
+  by decide
+
+-- A split function whose acquisition block performs a different action
+-- than the original (release instead of acquire) is rejected at the
+-- successor step, not only at the entry.
+def copiesBadAcq : Fn :=
+  ⟨⟨0, 1, [0], []⟩,
+    [⟨[], [1, 5], false, [0], [], []⟩, ⟨[.rel 1], [2], false, [0], [], []⟩, ⟨[], [3], false, [1], [], []⟩,
+     ⟨[.rel 1], [4], false, [1], [], []⟩, ⟨[], [], true, [0], [], []⟩, ⟨[], [6], false, [0], [], []⟩,
+     ⟨[], [], true, [0], [], []⟩]⟩
+example : Correlated.checkSplits (.leaf 0 copiesBadAcq) [⟨0, flagged [], origin⟩] = false :=
+  by decide
+
+-- A terminal block that stops claiming `ret` is rejected even when
+-- every action, successor and fact is honest: the original return
+-- must survive into the copy.
+def copiesNoRet : Fn :=
+  ⟨⟨0, 1, [0], []⟩,
+    [⟨[], [1, 5], false, [0], [], []⟩, ⟨[.acq 1], [2], false, [0], [], []⟩, ⟨[], [3], false, [1], [], []⟩,
+     ⟨[.rel 1], [4], false, [1], [], []⟩, ⟨[], [], false, [0], [], []⟩, ⟨[], [6], false, [0], [], []⟩,
+     ⟨[], [], true, [0], [], []⟩]⟩
+example : Correlated.checkSplits (.leaf 0 copiesNoRet) [⟨0, flagged [], origin⟩] = false :=
+  by decide
+
+-- A split-function block that drops a successor is rejected even
+-- when the remaining successor is honest: every original successor
+-- must be accounted for, refuted or stood for.
+def copiesDroppedSucc : Fn :=
+  ⟨⟨0, 1, [0], []⟩,
+    [⟨[], [1], false, [0], [], []⟩, ⟨[.acq 1], [2], false, [0], [], []⟩, ⟨[], [3], false, [1], [], []⟩,
+     ⟨[.rel 1], [4], false, [1], [], []⟩, ⟨[], [], true, [0], [], []⟩, ⟨[], [6], false, [0], [], []⟩,
+     ⟨[], [], true, [0], [], []⟩]⟩
+example : Correlated.checkSplits (.leaf 0 copiesDroppedSucc) [⟨0, flagged [], origin⟩] = false :=
+  by decide
+
+-- The boolean in a known fact is load-bearing: claiming the false
+-- outcome on the true arm (block 1) is rejected even though the
+-- guarded value matches.
+example : Correlated.checkSplits (.leaf 0 copies)
+    [⟨0, flagged [], origin.set 1 (1, [(0, false)])⟩] = false := by decide
+-- Claiming a fact about a different value on an arm is rejected:
+-- the value 1 was never guarded, so it cannot stand for value 0.
+example : Correlated.checkSplits (.leaf 0 copies)
+    [⟨0, flagged [], origin.set 1 (1, [(1, true)])⟩] = false := by decide
+
+-- An entry origin pointing at a non-entry original block is
+-- rejected, even with empty facts.
+example : Correlated.checkSplits (.leaf 0 copies)
+    [⟨0, flagged [], origin.set 0 (1, [])⟩] = false := by decide
+
+-- A split whose original's acquisition block defines the guarded
+-- value forgets it on exit, so the arms past it are unaccounted
+-- for (the same `defs` axis as the block-2 case, on the acquire).
+def flaggedAcqDefs : Correlated.GFn :=
+  [⟨[], [], [(1, some (0, true)), (2, some (0, false))], false⟩,
+   ⟨[.acq 1], [0], [(2, none)], false⟩,
+   ⟨[], [], [(3, some (0, true)), (4, some (0, false))], false⟩,
+   ⟨[.rel 1], [], [(4, none)], false⟩, ⟨[], [], [], true⟩]
+example : Correlated.checkSplits (.leaf 0 copies) [⟨0, flaggedAcqDefs, origin⟩] = false :=
+  by decide
+
+-- A split with an empty origin list accounts for no copy at all.
+example : Correlated.checkSplits (.leaf 0 copies) [⟨0, flagged [], []⟩] = false :=
+  by decide
