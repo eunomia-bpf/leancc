@@ -734,6 +734,7 @@ def parse_alloca(body):
             else:
                 unsupported = unsupported or extra
         elif m := re.fullmatch(r"addrspace\((\d+)\)", extra):
+            out["addrspace"] = int(m[1])
             if m[1] != "0":
                 unsupported = unsupported or extra
         else:
@@ -1825,6 +1826,9 @@ class DataLayout:
         self.non_integral = set()
         self.indexes = {0: 64}
         self.aggregate = 8
+        # LLVM's default alloca address space is zero until an `A` component
+        # names another one.
+        self.alloc_space = 0
         spec = datalayout_spec(text)
         self.declared = spec is not None
         self.available = isinstance(spec, str)
@@ -1841,9 +1845,11 @@ class DataLayout:
                 table[int(m[2])] = int(m[3])
             elif m := re.fullmatch(r"a:(\d+)(?::\d+)?", part):
                 self.aggregate = max(8, int(m[1]))
+            elif m := re.fullmatch(r"A(\d+)", part):
+                self.alloc_space = int(m[1])
             elif part.startswith("ni:"):
                 self.non_integral.update(int(n) for n in part.split(":")[1:])
-            elif part.startswith(("p", "i", "f", "a")):
+            elif part.startswith(("p", "i", "f", "a", "A")):
                 self.available = False
                 if part.startswith("p"):
                     self.pointer_specs_known = False
@@ -2272,6 +2278,14 @@ def iter_functions(text, *, asm_rules=None, expand_addresses=False):
                         ins["ty"] = resolve_alloca_ty(source, module_types)
                         if not alloca_extent_agrees(source, ins["ty"], module_types, abi):
                             ins["unsupported_alloca_layout"] = True
+                        # The module's allocation address space decides where
+                        # an omitted operand allocates. Equal pointer widths
+                        # and element strides do not give a nonzero space
+                        # ordinary stack semantics; refuse every allocation
+                        # there, including an explicit `addrspace(0)`.
+                        if abi.alloc_space != 0:
+                            ins.setdefault("unsupported_alloca_form",
+                                           f"allocation space {abi.alloc_space}")
             for _, block in blocks:
                 for ins in block:
                     if ranges and ins.get("callee") in ranges:

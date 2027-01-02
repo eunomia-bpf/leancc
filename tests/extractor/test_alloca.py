@@ -156,6 +156,47 @@ class AllocaTypeTest(unittest.TestCase):
                       K.emit_insn(insns[0]))
         self.assertNotIn("Instr.alloca", K.emit_insn(insns[0]))
 
+    def test_module_allocation_space_gates_ordinary_alloca(self):
+        # The module's `A` component decides where an omitted operand
+        # allocates. Under `A0` omitted and explicit zero agree; under
+        # `A1` every allocation needs target semantics, including an
+        # explicit zero that does not match the module's space.
+        def parsed(layout, body):
+            fn = module(body, f'target datalayout = "{layout}"')
+            ins = fn["blocks"][0][1][0]
+            return K.canon_insn(ins), K.emit_insn(ins), ins
+
+        forms = ("  %p = alloca i8",
+                 "  %p = alloca i8, addrspace(0)",
+                 "  %p = alloca i8, i64 1, addrspace(0)")
+        for body in forms:
+            with self.subTest(layout="A0", body=body):
+                canon, emitted, ins = parsed("e-p:64:64-p1:64:64-A0", body)
+                self.assertIn("Instr.alloca (Ty.i 8)", emitted)
+                self.assertNotIn("unsupported_alloca_form", ins)
+        self.assertEqual(parsed(*("e-p:64:64-p1:64:64-A0", forms[0]))[:2],
+                         parsed(*("e-p:64:64-p1:64:64-A0", forms[1]))[:2])
+        under_a1 = parsed("e-p:64:64-p1:64:64-A1", forms[0])
+        for body in forms:
+            with self.subTest(layout="A1", body=body):
+                canon, emitted, ins = parsed("e-p:64:64-p1:64:64-A1", body)
+                self.assertEqual(ins.get("unsupported_alloca_form"),
+                                 "allocation space 1")
+                self.assertIn("Instr.extram", emitted)
+                self.assertNotIn("Instr.alloca", emitted)
+                self.assertNotEqual(canon, parsed(*("e-p:64:64-p1:64:64-A0", body))[0])
+        with self.subTest("A1 splits the two zero spellings too"):
+            self.assertIn("allocation space 1", under_a1[0])
+            self.assertIn("allocation space 1",
+                          parsed("e-p:64:64-p1:64:64-A1", forms[1])[0])
+        # An unreadable layout hides the allocation space too; an i8 element
+        # still needs no stride evidence.
+        canon, emitted, ins = parsed("e-pbad-A1", forms[0])
+        self.assertIn("Instr.extram", emitted)
+        self.assertNotIn("Instr.alloca", emitted)
+        canon, emitted, ins = parsed("e-p:64:64-A", forms[0])
+        self.assertIn("Instr.alloca (Ty.i 8)", emitted)
+
     def test_unresolvable_types_have_no_result(self):
         # Opaque or forward-declared named types, vectors and floats must not
         # silently become a one-element `Ty.ptr` allocation.
