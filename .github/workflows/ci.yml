@@ -234,6 +234,8 @@ jobs:
           lake env lean -DwarningAsError=true tests/resource/NegativeSetRestore.lean
           lake env lean -DwarningAsError=true tests/resource/NegativeTraces.lean
           lake env lean -DwarningAsError=true tests/resource/NegativeZeroAndRestore.lean
+          lake env lean -DwarningAsError=true tests/llvm/NegativeGlobAddr.lean
+          lake env lean -DwarningAsError=true tests/resource/NegativeMultiOutcome.lean
           python3 tests/extractor/test_negative_ptrtoint.py
           python3 tests/extractor/test_negative_gep.py
           python3 tests/extractor/test_negative_samesign.py
@@ -250,6 +252,7 @@ jobs:
           python3 tests/extractor/test_negative_loop_bound.py
           python3 tests/extractor/test_negative_shifts_divisions.py
           python3 tests/extractor/test_negative_width1.py
+          python3 tests/extractor/test_negative_glob_addr.py
           python3 tests/extractor/test_has_extram.py
       - name: Grace period checks
         run: lake env lean -DwarningAsError=true tests/quiescence/Grace.lean
