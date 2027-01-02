@@ -223,6 +223,7 @@ jobs:
           python3 tests/extractor/test_negative_checked.py
           python3 tests/extractor/test_negative_countdown.py
           python3 tests/extractor/test_negative_unmodelled_terms.py
+          python3 tests/extractor/test_negative_phi_edge.py
           python3 tests/extractor/test_negative_switch_widths.py
       - name: Grace period checks
         run: lake env lean -DwarningAsError=true tests/quiescence/Grace.lean
